@@ -73,12 +73,14 @@ def run(output,mm):
     def material():
         files=sorted(mm.rglob("*.png"))
         color=[p for p in files if any(k in p.stem.lower() for k in ("albedo","basecolor","base_color","diffuse","color")) and not any(k in p.stem.lower() for k in ("normal","rough","metallic","height"))]
-        if not color: raise RuntimeError("Missing exported Material Maker color map")
-        return {"textures":{"wall":{"file":str(color[0].resolve()),"source":"Material Maker 1.7 bundled bricks example","license":"test-only"}}}
+        normal=[p for p in files if p.stem.lower().endswith("_normal")]
+        if not color or not normal: raise RuntimeError("Material Maker requires both color and normal maps")
+        return {"textures":{"wall":{"file":str(color[0].resolve()),"normal":str(normal[0].resolve()),"source":"Material Maker 1.7 bundled bricks example","license":"test-only"}}}
     def pack(name,positions):
         models=list_models(unpack_pack(name))
         terms=("crate","container","console","prop","wall","panel","door")
         candidates=[p for p in models if any(k in p.stem.lower() for k in terms)] or models
+        candidates=sorted(candidates,key=lambda p:(p.suffix.lower()!=".glb",p.name.casefold()))
         if not candidates: raise RuntimeError("No assets from "+name)
         return {"props":[{"file":str(candidates[i%len(candidates)].resolve()),"source":PACKS[name][1],"license":"CC0","position":pos,"size":1.8,"yaw":90*i,"solid":True} for i,pos in enumerate(positions)]}
     stage("polyhaven",poly)
