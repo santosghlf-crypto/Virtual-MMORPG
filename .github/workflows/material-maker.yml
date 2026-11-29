@@ -178,6 +178,15 @@ jobs:
         with:
           path: .scene-cache/kenney
           key: cc0-kenney-modular-v2
+      - name: Require all requested art sources for full approval
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("dist/desert/integration-report.json").read_text())
+          failed={k:v for k,v in report.items() if v["status"]!="applied"}
+          assert not failed, failed
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
