@@ -1,8 +1,8 @@
 config_version=5
 
 [application]
-config/name="Virtual MMORPG"
-run/main_scene="res://scenes/main.tscn"
+config/name="Virtual Tabletop"
+run/main_scene="res://scenes/tabletop.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 

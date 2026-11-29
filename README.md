@@ -1,25 +1,5 @@
-# Virtual MMORPG — Palco RPG 2.5D
+# Virtual Tabletop 0.2 — 3D core
+A prototype of Chronus Gate's airport, built from real 3D meshes: floor, three portals, walls, check-in desks, seats and crates. One original simple sprite is included, with image import for custom miniatures. Touch blank stage to orbit; two fingers pan and pinch; tap then drag a miniature; double tap to focus. Toggle orthographic/perspective. Collision is swept against rectangular furniture footprints and stage bounds. No physics simulation, custom GLB import, map builder or campaign editor yet. Selectable sprites use screen-space hit boxes; they may be selectable even behind geometry.
 
-Fase 1 / Godot 4.6 / GDScript / Android arm64. Sem servidor, regras de RPG específicas ou arte obrigatória.
+Uses the existing versioned JSON persistence and image import with a separate local root. The new debug package id is com.virtualmmorpg.tabletop, intentionally separate so users can install it alongside the previous 2D prototype without uninstalling or deleting data. Old 2D code is retained, not converted; the existing 2D background is not automatically a 3D model. CI executes both smoke tests and verifies the APK signature. Android performance and gesture usability require real-device testing. All geometry and bundled SVG are original procedural assets.
 
-## Usar
-- Importe um cenário PNG/JPEG/WebP e até 16 personagens.
-- Toque no personagem para selecionar; arraste somente um personagem já selecionado. Dois dedos deslocam e ampliam o palco. Toque duplo centraliza um personagem.
-- Salve ou carregue o palco. O aplicativo também tenta salvar automaticamente ao terminar um gesto e ao ir para segundo plano.
-- Apresentar esconde os painéis e bloqueia a edição; voltar ao editor restaura o controle. A câmera permanece disponível.
-- Use 30 FPS para reduzir consumo ou 60 FPS para fluidez. No computador, arraste a área vazia para mover a câmera e use a roda para zoom.
-
-## Arquitetura
-`scripts/store.gd`: JSON versão 1, validação, cópia privada dos recursos, arquivo temporário e recuperação de um snapshot anterior. `stage.gd`: câmera, input, ordenação Y. `actor.gd`: sprite ancorado aos pés, seleção e sombra. `main.gd`: interface e coordenação. `tests/smoke.gd`: testes sem interface.
-
-Imagens são copiadas para `user://stage/assets` como PNG; fundo reduzido a até 3072 px e personagens até 1024 px. Arquivos de origem até 32 MB. Há um único palco local nesta fase; recursos antigos permanecem no armazenamento para preservar referências. O aplicativo não solicita internet. A perspectiva depende da arte importada; não há geometria 3D real nem oclusão de paredes ainda. Sem camadas editáveis, obstáculos, eventos, áudio, campanhas ou exportação nesta fase. O seletor nativo requer Android 10+.
-
-## Compilar
-Abra o projeto no Godot 4.6. O GitHub Actions compila e testa, verifica a assinatura do APK e anexa o artefato quando todos os passos passam. O APK de teste usa assinatura de depuração, que pode variar entre builds; não desinstale o aplicativo com dados importantes sem backup. Ainda não há exportação de backup pelo app. Teste em aparelho físico é necessário antes de considerar o núcleo estável.
-
-## Teste manual em Android
-1. Importar PNG transparente, JPG e WebP pelo seletor do Android.
-2. Selecionar, arrastar, mover com dois dedos, pinçar e tocar duas vezes.
-3. Salvar, encerrar, reabrir e conferir posições e recursos, inclusive após mover o arquivo original.
-4. Alternar 30/60 FPS e apresentar; verificar consumo e fluidez em cenas com 1 e 16 personagens.
-5. Conferir interrupção por segundo plano e retomada.
