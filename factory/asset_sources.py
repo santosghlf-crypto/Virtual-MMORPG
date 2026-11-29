@@ -35,7 +35,8 @@ def poly_texture(slug):
     existing=list(folder.glob("color.*"))
     if existing and (folder/"source.json").exists(): return existing[0]
     data=json.loads(fetch("https://api.polyhaven.com/files/"+slug,4*1024*1024))
-    choices=next((data[key].get("1k",{}) for key in ("diff","diffuse","albedo","basecolor") if key in data),{})
+    maps={k.lower():v for k,v in data.items()}
+    choices=next((maps[key].get("1k",{}) for key in ("diff","diffuse","albedo","basecolor") if key in maps),{})
     if not choices: print("Available maps:",list(data))
     for fmt in ("jpg","png"):
         rec=choices.get(fmt)
