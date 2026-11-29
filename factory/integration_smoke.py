@@ -15,8 +15,8 @@ with tempfile.TemporaryDirectory() as t:
     source="synthetic test fixture"
     spec={"textures":{"floor":{"file":str(texture),"license":"original","source":source}},"props":[{"file":str(prop),"license":"original","source":source,"position":[0,0],"size":1,"solid":True}]}
     if a.live:
-        tex=poly_texture("concrete_floor_01")
-        spec["textures"]["floor"]={"file":str(tex),"license":"CC0","source":"https://polyhaven.com/a/concrete_floor_01"}
+        tex=poly_texture("sand_01")
+        spec["textures"]["floor"]={"file":str(tex),"license":"CC0","source":"https://polyhaven.com/a/sand_01"}
         spec["props"]=[]
         for name,x in [("quaternius",-2.5),("kenney",2.5)]:
             models=list_models(unpack_pack(name))
