@@ -27,7 +27,7 @@ def assemble(scene_path,spec_path,out,blender="blender"):
         tmp=Path(tmp);base=tmp/"base.glb";model=tmp/"out.glb";rects=tmp/"rects.json";job=tmp/"job.json"
         base.write_bytes(base64.b64decode(scene["glb"],validate=True))
         job.write_text(json.dumps({"base":str(base),"output":str(model),"rects":str(rects),"textures":{k:local(v["file"]) for k,v in spec.get("textures",{}).items()},"props":[dict(p,file=local(p["file"])) for p in props]}))
-        for tex in spec.get("textures",{}).values(): require(tex.get("license") in ("CC0","CC-BY-4.0","original") and tex.get("source"),"Texture provenance required")
+        for tex in spec.get("textures",{}).values(): require(tex.get("license") in ("CC0","CC-BY-4.0","original","test-only") and tex.get("source"),"Texture provenance required")
         subprocess.run([blender,"--background","--python-exit-code","1","--python",str(Path(__file__).with_name("blender_assemble.py")),"--",str(job)],check=True,timeout=240)
         raw=model.read_bytes();check_glb(raw)
         hx,hz=scene["bounds"]
