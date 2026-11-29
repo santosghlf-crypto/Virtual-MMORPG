@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 UA = "VirtualTabletopSceneFactory/0.2"
 PACKS = {
     "quaternius": ("https://opengameart.org/sites/default/files/modular_scifi_megakitstandard.zip", "https://quaternius.com/packs/modularscifimegakit.html"),
-    "kenney": ("https://kenney.nl/media/pages/assets/modular-space-kit/8261428a47-1771146076/kenney_modular-space-kit_1.0.zip", "https://kenney.nl/assets/modular-space-kit"),
+    "kenney": ("https://opengameart.org/sites/default/files/kenney_modular-space-kit_1.0.zip", "https://kenney.nl/assets/modular-space-kit"),
 }
 CACHE = Path(os.environ.get("SCENE_FACTORY_CACHE", ".scene-cache")).resolve()
 def fetch(url, limit, target=None, md5=None):
