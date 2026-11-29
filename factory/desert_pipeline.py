@@ -58,7 +58,7 @@ def run(output,mm):
     mmfiles=sorted(mm.rglob("*.png"))
     color=[p for p in mmfiles if any(k in p.stem.lower() for k in ("albedo","basecolor","base_color","diffuse","color")) and not any(k in p.stem.lower() for k in ("normal","rough","metallic","height"))]
     if not color: raise RuntimeError("Material Maker did not export an identifiable color map: "+str([p.name for p in mmfiles]))
-    spec={"textures":{"floor":{"file":str(sand.resolve()),"source":"https://polyhaven.com/a/sand_01","license":"CC0"},"wall":{"file":str(color[0].resolve()),"source":"Material Maker bundled example; see workflow release and graph","license":"original"}},"props":[]}
+    spec={"textures":{"floor":{"file":str(sand.resolve()),"source":"https://polyhaven.com/a/sand_01","license":"CC0"},"wall":{"file":str(color[0].resolve()),"source":"Material Maker bundled example; see workflow release and graph","license":"test-only"}},"props":[]}
     for name,positions in [("quaternius",[[-6,-4],[6,-4]]),("kenney",[[-6,3],[6,3]])]:
         models=list_models(unpack_pack(name))
         terms=("crate","container","console","prop","wall","panel","door")
