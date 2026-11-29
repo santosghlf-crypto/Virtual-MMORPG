@@ -4,9 +4,15 @@ signal selection_changed(title: String)
 const Airport = preload("res://scripts/tabletop/airport.gd")
 const Pawn = preload("res://scripts/tabletop/pawn.gd")
 const Store = preload("res://scripts/store.gd")
+const Scenes = preload("res://scripts/tabletop/scene_files.gd")
 const DEMO = preload("res://assets/explorer.svg")
 const SAVE_ROOT = "user://tabletop3d"
 var airport: Airport
+var map_id := "builtin"
+var map_name := "Chronus Gate — Aeroporto"
+var spawn_point := Vector2(0,3)
+var objects: Node3D
+var object_data: Array[Dictionary] = []
 var layer: Node3D
 var camera: Camera3D
 var selected: Pawn
@@ -45,6 +51,8 @@ func _ready() -> void:
 	airport = Airport.new()
 	add_child(airport)
 	airport.build()
+	objects = Node3D.new()
+	add_child(objects)
 	layer = Node3D.new()
 	add_child(layer)
 	camera = Camera3D.new()
@@ -120,7 +128,7 @@ func spawn(asset: String, tex: Texture2D) -> Pawn:
 		return null
 	var p := Vector2(target.x,target.z)
 	if not airport.can_walk(p):
-		p = Vector2(0,3)
+		p = spawn_point
 	for i in range(16):
 		var occupied := false
 		for child in layer.get_children():
@@ -128,7 +136,9 @@ func spawn(asset: String, tex: Texture2D) -> Pawn:
 				occupied = true
 		if not occupied and airport.can_walk(p):
 			break
-		p = Vector2(float(i%5)-2,3.0+float(i/5))
+		p = spawn_point + Vector2(float(i%5)-2,float(i/5))
+	if not airport.can_walk(p):
+		return null
 	var actor := add_actor({"id":Store.unique_id(),"name":"Explorador %d" % (layer.get_child_count()+1),"asset":asset,"x":p.x,"y":p.y},tex)
 	choose(actor)
 	changed.emit()
@@ -138,7 +148,7 @@ func snapshot() -> Dictionary:
 	var actors: Array = []
 	for child in layer.get_children():
 		actors.append(child.snapshot())
-	return {"version":Store.VERSION,"background":"","actors":actors,"camera":{"x":target.x,"y":target.z,"zoom":25.0/distance,"yaw":yaw,"pitch":pitch,"ortho":ortho}}
+	return {"version":Store.VERSION,"background":"","objects":object_data.duplicate(true),"actors":actors,"camera":{"x":target.x,"y":target.z,"zoom":25.0/distance,"yaw":yaw,"pitch":pitch,"ortho":ortho}}
 
 func restore(data: Dictionary) -> int:
 	reset_gesture()
@@ -146,14 +156,14 @@ func restore(data: Dictionary) -> int:
 	for actor in layer.get_children():
 		layer.remove_child(actor)
 		actor.queue_free()
-	var missing := 0
+	var missing := restore_objects(data.get("objects",[]))
 	for entry in data["actors"]:
 		var tex: Texture2D = DEMO if entry["asset"] == "demo.png" else Store.texture(entry["asset"],SAVE_ROOT)
 		if tex == null:
 			missing += 1
 		add_actor(entry,tex)
 	var c: Dictionary = data["camera"]
-	target = Vector3(clampf(c["x"],-14,14),0,clampf(c["y"],-9,9))
+	target = Vector3(clampf(c["x"],-airport.limit.x,airport.limit.x),0,clampf(c["y"],-airport.limit.y,airport.limit.y))
 	distance = clampf(25.0/float(c["zoom"]),7,42)
 	yaw = float(c.get("yaw",22))
 	pitch = clampf(float(c.get("pitch",57)),25,82)
@@ -220,8 +230,8 @@ func move_touch(index: int, point: Vector2) -> void:
 		var after: Variant = ground_at((point+other)*0.5)
 		if before is Vector3 and after is Vector3:
 			target += before-after
-			target.x = clampf(target.x,-14,14)
-			target.z = clampf(target.z,-9,9)
+			target.x = clampf(target.x,-airport.limit.x,airport.limit.x)
+			target.z = clampf(target.z,-airport.limit.y,airport.limit.y)
 		var old_distance := previous.distance_to(other)
 		if old_distance>8:
 			distance = clampf(distance*old_distance/maxf(8,point.distance_to(other)),7,42)
@@ -275,3 +285,122 @@ func _unhandled_input(event: InputEvent) -> void:
 			distance = clampf(distance*(0.88 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1.12),7,42)
 			update_camera()
 			changed.emit()
+
+func save_root() -> String:
+	return SAVE_ROOT if map_id=="builtin" else Scenes.ROOT.path_join(map_id)
+
+func switch_map(id: String) -> bool:
+	var new_airport := Airport.new()
+	var title := "Chronus Gate — Aeroporto"
+	var spawn_at := Vector2(0,3)
+	if id=="builtin":
+		new_airport.build()
+	else:
+		var manifest := Scenes.load_manifest(id)
+		if manifest.is_empty():
+			new_airport.free()
+			return false
+		title = manifest["name"]
+		new_airport.limit = Vector2(manifest["bounds"][0],manifest["bounds"][1])
+		spawn_at = Vector2(manifest["spawn"][0],manifest["spawn"][1])
+		for item in manifest.get("boxes",[]):
+			new_airport.box(Scenes.vector(item["position"]),Scenes.vector(item["size"]),Color.html(item["color"]),item.get("solid",false),item.get("glow",false))
+		var encoded: String = manifest.get("glb","")
+		if not encoded.is_empty():
+			var model := Scenes.model(Marshalls.base64_to_raw(encoded))
+			if model==null:
+				new_airport.free()
+				return false
+			new_airport.add_child(model)
+			if manifest.get("obstacles",[]).is_empty():
+				auto_obstacles(model,Transform3D.IDENTITY,new_airport)
+		for rect in manifest.get("obstacles",[]):
+			new_airport.obstacles.append(Rect2(rect[0],rect[1],rect[2],rect[3]))
+	reset_gesture()
+	choose(null)
+	remove_child(airport)
+	airport.queue_free()
+	airport = new_airport
+	add_child(airport)
+	map_id = id
+	map_name = title
+	spawn_point = spawn_at
+	reset_view()
+	return true
+
+func auto_obstacles(node: Node3D,parent: Transform3D,level: Airport) -> void:
+	var transform3 := parent*node.transform
+	if node is MeshInstance3D and node.mesh!=null:
+		var a := transform3*node.get_aabb()
+		# Approximate only ground-level solid meshes, never floors/ceilings.
+		if a.position.y<1.5 and a.end.y>0.45 and a.size.y>0.35 and a.size.x>0.05 and a.size.z>0.05:
+			level.obstacles.append(Rect2(a.position.x,a.position.z,a.size.x,a.size.z))
+	for child in node.get_children():
+		if child is Node3D:
+			auto_obstacles(child,transform3,level)
+
+func restore_objects(entries: Variant) -> int:
+	for child in objects.get_children():
+		objects.remove_child(child)
+		child.queue_free()
+	object_data.clear()
+	var missing := 0
+	if not entries is Array:
+		return 1
+	for entry in entries.slice(0,32):
+		if not entry is Dictionary or not Scenes.safe_id(entry.get("id")) or not entry.get("name") is String or not Scenes.numbers(entry.get("transform"),4,360):
+			missing += 1
+			continue
+		var t: Array = entry["transform"]
+		if t[3]<0.25 or t[3]>3 or absf(t[0])>40 or absf(t[1])>40:
+			missing += 1
+			continue
+		var node := Scenes.object_model(entry["id"])
+		if node==null:
+			missing += 1
+			continue
+		var wrapper := Node3D.new()
+		objects.add_child(wrapper)
+		wrapper.add_child(node)
+		var b := Scenes.bounds(node)
+		node.position -= Vector3(b.get_center().x,b.position.y,b.get_center().z)
+		object_data.append(entry.duplicate(true))
+		apply_object(object_data.size()-1)
+	rebuild_object_obstacles()
+	return missing
+
+func add_object(id: String,title: String) -> bool:
+	if object_data.size()>=32:
+		return false
+	var entries := object_data.duplicate(true)
+	entries.append({"id":id,"name":title,"transform":[target.x,target.z,0.0,1.0]})
+	if restore_objects(entries)>0:
+		return false
+	changed.emit()
+	return true
+
+func apply_object(index: int) -> void:
+	var node := objects.get_child(index) as Node3D
+	var t: Array = object_data[index]["transform"]
+	node.position = Vector3(t[0],0,t[1])
+	node.rotation_degrees.y = t[2]
+	node.scale = Vector3.ONE*float(t[3])
+
+func edit_object(index: int,dx: float,dz: float,rotation: float,factor: float) -> void:
+	if index<0 or index>=object_data.size():
+		return
+	var t: Array = object_data[index]["transform"]
+	t[0] = clampf(t[0]+dx,-airport.limit.x,airport.limit.x)
+	t[1] = clampf(t[1]+dz,-airport.limit.y,airport.limit.y)
+	t[2] = fposmod(t[2]+rotation,360)
+	t[3] = clampf(t[3]*factor,0.25,3)
+	apply_object(index)
+	rebuild_object_obstacles()
+	changed.emit()
+
+func rebuild_object_obstacles() -> void:
+	airport.object_obstacles.clear()
+	for child in objects.get_children():
+		var b := Scenes.bounds(child)
+		if b.size.y>0.35:
+			airport.object_obstacles.append(Rect2(b.position.x,b.position.z,b.size.x,b.size.z))

@@ -68,6 +68,12 @@ jobs:
           timeout 90s godot --headless --path . --script res://tests/tabletop.gd 2>&1 | tee /tmp/tabletop.log
           grep -q 'TABLETOP_SMOKE: PASS' /tmp/tabletop.log
           ! grep -q 'SCRIPT ERROR' /tmp/tabletop.log
+      - name: Test scene package import
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path . --script res://tests/scenes.gd 2>&1 | tee /tmp/scenes.log
+          grep -q 'SCENE_SMOKE: PASS' /tmp/scenes.log
+          ! grep -q 'SCRIPT ERROR' /tmp/scenes.log
       - name: Verify main scene starts
         run: |
           set -euo pipefail

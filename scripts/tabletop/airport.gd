@@ -2,6 +2,8 @@ extends Node3D
 ## Original modular airport: actual meshes, not a flat image.
 const LIMIT := Vector2(14.2, 9.2)
 var obstacles: Array[Rect2] = []
+var object_obstacles: Array[Rect2] = []
+var limit := LIMIT
 var materials: Dictionary = {}
 
 func material(color: Color, glow: bool = false) -> StandardMaterial3D:
@@ -114,15 +116,18 @@ func build() -> void:
 			box(Vector3(x,2.5,z+0.37),Vector3(0.13,0.8,0.06),light,false,true)
 
 func can_walk(p: Vector2, radius: float = 0.32) -> bool:
-	if absf(p.x) > LIMIT.x-radius or absf(p.y) > LIMIT.y-radius:
+	if absf(p.x) > limit.x-radius or absf(p.y) > limit.y-radius:
 		return false
 	for rect in obstacles:
+		if rect.grow(radius).has_point(p):
+			return false
+	for rect in object_obstacles:
 		if rect.grow(radius).has_point(p):
 			return false
 	return true
 
 func move_clear(start: Vector2, destination: Vector2) -> Vector2:
-	var goal := destination.clamp(-LIMIT, LIMIT)
+	var goal := destination.clamp(-limit, limit)
 	var delta := goal - start
 	var count := maxi(1, ceili(delta.length()/0.16))
 	var step := delta/float(count)

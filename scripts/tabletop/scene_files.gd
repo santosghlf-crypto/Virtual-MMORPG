@@ -1,0 +1,221 @@
+extends RefCounted
+const Store = preload("res://scripts/store.gd")
+const ROOT = "user://tabletop3d/library"
+const MAX_GLB = 16*1024*1024
+const MAX_SCENE = 24*1024*1024
+const MAX_BOXES = 256
+
+static func read_bytes(path: String, limit: int) -> PackedByteArray:
+	var f := FileAccess.open(path,FileAccess.READ)
+	if f == null or f.get_length() <= 0 or f.get_length() > limit:
+		return PackedByteArray()
+	return f.get_buffer(f.get_length())
+
+static func safe_id(id: Variant) -> bool:
+	return id is String and id.length() <= 80 and not id.is_empty() and id.is_valid_identifier()
+
+static func numbers(a: Variant,n: int,limit: float=100.0) -> bool:
+	if not a is Array or a.size()!=n:
+		return false
+	for v in a:
+		if not Store.finite_number(v) or absf(float(v))>limit:
+			return false
+	return true
+
+static func vector(a: Array) -> Vector3:
+	return Vector3(float(a[0]),float(a[1]),float(a[2]))
+
+static func validate_manifest(data: Variant) -> bool:
+	if not data is Dictionary or data.get("format")!="virtual-tabletop" or data.get("version")!=1:
+		return false
+	if not data.get("name") is String or data["name"].length()>80 or data["name"].is_empty():
+		return false
+	if not numbers(data.get("bounds"),2,40) or minf(data["bounds"][0],data["bounds"][1])<3:
+		return false
+	if not numbers(data.get("spawn"),2,40):
+		return false
+	if absf(data["spawn"][0])>=data["bounds"][0] or absf(data["spawn"][1])>=data["bounds"][1]:
+		return false
+	var boxes: Variant = data.get("boxes",[])
+	if not boxes is Array or boxes.size()>MAX_BOXES:
+		return false
+	for item in boxes:
+		if not item is Dictionary or not numbers(item.get("position"),3) or not numbers(item.get("size"),3,80):
+			return false
+		if minf(item["size"][0],minf(item["size"][1],item["size"][2]))<=0:
+			return false
+		if not item.get("color") is String or not Color.html_is_valid(item["color"]):
+			return false
+		if not item.get("solid",false) is bool or not item.get("glow",false) is bool:
+			return false
+	var glb: Variant = data.get("glb","")
+	if not glb is String or glb.length()>MAX_GLB*2:
+		return false
+	if boxes.is_empty() and glb.is_empty():
+		return false
+	var col: Variant = data.get("obstacles",[])
+	if not col is Array or col.size()>256:
+		return false
+	for rect in col:
+		if not numbers(rect,4) or rect[2]<=0 or rect[3]<=0:
+			return false
+	return true
+
+static func glb_safe(bytes: PackedByteArray) -> bool:
+	if bytes.size()<20 or bytes.size()>MAX_GLB or bytes.decode_u32(0)!=0x46546c67 or bytes.decode_u32(4)!=2 or bytes.decode_u32(8)!=bytes.size():
+		return false
+	var length := bytes.decode_u32(12)
+	if length>2*1024*1024 or length+20>bytes.size() or bytes.decode_u32(16)!=0x4e4f534a:
+		return false
+	var json := JSON.new()
+	if json.parse(bytes.slice(20,20+length).get_string_from_utf8().strip_edges())!=OK or not json.data is Dictionary:
+		return false
+	var d: Dictionary = json.data
+	if d.has("extensionsRequired") and not d["extensionsRequired"].is_empty():
+		return false
+	for key in ["buffers","images"]:
+		for item in d.get(key,[]):
+			if not item is Dictionary or item.has("uri"):
+				return false
+	if d.get("nodes",[]).size()>512 or d.get("meshes",[]).size()>256 or d.get("images",[]).size()>16:
+		return false
+	var total := 0.0
+	for a in d.get("accessors",[]):
+		if not a is Dictionary or not Store.finite_number(a.get("count")) or a["count"]<0:
+			return false
+		total += float(a["count"])
+		if total>1200000:
+			return false
+	return true
+
+static func model(bytes: PackedByteArray) -> Node3D:
+	if not glb_safe(bytes):
+		return null
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_buffer(bytes,"",state)!=OK:
+		return null
+	var node := doc.generate_scene(state)
+	if not node is Node3D:
+		if node != null:
+			node.free()
+		return null
+	# No imported cameras, lights or animation players take over the stage.
+	sanitize(node)
+	return node
+
+static func sanitize(node: Node) -> void:
+	for child in node.get_children():
+		if child is Camera3D or child is Light3D or child is AnimationPlayer:
+			node.remove_child(child)
+			child.free()
+		else:
+			sanitize(child)
+
+static func bounds(node: Node3D, parent: Transform3D=Transform3D.IDENTITY) -> AABB:
+	var local := parent*node.transform
+	var found := false
+	var result := AABB()
+	if node is MeshInstance3D and node.mesh!=null:
+		result = local*node.get_aabb()
+		found = true
+	for child in node.get_children():
+		if child is Node3D:
+			var b := bounds(child,local)
+			if b.size.length_squared()>0:
+				result = result.merge(b) if found else b
+				found = true
+	return result
+
+static func load_manifest(id: String) -> Dictionary:
+	if not safe_id(id):
+		return {}
+	var bytes := read_bytes(ROOT.path_join(id).path_join("scene.vscene"),MAX_SCENE)
+	var json := JSON.new()
+	if bytes.is_empty() or json.parse(bytes.get_string_from_utf8())!=OK or not validate_manifest(json.data):
+		return {}
+	return json.data
+
+static func import_map(path: String) -> Dictionary:
+	var bytes := read_bytes(path,MAX_SCENE)
+	if bytes.is_empty():
+		return {"error":"Arquivo vazio ou acima de 24 MB."}
+	var d: Dictionary
+	if bytes.size()>=4 and bytes.decode_u32(0)==0x46546c67:
+		var node := model(bytes)
+		if node==null:
+			return {"error":"GLB inválido, externo ou acima dos limites."}
+		var b := bounds(node)
+		node.free()
+		if not b.position.is_finite() or not b.size.is_finite() or b.size.length()<0.1 or b.size.length()>100:
+			return {"error":"Modelo fora da escala suportada."}
+		var half := Vector2(maxf(absf(b.position.x),absf(b.end.x)),maxf(absf(b.position.z),absf(b.end.z)))+Vector2.ONE
+		if half.x>40 or half.y>40:
+			return {"error":"Centralize o GLB na origem (máximo 80 m)."}
+		d = {"format":"virtual-tabletop","version":1,"name":path.get_file().get_basename().left(80),"bounds":[maxf(3,half.x),maxf(3,half.y)],"spawn":[0,0],"boxes":[],"glb":Marshalls.raw_to_base64(bytes)}
+	else:
+		var parser := JSON.new()
+		if parser.parse(bytes.get_string_from_utf8())!=OK or not validate_manifest(parser.data):
+			return {"error":"VSCENE inválido ou versão não suportada."}
+		d = parser.data
+		if not d.get("glb","").is_empty():
+			var node := model(Marshalls.base64_to_raw(d["glb"]))
+			if node==null:
+				return {"error":"Modelo incorporado inválido."}
+			node.free()
+	if not validate_manifest(d):
+		return {"error":"Mapa inválido."}
+	var id := "m_"+Store.unique_id()
+	var folder := ROOT.path_join(id)
+	if DirAccess.make_dir_recursive_absolute(folder)!=OK:
+		return {"error":"Não foi possível criar a pasta."}
+	var f := FileAccess.open(folder.path_join("scene.vscene"),FileAccess.WRITE)
+	if f==null:
+		return {"error":"Falha ao copiar cenário."}
+	f.store_string(JSON.stringify(d))
+	f.flush()
+	var err := f.get_error()
+	f.close()
+	if err!=OK or load_manifest(id).is_empty():
+		return {"error":"Falha ao verificar cenário salvo."}
+	return {"id":id,"name":d["name"]}
+
+static func list_maps() -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"id":"builtin","name":"Chronus Gate — Aeroporto"}]
+	var dir := DirAccess.open(ROOT)
+	if dir==null:
+		return out
+	for id in dir.get_directories():
+		var d := load_manifest(id)
+		if not d.is_empty():
+			out.append({"id":id,"name":d["name"]})
+	return out
+
+static func import_object(path: String) -> Dictionary:
+	var bytes := read_bytes(path,MAX_GLB)
+	var node := model(bytes)
+	if node==null:
+		return {"error":"GLB inválido ou acima dos limites."}
+	var b := bounds(node)
+	node.free()
+	if not b.position.is_finite() or not b.size.is_finite() or b.size.length()<0.05 or b.size.length()>40:
+		return {"error":"Objeto fora da escala suportada."}
+	var dir := ROOT.path_join("objects")
+	if DirAccess.make_dir_recursive_absolute(dir)!=OK:
+		return {"error":"Falha ao criar pasta."}
+	var id := "o_"+Store.unique_id()
+	var f := FileAccess.open(dir.path_join(id+".glb"),FileAccess.WRITE)
+	if f==null:
+		return {"error":"Falha ao salvar objeto."}
+	f.store_buffer(bytes)
+	f.flush()
+	var err := f.get_error()
+	f.close()
+	if err!=OK:
+		return {"error":"Falha ao salvar objeto."}
+	return {"id":id,"name":path.get_file().get_basename().left(64)}
+
+static func object_model(id: String) -> Node3D:
+	if not safe_id(id):
+		return null
+	return model(read_bytes(ROOT.path_join("objects").path_join(id+".glb"),MAX_GLB))

@@ -12,6 +12,12 @@ var show_button: Button
 var file_dialog: FileDialog
 var confirm: ConfirmationDialog
 
+const Scenes = preload("res://scripts/tabletop/scene_files.gd")
+var import_mode := 0
+var library: PopupPanel
+var library_list: ItemList
+var object_panel: PopupPanel
+var object_list: OptionButton
 var dirty := false
 var saving_allowed := true
 var autosave: Timer
@@ -71,14 +77,15 @@ func build_ui() -> void:
 	row.add_theme_constant_override("separation", 8)
 	editor_bar.add_child(row)
 	var brand := Label.new()
-	brand.text = "CHRONUS / 3D"
+	brand.text = "VIRTUAL / 3D"
 	brand.add_theme_color_override("font_color", Color("#d7bb83"))
 	brand.add_theme_font_size_override("font_size", 20)
 	row.add_child(brand)
+	row.add_child(button("Cenários", show_library))
 	row.add_child(button("+ Miniatura", add_demo))
-	row.add_child(button("Importar", open_import))
+	row.add_child(button("Sprite", open_import))
+	row.add_child(button("Objetos", show_objects))
 	row.add_child(button("Salvar", save_manual))
-	row.add_child(button("Carregar", request_load))
 	row.add_child(button("Vista", stage.toggle_projection))
 	row.add_child(button("Centro", stage.reset_view))
 	row.add_child(button("Apresentar", toggle_presentation))
@@ -129,6 +136,8 @@ func build_ui() -> void:
 	confirm.dialog_text = "Alterações ainda não salvas podem ser perdidas."
 	confirm.confirmed.connect(load_local)
 	add_child(confirm)
+	build_library()
+	build_objects()
 
 func message(text: String) -> void:
 	status.text = text
@@ -142,6 +151,8 @@ func add_demo() -> void:
 	save_if_dirty()
 
 func open_import() -> void:
+	import_mode = 0
+	file_dialog.filters = PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp;Imagens;image/png,image/jpeg,image/webp"])
 	if not saving_allowed:
 		return
 	if stage.layer.get_child_count() >= Store.MAX_ACTORS:
@@ -150,6 +161,23 @@ func open_import() -> void:
 	file_dialog.popup_centered_ratio(0.8)
 
 func import_file(path: String) -> void:
+	if import_mode==1:
+		var map_result := Scenes.import_map(path)
+		if map_result.has("error"):
+			message(map_result["error"])
+			return
+		activate_map(map_result["id"])
+		return
+	if import_mode==2:
+		var object_result := Scenes.import_object(path)
+		if object_result.has("error"):
+			message(object_result["error"])
+			return
+		if stage.add_object(object_result["id"],object_result["name"]):
+			save_if_dirty()
+		else:
+			message("Limite de objetos ou falha de carregamento.")
+		return
 	var result := Store.import_image(path,false,Stage.SAVE_ROOT)
 	if result.has("error"):
 		message(result["error"])
@@ -169,10 +197,10 @@ func save_manual() -> void:
 func save_if_dirty() -> void:
 	if not dirty or not saving_allowed:
 		return
-	var err := Store.save_stage(stage.snapshot(),Stage.SAVE_ROOT)
+	var err := Store.save_stage(stage.snapshot(),stage.save_root())
 	if err == OK:
 		dirty = false
-		message("Palco salvo neste aparelho.  •  Toque duplo: foco.  •  Dois dedos: câmera e zoom.")
+		message(stage.map_name+" — salvo localmente.")
 	else:
 		message("Falha ao salvar. Seus arquivos anteriores foram preservados. Código: %s" % err)
 
@@ -184,7 +212,7 @@ func request_load() -> void:
 
 func load_local() -> void:
 	autosave.stop()
-	var loaded := Store.load_stage(Stage.SAVE_ROOT)
+	var loaded := Store.load_stage(stage.save_root())
 	saving_allowed = loaded["state"] != "corrupt"
 	var missing: int = stage.restore(loaded["data"])
 	dirty = false
@@ -212,3 +240,76 @@ func _notification(what: int) -> void:
 		if is_instance_valid(stage) and is_instance_valid(autosave):
 			stage.reset_gesture()
 			save_if_dirty()
+
+func build_library() -> void:
+	library = PopupPanel.new()
+	add_child(library)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(500,360)
+	library.add_child(col)
+	var title := Label.new()
+	title.text = "BIBLIOTECA DE CENÁRIOS"
+	col.add_child(title)
+	library_list = ItemList.new()
+	library_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	library_list.add_theme_font_size_override("font_size",22)
+	library_list.add_theme_constant_override("v_separation",12)
+	col.add_child(library_list)
+	col.add_child(button("Abrir selecionado",func():
+		var indices := library_list.get_selected_items()
+		if not indices.is_empty():
+			var id: String = library_list.get_item_metadata(indices[0])
+			library.hide()
+			activate_map(id)))
+	col.add_child(button("Importar GLB / VSCENE",func():
+		library.hide()
+		import_mode = 1
+		file_dialog.filters = PackedStringArray(["*.glb,*.vscene;Cenários 3D;model/gltf-binary,application/octet-stream,application/json"])
+		file_dialog.popup_centered_ratio(0.8)))
+
+func show_library() -> void:
+	library_list.clear()
+	for entry in Scenes.list_maps():
+		var idx := library_list.add_item(entry["name"])
+		library_list.set_item_metadata(idx,entry["id"])
+	library.popup_centered()
+
+func activate_map(id: String) -> void:
+	if id==stage.map_id:
+		return
+	save_if_dirty()
+	if dirty or not saving_allowed:
+		message("Troca bloqueada para preservar dados não salvos.")
+		return
+	autosave.stop()
+	if not stage.switch_map(id):
+		message("Não foi possível abrir o cenário.")
+		return
+	dirty = false
+	load_local()
+	message(stage.map_name)
+
+func build_objects() -> void:
+	object_panel = PopupPanel.new()
+	add_child(object_panel)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(420,310)
+	object_panel.add_child(col)
+	object_list = OptionButton.new()
+	object_list.custom_minimum_size.y = 50
+	col.add_child(object_list)
+	col.add_child(button("Importar objeto GLB",func():
+		object_panel.hide()
+		import_mode = 2
+		file_dialog.filters = PackedStringArray(["*.glb;Modelo 3D;model/gltf-binary,application/octet-stream"])
+		file_dialog.popup_centered_ratio(0.8)))
+	for spec in [["X -", -0.5,0,0,1],["X +",0.5,0,0,1],["Z -",0,-0.5,0,1],["Z +",0,0.5,0,1],["Girar 15 graus",0,0,15,1],["Aumentar",0,0,0,1.15],["Diminuir",0,0,0,1.0/1.15]]:
+		var action: Array = spec.duplicate()
+		col.add_child(button(action[0],func(): stage.edit_object(object_list.selected,action[1],action[2],action[3],action[4])))
+	col.add_child(button("Fechar",func(): object_panel.hide()))
+
+func show_objects() -> void:
+	object_list.clear()
+	for entry in stage.object_data:
+		object_list.add_item(entry["name"])
+	object_panel.popup_centered()
