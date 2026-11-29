@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic offline scene compiler. Standard library only; glTF Y up."""
-import argparse, base64, collections, html, json, math, re, struct
+import argparse, base64, collections, html, json, math, re, struct, zlib, random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -56,11 +56,40 @@ def geometry(kind):
         verts=[(x,-z,y) for x,y,z in verts]; norms=[(x,-z,y) for x,y,z in norms]
     return verts,norms,indices
 
+# Stable procedural materials; embedded PNGs, no external URLs.
+def texture_png(material, color, size=256):
+    rng=random.Random(material)
+    phases=[rng.random()*2*math.pi for _ in range(5)]
+    rgb=[int(color[i:i+2],16) for i in (0,2,4)]
+    metal=material in ("floor","wall","steel","trim","dark")
+    cloth=material=="cloth"
+    organic=material=="organic"
+    rows=bytearray()
+    for y in range(size):
+        rows.append(0)
+        v=y/size
+        for x in range(size):
+            u=x/size
+            n=math.sin(2*math.pi*(3*u+2*v)+phases[0])*8+math.sin(2*math.pi*(7*u-5*v)+phases[1])*5+math.sin(2*math.pi*(13*u+11*v)+phases[2])*3+rng.uniform(-5,5)
+            if metal:
+                edge=min(x,y,size-1-x,size-1-y)
+                n+=-26 if edge<3 else 10 if edge<6 else 0
+                if (x%64)<2: n-=8
+                if math.sin(2*math.pi*(31*u+v)+phases[3])>.985: n+=18
+                rust=max(0,math.sin(2*math.pi*(2*u+3*v)+phases[4])-.67)*.7
+            else: rust=0
+            if cloth: n+=4*math.sin(2*math.pi*64*u)+4*math.sin(2*math.pi*64*v)
+            if organic: n+=24*math.sin(2*math.pi*(4*u+3*v)+.8*math.sin(2*math.pi*3*v))
+            rows.extend(int(max(0,min(255,base+n*(.6+base/255)+rust*(target-base)))) for base,target in zip(rgb,(135,76,43)))
+    def chunk(tag,data):
+        return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
+    return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",size,size,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(rows,9))+chunk(b"IEND",b"")
+
 class GLB:
     def __init__(self):
         self.binary=bytearray()
         self.d={"asset":{"version":"2.0","generator":"Virtual Tabletop Scene Factory"},"scene":0,"scenes":[{"nodes":[]}],"nodes":[],"meshes":[],"materials":[],"accessors":[],"bufferViews":[],"buffers":[]}
-        self.geo={}; self.meshes={}; self.mats={}
+        self.geo={}; self.meshes={}; self.mats={}; self.d.update(images=[],textures=[],samplers=[{"magFilter":9729,"minFilter":9987,"wrapS":10497,"wrapT":10497}])
     def accessor(self, values, vector):
         while len(self.binary)%4: self.binary.append(0)
         start=len(self.binary)
@@ -76,8 +105,28 @@ class GLB:
             a["max"]=[max(v[i] for v in values) for i in range(3)]
         self.d["accessors"].append(a)
         return len(self.d["accessors"])-1
-    def mesh(self, kind, material):
-        key=(kind,material)
+    def uv_accessor(self, uv):
+        while len(self.binary)%4: self.binary.append(0)
+        start=len(self.binary)
+        for u,v in uv: self.binary.extend(struct.pack("<2f",u,v))
+        view=len(self.d["bufferViews"])
+        self.d["bufferViews"].append({"buffer":0,"byteOffset":start,"byteLength":len(self.binary)-start,"target":34962})
+        self.d["accessors"].append({"bufferView":view,"componentType":5126,"count":len(uv),"type":"VEC2"})
+        return len(self.d["accessors"])-1
+    def texture(self, material, color):
+        png=texture_png(material,color)
+        while len(self.binary)%4: self.binary.append(0)
+        start=len(self.binary); self.binary.extend(png)
+        view=len(self.d["bufferViews"])
+        self.d["bufferViews"].append({"buffer":0,"byteOffset":start,"byteLength":len(png)})
+        idx=len(self.d["images"])
+        self.d["images"].append({"name":material,"mimeType":"image/png","bufferView":view})
+        self.d["textures"].append({"source":idx,"sampler":0})
+        return idx
+    def mesh(self, kind, material, scale):
+        # Repeat texture in world-scale units; round UV density to limit mesh variants.
+        repeats=tuple(max(1,round(float(v)/2)) for v in scale) if kind=="box" else (1,1,1)
+        key=(kind,material,repeats)
         if key in self.meshes: return self.meshes[key]
         if kind not in self.geo:
             v,n,i=geometry(kind)
@@ -85,18 +134,27 @@ class GLB:
         if material not in self.mats:
             c=CAT["materials"][material].lstrip("#")
             rgb=[(int(c[i:i+2],16)/255)**2.2 for i in (0,2,4)]
-            m={"name":material,"pbrMetallicRoughness":{"baseColorFactor":rgb+[1],"metallicFactor":.18,"roughnessFactor":.82}}
+            m={"name":material,"pbrMetallicRoughness":{"baseColorTexture":{"index":self.texture(material,c)},"metallicFactor":.18,"roughnessFactor":.82}}
             if material in ("cyan","violet","red","amber"): m["emissiveFactor"]=[v*.65 for v in rgb]
             self.mats[material]=len(self.d["materials"]);self.d["materials"].append(m)
         p,n,i=self.geo[kind]
+        verts,norms,_=geometry(kind)
+        if kind=="box":
+            uv=[]
+            for a,b in [(1,2),(1,2),(2,0),(2,0),(0,1),(0,1)]:
+                u,v=repeats[a],repeats[b]
+                uv.extend([(0,0),(u,0),(u,v),(0,v)])
+        else:
+            uv=[(x+.5,y+.5) if kind in ("ring","disc") else (math.atan2(z,x)/(2*math.pi)+.5,y+.5) for x,y,z in verts]
+        t=self.uv_accessor(uv)
         idx=len(self.d["meshes"])
-        self.d["meshes"].append({"primitives":[{"attributes":{"POSITION":p,"NORMAL":n},"indices":i,"material":self.mats[material]}]})
+        self.d["meshes"].append({"primitives":[{"attributes":{"POSITION":p,"NORMAL":n,"TEXCOORD_0":t},"indices":i,"material":self.mats[material]}]})
         self.meshes[key]=idx
         return idx
     def node(self, name, kind, pos, scale, mat, yaw=0):
         self.d["scenes"][0]["nodes"].append(len(self.d["nodes"]))
         a=math.radians(yaw)/2
-        self.d["nodes"].append({"name":name,"mesh":self.mesh(kind,mat),"translation":pos,"scale":scale,"rotation":[0,math.sin(a),0,math.cos(a)]})
+        self.d["nodes"].append({"name":name,"mesh":self.mesh(kind,mat,scale),"translation":pos,"scale":scale,"rotation":[0,math.sin(a),0,math.cos(a)]})
     def bytes(self):
         while len(self.binary)%4: self.binary.append(0)
         self.d["buffers"]=[{"byteLength":len(self.binary)}]
@@ -144,7 +202,7 @@ def build(spec):
         for j,(shape,p,scale,mat) in enumerate(asset["parts"]):
             px,py,pz=p
             part(f"{kind}_{idx}_{j}",shape,[x+c*px+s*pz,py,z-s*px+c*pz],scale,mat,yaw)
-    require(len(glb.d["nodes"])<=480 and len(obstacles)<=256,"Mobile scene budget exceeded")
+    require(len(glb.d["nodes"])<=480 and len(glb.d["meshes"])<=256 and len(obstacles)<=256,"Mobile scene budget exceeded")
     validate_walk(hx,hz,spec["spawn"],obstacles)
     data=glb.bytes()
     require(len(data)<16*1024*1024,"GLB too large")
