@@ -1,0 +1,45 @@
+name: Scene Factory Art Integrations
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'factory/**'
+      - '.github/workflows/art-integrations.yml'
+  workflow_dispatch:
+    inputs:
+      live_sources:
+        description: 'Download and test real free CC0 sources'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  integrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install free Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version
+      - name: Generate base scene
+        run: python3 factory/build.py factory/campaigns/chronus_gate.json --out dist/base
+      - name: Smoke test real Blender with local assets
+        run: python3 factory/integration_smoke.py dist/base/01_terminal_nadir.vscene
+      - uses: actions/cache@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.live_sources }}
+        with:
+          path: .scene-cache
+          key: scene-cc0-v1
+      - name: Test live free sources
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.live_sources }}
+        run: python3 factory/integration_smoke.py dist/base/01_terminal_nadir.vscene --live --out dist/live
+      - uses: actions/upload-artifact@v4
+        with:
+          name: art-integration-scenes
+          path: |
+            dist/integration/
+            dist/live/
+          if-no-files-found: error
