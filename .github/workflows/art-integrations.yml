@@ -22,7 +22,10 @@ jobs:
       - name: Install free Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+          export PYTHONPATH=/usr/lib/python3/dist-packages
+          echo "PYTHONPATH=/usr/lib/python3/dist-packages" >> "$GITHUB_ENV"
+          blender --background --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
           blender --version
       - name: Generate base scene
         run: python3 factory/build.py factory/campaigns/chronus_gate.json --out dist/base
