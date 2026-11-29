@@ -6,43 +6,53 @@ on:
       - 'factory/**'
       - '.github/workflows/art-integrations.yml'
   workflow_dispatch:
-    inputs:
-      live_sources:
-        description: 'Download and test real free CC0 sources'
-        type: boolean
-        default: false
 permissions:
   contents: read
+concurrency:
+  group: art-sources-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  integrate:
+  sources:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - source: polyhaven
+            command: texture sand_01
+            cache: cc0-polyhaven-sand01-v1
+          - source: quaternius
+            command: pack quaternius
+            cache: cc0-quaternius-standard-v1
+          - source: kenney
+            command: pack kenney
+            cache: cc0-kenney-modular-v2
     steps:
       - uses: actions/checkout@v4
-      - name: Install free Blender
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: .scene-cache/${{ matrix.source }}
+          key: ${{ matrix.cache }}
+      - name: Verify source independently
+        run: python3 factory/asset_sources.py ${{ matrix.command }}
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: .scene-cache/${{ matrix.source }}
+          key: ${{ matrix.cache }}
+  blender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y blender python3-numpy
-          export PYTHONPATH=/usr/lib/python3/dist-packages
           echo "PYTHONPATH=/usr/lib/python3/dist-packages" >> "$GITHUB_ENV"
-          blender --background --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
-          blender --version
-      - name: Generate base scene
-        run: python3 factory/build.py factory/campaigns/chronus_gate.json --out dist/base
-      - name: Smoke test real Blender with local assets
-        run: python3 factory/integration_smoke.py dist/base/01_terminal_nadir.vscene
-      - uses: actions/cache@v4
-        if: ${{ github.event_name == 'pull_request' || inputs.live_sources }}
-        with:
-          path: .scene-cache
-          key: scene-cc0-v1
-      - name: Test live free sources
-        if: ${{ github.event_name == 'pull_request' || inputs.live_sources }}
-        run: python3 factory/integration_smoke.py dist/base/01_terminal_nadir.vscene --live --out dist/live
-      - uses: actions/upload-artifact@v4
-        with:
-          name: art-integration-scenes
-          path: |
-            dist/integration/
-            dist/live/
-          if-no-files-found: error
+      - name: Generate base and test Blender with local resources
+        run: |
+          python3 factory/build.py factory/campaigns/chronus_gate.json --out dist/base
+          python3 factory/integration_smoke.py dist/base/01_terminal_nadir.vscene
