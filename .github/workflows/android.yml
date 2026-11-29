@@ -22,9 +22,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
-      - name: Install Android build tools
-        run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.1"
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.1'
       - name: Install Godot and matching export templates
         run: |
           set -euo pipefail
