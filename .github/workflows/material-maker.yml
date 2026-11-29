@@ -22,7 +22,8 @@ jobs:
       - name: Install Mesa software rendering and virtual display
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri mesa-utils vulkan-tools xvfb xauth python3-pil
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri mesa-utils vulkan-tools xvfb xauth python3-pil blender python3-numpy
+          echo 'PYTHONPATH=/usr/lib/python3/dist-packages' >> "$GITHUB_ENV"
           icd=$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' | head -n 1)
           test -n "$icd"
           echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
@@ -75,12 +76,20 @@ jobs:
                   print(f,im.size)
           assert varied, 'All exported textures are uniform'
           PY
+      - uses: actions/cache@v4
+        with:
+          path: .scene-cache
+          key: desert-cc0-v2
+      - name: Build desert airport with all integrated sources
+        run: |
+          python3 factory/desert_pipeline.py --mm dist/material-maker --out dist/desert
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: material-maker-mesa
           path: |
             dist/material-maker/
+            dist/desert/
             /tmp/mm-render.log
             /tmp/vulkan.txt
           if-no-files-found: warn
