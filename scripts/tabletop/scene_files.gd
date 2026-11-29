@@ -71,9 +71,6 @@ static func glb_safe(bytes: PackedByteArray) -> bool:
 	if json.parse(bytes.slice(20,20+length).get_string_from_utf8().strip_edges())!=OK or not json.data is Dictionary:
 		return false
 	var d: Dictionary = json.data
-	for key in ["extensionsRequired","buffers","images","nodes","meshes","accessors"]:
-		if not d.get(key,[]) is Array:
-			return false
 	if d.has("extensionsRequired") and not d["extensionsRequired"].is_empty():
 		return false
 	for key in ["buffers","images"]:

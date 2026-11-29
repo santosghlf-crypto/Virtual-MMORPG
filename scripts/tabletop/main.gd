@@ -161,9 +161,6 @@ func open_import() -> void:
 	file_dialog.popup_centered_ratio(0.8)
 
 func import_file(path: String) -> void:
-	if not saving_allowed:
-		message("Importação bloqueada para preservar dados existentes.")
-		return
 	if import_mode==1:
 		var map_result := Scenes.import_map(path)
 		if map_result.has("error"):
@@ -218,11 +215,9 @@ func load_local() -> void:
 	var loaded := Store.load_stage(stage.save_root())
 	saving_allowed = loaded["state"] != "corrupt"
 	var missing: int = stage.restore(loaded["data"])
-	if missing > 0:
-		saving_allowed = false
 	dirty = false
 	if not saving_allowed:
-		message("Dados ou recursos ausentes. Salvamento bloqueado para proteger os arquivos existentes.")
+		message("Dados danificados. Salvamento bloqueado para proteger os arquivos existentes.")
 	elif loaded["state"] == "backup":
 		message("Palco recuperado da cópia anterior.")
 	elif missing > 0:
@@ -230,8 +225,6 @@ func load_local() -> void:
 	elif loaded["state"] == "ok":
 		message("Palco carregado.")
 	else:
-		stage.target = Vector3(stage.spawn_point.x,0,stage.spawn_point.y)
-		stage.update_camera()
 		stage.spawn("demo.png",Stage.DEMO)
 		message("Arraste o chão para girar. Selecione a miniatura antes de mover. Dois dedos: câmera e zoom.")
 
@@ -316,9 +309,6 @@ func build_objects() -> void:
 	col.add_child(button("Fechar",func(): object_panel.hide()))
 
 func show_objects() -> void:
-	if not saving_allowed:
-		message("Edição bloqueada para preservar os dados.")
-		return
 	object_list.clear()
 	for entry in stage.object_data:
 		object_list.add_item(entry["name"])
