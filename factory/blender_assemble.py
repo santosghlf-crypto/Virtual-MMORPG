@@ -1,20 +1,27 @@
 """Run inside Blender: import a base GLB, apply textures and place external props."""
-import bpy, json, math, sys
+import bpy, hashlib, json, math, sys
 from pathlib import Path
 from mathutils import Vector
 
 job=json.loads(Path(sys.argv[sys.argv.index("--")+1]).read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=job["base"])
-for name,path in job.get("textures",{}).items():
+for name,maps in job.get("textures",{}).items():
     material=bpy.data.materials.get(name)
     if material is None: raise ValueError("Unknown material: "+name)
     material.use_nodes=True
     nodes=material.node_tree.nodes
     shader=next(n for n in nodes if n.type=="BSDF_PRINCIPLED")
-    image=bpy.data.images.load(path,check_existing=True)
+    image=bpy.data.images.load(maps["file"],check_existing=True)
     tex=nodes.new("ShaderNodeTexImage");tex.image=image
     material.node_tree.links.new(tex.outputs["Color"],shader.inputs["Base Color"])
+    if maps.get("normal"):
+        normal=bpy.data.images.load(maps["normal"],check_existing=True)
+        normal.colorspace_settings.name="Non-Color"
+        nt=nodes.new("ShaderNodeTexImage");nt.image=normal
+        nm=nodes.new("ShaderNodeNormalMap");nm.space="TANGENT"
+        material.node_tree.links.new(nt.outputs["Color"],nm.inputs["Color"])
+        material.node_tree.links.new(nm.outputs["Normal"],shader.inputs["Normal"])
 rects=[]
 for prop in job.get("props",[]):
     before=set(bpy.data.objects)
@@ -54,11 +61,30 @@ for prop in job.get("props",[]):
             bpy.context.view_layer.objects.active=o
             mod=o.modifiers.new("Mobile reduction","DECIMATE");mod.ratio=15000/len(o.data.polygons)
             bpy.ops.object.modifier_apply(modifier=mod.name)
-# Only referenced material images are exported. Limit resolution for mobile.
-for image in bpy.data.images:
+# Reject missing resources referenced by used materials before exporting.
+used_materials={m for o in bpy.context.scene.objects if o.type=="MESH" for m in o.data.materials if m is not None}
+seen={}
+images=set()
+for material in used_materials:
+    if not material.use_nodes: continue
+    for node in material.node_tree.nodes:
+        if node.type!="TEX_IMAGE" or not any(out.is_linked for out in node.outputs): continue
+        image=node.image
+        if image is None or min(image.size)<1 or not image.has_data:
+            raise RuntimeError("Missing or undecodable texture in "+material.name)
+        if not image.packed_file:
+            image.pack()
+        if not image.packed_file:
+            raise RuntimeError("Cannot embed texture "+image.name)
+        key=(hashlib.sha256(bytes(image.packed_file.data)).hexdigest(),image.colorspace_settings.name)
+        if key in seen: node.image=seen[key]
+        else: seen[key]=image
+        images.add(node.image)
+# Limit only textures actually referenced by materials.
+for image in images:
     if image.size[0]>512 or image.size[1]>512:
         factor=512/max(image.size)
         image.scale(max(1,round(image.size[0]*factor)),max(1,round(image.size[1]*factor)))
         image.pack()
-bpy.ops.export_scene.gltf(filepath=job["output"],export_format="GLB",export_animations=False,export_cameras=False,export_lights=False,export_apply=True)
+bpy.ops.export_scene.gltf(filepath=job["output"],export_format="GLB",export_animations=False,export_cameras=False,export_lights=False,export_apply=True,export_draco_mesh_compression_enable=False)
 Path(job["rects"]).write_text(json.dumps(rects))
