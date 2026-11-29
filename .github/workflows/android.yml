@@ -8,7 +8,33 @@ on:
 permissions:
   contents: read
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check actual changes since previous commit
+        id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          if [[ "$EVENT" == workflow_dispatch || ( "$EVENT" == pull_request && "$ACTION" != synchronize ) || -z "$BEFORE" ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo 'app=true' >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$HEAD_SHA" | grep -Eq '^(assets/|scenes/|scripts/|tests/|project\.godot$|export_presets\.cfg$|icon\.svg$|\.github/workflows/android\.yml$)'; then
+            echo 'app=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'app=false' >> "$GITHUB_OUTPUT"
+            echo 'No changes to app: skip APK compilation'
+          fi
   build:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
