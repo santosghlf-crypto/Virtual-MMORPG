@@ -372,10 +372,17 @@ func restore_objects(entries: Variant) -> int:
 func add_object(id: String,title: String) -> bool:
 	if object_data.size()>=32:
 		return false
-	var entries := object_data.duplicate(true)
-	entries.append({"id":id,"name":title,"transform":[target.x,target.z,0.0,1.0]})
-	if restore_objects(entries)>0:
+	var model := Scenes.object_model(id)
+	if model==null:
 		return false
+	var wrapper := Node3D.new()
+	objects.add_child(wrapper)
+	wrapper.add_child(model)
+	var b := Scenes.bounds(model)
+	model.position -= Vector3(b.get_center().x,b.position.y,b.get_center().z)
+	object_data.append({"id":id,"name":title,"transform":[target.x,target.z,0.0,1.0]})
+	apply_object(object_data.size()-1)
+	rebuild_object_obstacles()
 	changed.emit()
 	return true
 
