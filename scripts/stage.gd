@@ -9,10 +9,10 @@ var camera: Camera2D
 var backdrop: Sprite2D
 var layer: Node2D
 var background_asset := ""
-var selected: Node2D
+var selected: Actor
 var editing := true
 var touches: Dictionary = {}
-var drag_actor: Node2D
+var drag_actor: Actor
 var drag_start := Vector2.ZERO
 var drag_offset := Vector2.ZERO
 var dragging := false
@@ -32,7 +32,9 @@ func _ready() -> void:
 	camera.make_current()
 
 func _draw() -> void:
-	# Subtle grid; backdrop is drawn over this when an image is present.
+	# Grid is only shown on an empty stage.
+	if backdrop != null and backdrop.texture != null:
+		return
 	for i in range(-24, 25):
 		var v := float(i * 64)
 		draw_line(Vector2(v, -1536), Vector2(v, 1536), Color(0.12, 0.15, 0.19, 0.5), 1)
@@ -48,13 +50,13 @@ func set_background(asset: String, texture: Texture2D) -> void:
 		backdrop.scale = Vector2.ONE * minf(1.0, 1800.0 / maxf(texture.get_width(), texture.get_height()))
 	queue_redraw()
 
-func add_actor(data: Dictionary, texture: Texture2D) -> Node2D:
+func add_actor(data: Dictionary, texture: Texture2D) -> Actor:
 	var actor := Actor.new()
 	layer.add_child(actor)
 	actor.configure(data, texture)
 	return actor
 
-func choose(actor: Node2D) -> void:
+func choose(actor: Actor) -> void:
 	if is_instance_valid(selected):
 		selected.set_selected(false)
 	selected = actor
@@ -64,8 +66,8 @@ func choose(actor: Node2D) -> void:
 	else:
 		selection_changed.emit("Nenhum personagem selecionado")
 
-func pick(world: Vector2) -> Node2D:
-	var best: Node2D
+func pick(world: Vector2) -> Actor:
+	var best: Actor
 	for actor in layer.get_children():
 		if actor.hit(world) and (best == null or actor.position.y >= best.position.y):
 			best = actor
@@ -119,7 +121,7 @@ func zoom_at(factor: float, point: Vector2) -> void:
 	camera.position += before - world_at(point)
 	camera.force_update_scroll()
 
-func focus_actor(actor: Node2D) -> void:
+func focus_actor(actor: Actor) -> void:
 	if is_instance_valid(actor):
 		camera.position = actor.position + Vector2(0, -60)
 		camera.force_update_scroll()

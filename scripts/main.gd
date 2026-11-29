@@ -2,7 +2,7 @@ extends Node
 
 const Store = preload("res://scripts/store.gd")
 const Stage = preload("res://scripts/stage.gd")
-var stage: Node2D
+var stage: Stage
 var ui: CanvasLayer
 var status: Label
 var selection: Label
@@ -152,7 +152,7 @@ func import_file(path: String) -> void:
 	else:
 		var pos: Vector2 = stage.camera.position
 		var data := {"id": Store.unique_id(), "name": "Personagem %d" % (stage.layer.get_child_count() + 1), "asset": result["asset"], "x": pos.x, "y": pos.y}
-		var actor: Node2D = stage.add_actor(data, result["texture"])
+		var actor = stage.add_actor(data, result["texture"])
 		stage.choose(actor)
 	mark_dirty()
 	save_if_dirty()
