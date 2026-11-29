@@ -29,12 +29,12 @@ jobs:
       - name: Smoke test real Blender with local assets
         run: python3 factory/integration_smoke.py dist/base/01_terminal_nadir.vscene
       - uses: actions/cache@v4
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.live_sources }}
+        if: ${{ github.event_name == 'pull_request' || inputs.live_sources }}
         with:
           path: .scene-cache
           key: scene-cc0-v1
       - name: Test live free sources
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.live_sources }}
+        if: ${{ github.event_name == 'pull_request' || inputs.live_sources }}
         run: python3 factory/integration_smoke.py dist/base/01_terminal_nadir.vscene --live --out dist/live
       - uses: actions/upload-artifact@v4
         with:
