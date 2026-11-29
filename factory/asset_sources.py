@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 
 UA = "VirtualTabletopSceneFactory/0.2"
 PACKS = {
-    "quaternius": ("https://store.godotengine.org/asset/quaternius/modular-sci-fi-megakit/download/143/", "https://quaternius.com/packs/modularscifimegakit.html"),
+    "quaternius": ("https://opengameart.org/sites/default/files/modular_scifi_megakitstandard.zip", "https://quaternius.com/packs/modularscifimegakit.html"),
     "kenney": ("https://kenney.nl/media/pages/assets/modular-space-kit/8261428a47-1771146076/kenney_modular-space-kit_1.0.zip", "https://kenney.nl/assets/modular-space-kit"),
 }
 CACHE = Path(os.environ.get("SCENE_FACTORY_CACHE", ".scene-cache")).resolve()
@@ -51,7 +51,12 @@ def unpack_pack(name):
     root=CACHE/name
     marker=root/"source.json"
     if marker.exists(): return root/"files"
-    archive=fetch(url,100*1024*1024,root/"pack.zip")
+    archive_path=root/"pack.zip"
+    if archive_path.exists() and not zipfile.is_zipfile(archive_path): archive_path.unlink()
+    archive=fetch(url,100*1024*1024,archive_path)
+    if not zipfile.is_zipfile(archive):
+        archive.unlink()
+        raise ValueError("Provider did not return a ZIP: "+name)
     with zipfile.ZipFile(archive) as z:
         infos=z.infolist()
         if len(infos)>10000 or sum(i.file_size for i in infos)>400*1024*1024: raise ValueError("Pack exceeds budget")
