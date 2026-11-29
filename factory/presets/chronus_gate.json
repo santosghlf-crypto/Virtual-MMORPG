@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "campaign": "Chronus Gate",
+  "status": "initial proposed preset; refine with user-approved references",
+  "visual": {
+    "style": "semi-realistic stylized cinematic tabletop, cosmic horror, human technology worn by survival",
+    "palette": [
+      "#B99A62",
+      "#78664D",
+      "#41494D",
+      "#272C35",
+      "#559EAA",
+      "#A95C39"
+    ],
+    "avoid": [
+      "red brick on sci-fi metal",
+      "untextured blockout as final",
+      "identical box tents",
+      "cylinders masquerading as rocks",
+      "arbitrary floating or isolated portals",
+      "repeated prop symmetry without narrative purpose"
+    ]
+  },
+  "environment_profiles": {
+    "desert_fugitives": {
+      "narrative": "human refugees escaping through a failing intergalactic airport into a harsh desert",
+      "focal_point": "airport exit",
+      "materials": [
+        "wind-scoured sand",
+        "weathered industrial metal",
+        "patched canvas",
+        "scratched equipment",
+        "dust-covered concrete"
+      ],
+      "props": [
+        "luggage",
+        "water supplies",
+        "patched shelters",
+        "salvaged machinery",
+        "cargo containers",
+        "signage"
+      ],
+      "composition": "clear escape route, asymmetric occupied shelter clusters, believable cover, irregular rocks and dunes outside navigable flat areas",
+      "lighting": "warm desert sunlight and restrained cold technological accents"
+    }
+  },
+  "asset_policy": {
+    "prefer": "verified appropriate free licensed resources, reuse cached assets",
+    "missing": "create original material or mesh; never substitute unrelated demo textures",
+    "required_checks": [
+      "license and provenance",
+      "texture references resolve",
+      "UV scale",
+      "material coherence",
+      "visual asset review"
+    ]
+  },
+  "delivery": {
+    "required_previews": [
+      "top",
+      "isometric",
+      "detail"
+    ],
+    "required_checks": [
+      "GLB integrity",
+      "embedded images",
+      "normal maps where appropriate",
+      "spawn and routes",
+      "mobile budgets",
+      "visual comparison to brief"
+    ],
+    "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI"
+  }
+}
