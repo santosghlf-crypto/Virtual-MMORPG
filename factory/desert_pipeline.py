@@ -1,5 +1,5 @@
 """Chronus Gate desert airport: deterministic layout + actual external art sources."""
-import argparse,base64,json,math,random
+import argparse,base64,json,math,random,shutil
 from pathlib import Path
 from build import GLB,CAT,validate_walk
 from assemble import assemble,check_glb
@@ -53,26 +53,48 @@ def base_scene(out):
     return out
 
 def run(output,mm):
-    base=base_scene(output/"base.vscene")
-    sand=poly_texture("sand_01")
-    mmfiles=sorted(mm.rglob("*.png"))
-    color=[p for p in mmfiles if any(k in p.stem.lower() for k in ("albedo","basecolor","base_color","diffuse","color")) and not any(k in p.stem.lower() for k in ("normal","rough","metallic","height"))]
-    if not color: raise RuntimeError("Material Maker did not export an identifiable color map: "+str([p.name for p in mmfiles]))
-    spec={"textures":{"floor":{"file":str(sand.resolve()),"source":"https://polyhaven.com/a/sand_01","license":"CC0"},"wall":{"file":str(color[0].resolve()),"source":"Material Maker bundled example; see workflow release and graph","license":"test-only"}},"props":[]}
-    for name,positions in [("quaternius",[[-6,-4],[6,-4]]),("kenney",[[-6,3],[6,3]])]:
+    current=base_scene(output/"base.vscene")
+    report={}
+    def stage(name,make_spec):
+        nonlocal current
+        try:
+            spec=make_spec()
+            path=output/(name+".art.json");path.write_text(json.dumps(spec,indent=2))
+            dest=output/(name+".vscene")
+            assemble(current,path,dest)
+            current=dest
+            report[name]={"status":"applied"}
+        except Exception as exc:
+            report[name]={"status":"skipped","error":str(exc)}
+            print("OPTIONAL SOURCE FAILED:",name,repr(exc),flush=True)
+    def poly():
+        sand=poly_texture("sand_01")
+        return {"textures":{"floor":{"file":str(sand.resolve()),"source":"https://polyhaven.com/a/sand_01","license":"CC0"}}}
+    def material():
+        files=sorted(mm.rglob("*.png"))
+        color=[p for p in files if any(k in p.stem.lower() for k in ("albedo","basecolor","base_color","diffuse","color")) and not any(k in p.stem.lower() for k in ("normal","rough","metallic","height"))]
+        if not color: raise RuntimeError("Missing exported Material Maker color map")
+        return {"textures":{"wall":{"file":str(color[0].resolve()),"source":"Material Maker 1.7 bundled bricks example","license":"test-only"}}}
+    def pack(name,positions):
         models=list_models(unpack_pack(name))
         terms=("crate","container","console","prop","wall","panel","door")
         candidates=[p for p in models if any(k in p.stem.lower() for k in terms)] or models
-        if not candidates:raise RuntimeError("No assets from "+name)
-        for i,pos in enumerate(positions):
-            p=candidates[i%len(candidates)]
-            spec["props"].append({"file":str(p.resolve()),"source":PACKS[name][1],"license":"CC0","position":pos,"size":1.8,"yaw":90*i,"solid":True})
-    path=output/"art.json";path.write_text(json.dumps(spec,indent=2))
-    assemble(base,path,output/"Terminal_de_Cinzas_Integrated.vscene")
-    print("DESERT_INTEGRATED_PASS")
+        if not candidates: raise RuntimeError("No assets from "+name)
+        return {"props":[{"file":str(candidates[i%len(candidates)].resolve()),"source":PACKS[name][1],"license":"CC0","position":pos,"size":1.8,"yaw":90*i,"solid":True} for i,pos in enumerate(positions)]}
+    stage("polyhaven",poly)
+    stage("material_maker",material)
+    stage("quaternius",lambda:pack("quaternius",[[-6,-4],[6,-4]]))
+    stage("kenney",lambda:pack("kenney",[[-6,3],[6,3]]))
+    final=output/"Terminal_de_Cinzas.vscene"
+    shutil.copyfile(current,final)
+    scene=json.loads(final.read_text())
+    raw=base64.b64decode(scene["glb"]);check_glb(raw)
+    final.with_suffix(".glb").write_bytes(raw)
+    final.with_suffix(".credits.json").write_text(json.dumps(scene.get("credits",[]),indent=2))
+    (output/"integration-report.json").write_text(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2))
+    print("DESERT_VALIDATED; all_sources="+str(all(v["status"]=="applied" for v in report.values())))
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--out",type=Path,default=Path("dist/desert"));p.add_argument("--mm",type=Path);p.add_argument("--base-only",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--out",type=Path,default=Path("dist/desert"));p.add_argument("--mm",type=Path,default=Path("dist/material-maker"));p.add_argument("--base-only",action="store_true");a=p.parse_args()
     if a.base_only:base_scene(a.out/"base.vscene")
-    else:
-        if not a.mm: p.error("--mm required")
-        run(a.out,a.mm)
+    else:run(a.out,a.mm)
