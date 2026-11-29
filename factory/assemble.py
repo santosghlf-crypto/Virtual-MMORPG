@@ -5,6 +5,27 @@ from urllib.parse import unquote,urlsplit
 from pathlib import Path
 from build import validate_walk,require
 
+def verify_vertex_colors(raw,d,json_length):
+    """glTF floating vertex colors must stay within [0,1]."""
+    start=28+json_length
+    for mesh in d.get("meshes",[]):
+        for primitive in mesh.get("primitives",[]):
+            index=primitive.get("attributes",{}).get("COLOR_0")
+            if index is None: continue
+            a=d["accessors"][index]
+            if a["componentType"]!=5126:
+                require(a.get("normalized",False),"Integer vertex colors must be normalized")
+                continue
+            require("sparse" not in a,"Sparse vertex colors unsupported")
+            width={"VEC3":3,"VEC4":4}.get(a["type"])
+            require(width is not None,"Invalid vertex color type")
+            v=d["bufferViews"][a["bufferView"]]
+            offset=start+v.get("byteOffset",0)+a.get("byteOffset",0)
+            stride=v.get("byteStride",4*width)
+            for i in range(a["count"]):
+                values=struct.unpack_from("<"+str(width)+"f",raw,offset+i*stride)
+                require(all(math.isfinite(x) and 0<=x<=1 for x in values),"Vertex color outside [0,1]")
+
 def check_glb(raw):
     require(len(raw)<=16*1024*1024 and raw[:4]==b"glTF","GLB size/header")
     length=struct.unpack_from("<I",raw,12)[0]
@@ -13,6 +34,7 @@ def check_glb(raw):
     require(sum(a["count"] for a in d.get("accessors",[]))<=1200000,"Accessor budget")
     require(not d.get("extensionsRequired"),"Unsupported required extension")
     require(not any("uri" in x for key in ("images","buffers") for x in d.get(key,[])),"External resource")
+    verify_vertex_colors(raw,d,length)
     return d
 
 def prepare_gltf(source, destination):
