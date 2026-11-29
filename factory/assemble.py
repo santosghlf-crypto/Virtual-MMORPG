@@ -40,7 +40,7 @@ def assemble(scene_path,spec_path,out,blender="blender"):
         require(len(obstacles)<=256,"Collision budget")
         validate_walk(hx,hz,scene["spawn"],obstacles)
         scene["glb"]=base64.b64encode(raw).decode()
-        scene["credits"]=[{k:v.get(k) for k in ("source","license","author")} for v in [*props,*spec.get("textures",{}).values()]]
+        scene["credits"]=scene.get("credits",[])+[{k:v.get(k) for k in ("source","license","author")} for v in [*props,*spec.get("textures",{}).values()]]
         payload=json.dumps(scene,ensure_ascii=False,separators=(",",":")).encode()
         require(len(payload)<=24*1024*1024,"Package too large")
         out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(payload)
