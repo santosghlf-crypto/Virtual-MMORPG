@@ -211,6 +211,7 @@ func move_single(point: Vector2, relative: Vector2) -> void:
 			var old := Vector2(drag_actor.position.x,drag_actor.position.z)
 			var p := airport.move_clear(old,Vector2(g.x,g.z)+drag_offset)
 			drag_actor.position = Vector3(p.x,0,p.y)
+			gesture_changed = true
 	else:
 		yaw = fposmod(yaw-relative.x*0.18,360)
 		pitch = clampf(pitch+relative.y*0.12,25,82)
@@ -331,7 +332,7 @@ func switch_map(id: String) -> bool:
 func auto_obstacles(node: Node3D,parent: Transform3D,level: Airport) -> void:
 	var transform3 := parent*node.transform
 	if node is MeshInstance3D and node.mesh!=null:
-		var a := transform3*node.get_aabb()
+		var a: AABB = transform3*node.get_aabb()
 		# Approximate only ground-level solid meshes, never floors/ceilings.
 		if a.position.y<1.5 and a.end.y>0.45 and a.size.y>0.35 and a.size.x>0.05 and a.size.z>0.05:
 			level.obstacles.append(Rect2(a.position.x,a.position.z,a.size.x,a.size.z))
