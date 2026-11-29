@@ -1,0 +1,22 @@
+config_version=5
+
+[application]
+config/name="Virtual MMORPG"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.055, 0.063, 0.08, 1)
+textures/default_filters/use_nearest_mipmap_filter=false
+
+textures/vram_compression/import_etc2_astc=true
