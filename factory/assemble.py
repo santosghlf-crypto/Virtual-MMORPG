@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compose optional external models/textures into existing VSCENE, retaining collision validation."""
-import argparse,base64,json,math,struct,subprocess,tempfile
+import argparse,base64,hashlib,json,math,struct,subprocess,tempfile,shutil
+from urllib.parse import unquote,urlsplit
 from pathlib import Path
 from build import validate_walk,require
 
@@ -14,6 +15,55 @@ def check_glb(raw):
     require(not any("uri" in x for key in ("images","buffers") for x in d.get(key,[])),"External resource")
     return d
 
+def prepare_gltf(source, destination):
+    """Resolve the pack's external resources without changing the original files.
+    A missing or ambiguous resource is a hard failure, never a blank texture.
+    """
+    source=Path(source).resolve()
+    if source.suffix.lower()!=".gltf": return str(source)
+    root=next((p for p in source.parents if p.name=="files"),source.parent)
+    model=json.loads(source.read_text(encoding="utf-8"))
+    destination.mkdir(parents=True,exist_ok=True)
+    for kind in ("images","buffers"):
+        for index,entry in enumerate(model.get(kind,[])):
+            uri=entry.get("uri")
+            if not uri or uri.startswith("data:"): continue
+            url=urlsplit(uri)
+            require(not url.scheme and not url.netloc and not url.query and not url.fragment,"Unsafe external asset URI")
+            relative=unquote(url.path).replace(chr(92),"/")
+            require(not Path(relative).is_absolute(),"Absolute asset path")
+            target=(source.parent/relative).resolve()
+            require(target.is_relative_to(root),"Asset path outside pack")
+            if not target.is_file():
+                # Some packs reference shared textures as if they were next to each mesh.
+                matches=sorted(p for p in root.rglob("*") if p.is_file() and p.name.casefold()==Path(relative).name.casefold())
+                require(matches,"Missing "+kind+" resource: "+relative)
+                hashes={hashlib.sha256(p.read_bytes()).hexdigest() for p in matches}
+                require(len(hashes)==1,"Ambiguous "+kind+" resource: "+relative)
+                target=matches[0]
+                print("Resolved shared resource:",relative,"->",target.relative_to(root),flush=True)
+            require(target.stat().st_size>0,"Empty resource: "+str(target))
+            dest=destination/(kind+"_"+str(index)+target.suffix.lower())
+            shutil.copyfile(target,dest)
+            entry["uri"]=dest.name
+    result=destination/"model.gltf"
+    result.write_text(json.dumps(model),encoding="utf-8")
+    return str(result)
+
+def verify_material_maps(before,after,requested):
+    previous={m.get("name"):m for m in before.get("materials",[]) if m.get("name")}
+    result={m.get("name"):m for m in after.get("materials",[]) if m.get("name")}
+    def has(m,key):
+        return key in (m.get("pbrMetallicRoughness",{}) if key=="baseColorTexture" else m)
+    for name,material in previous.items():
+        # Unused materials may be legitimately removed by the exporter.
+        if name not in result: continue
+        for key in ("baseColorTexture","normalTexture","occlusionTexture"):
+            require(not has(material,key) or has(result[name],key),"Lost "+key+" on "+name)
+    for name,material in requested.items():
+        require(name in result and has(result[name],"baseColorTexture"),"Missing exported color: "+name)
+        if material.get("normal"): require(has(result[name],"normalTexture"),"Missing exported normal: "+name)
+
 def assemble(scene_path,spec_path,out,blender="blender"):
     scene=json.loads(scene_path.read_text());spec=json.loads(spec_path.read_text())
     props=spec.get("props",[])
@@ -26,10 +76,12 @@ def assemble(scene_path,spec_path,out,blender="blender"):
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp);base=tmp/"base.glb";model=tmp/"out.glb";rects=tmp/"rects.json";job=tmp/"job.json"
         base.write_bytes(base64.b64decode(scene["glb"],validate=True))
-        job.write_text(json.dumps({"base":str(base),"output":str(model),"rects":str(rects),"textures":{k:local(v["file"]) for k,v in spec.get("textures",{}).items()},"props":[dict(p,file=local(p["file"])) for p in props]}))
+        before=check_glb(base.read_bytes())
+        job.write_text(json.dumps({"base":str(base),"output":str(model),"rects":str(rects),"textures":{k:{"file":local(v["file"]),**({"normal":local(v["normal"])} if v.get("normal") else {})} for k,v in spec.get("textures",{}).items()},"props":[dict(p,file=prepare_gltf(local(p["file"]),tmp/("prop_"+str(i)))) for i,p in enumerate(props)]}))
         for tex in spec.get("textures",{}).values(): require(tex.get("license") in ("CC0","CC-BY-4.0","original","test-only") and tex.get("source"),"Texture provenance required")
         subprocess.run([blender,"--background","--python-exit-code","1","--python",str(Path(__file__).with_name("blender_assemble.py")),"--",str(job)],check=True,timeout=240)
-        raw=model.read_bytes();check_glb(raw)
+        raw=model.read_bytes();after=check_glb(raw)
+        verify_material_maps(before,after,spec.get("textures",{}))
         hx,hz=scene["bounds"]
         obstacles=scene.setdefault("obstacles",[])
         for rect in json.loads(rects.read_text()):
