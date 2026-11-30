@@ -92,17 +92,17 @@ fd.ellipse((*pt(-2.7,-14.1),*pt(2.7,-8.7)),outline=(180,157,75),width=8)
 geo=defaultdict(lambda:[[],[],[],[]]);obs=[]
 def quad(mat,p,uv=None):
     p=np.array(p,float);n=np.cross(p[1]-p[0],p[2]-p[0]);n/=np.linalg.norm(n)
-    if uv is None:uv=[(0,0),(1,0),(1,1),(0,1)]
+    if uv is None:uv=[(0,0),(1,0),(1,1),(0,1)][:len(p)]
     if mat in names:
         i=names.index(mat);uv=[((i%4*768+4+u*760)/3072,(i//4*768+4+v*760)/2304) for u,v in uv]
-    v,nm,t,idx=geo[mat];k=len(v);v.extend(p.tolist());nm.extend([n.tolist()]*4);t.extend(uv);idx.extend([k,k+1,k+2,k,k+2,k+3])
+    v,nm,t,idx=geo[mat];k=len(v);v.extend(p.tolist());nm.extend([n.tolist()]*len(p));t.extend(uv);idx.extend([k,k+1,k+2] if len(p)==3 else [k,k+1,k+2,k,k+2,k+3])
 def rawbox(mat,x,z,w,d,y,h,top=None):
     a,b=x-w/2,x+w/2;c,e=z-d/2,z+d/2;u=y+h
     quad(top or mat,[(a,u,c),(a,u,e),(b,u,e),(b,u,c)])
-    quad(mat,[(a,y,c),(b,y,c),(b,u,c),(a,u,c)])
-    quad(mat,[(b,y,e),(a,y,e),(a,u,e),(b,u,e)])
-    quad(mat,[(a,y,e),(a,y,c),(a,u,c),(a,u,e)])
-    quad(mat,[(b,y,c),(b,y,e),(b,u,e),(b,u,c)])
+    quad(mat,[(a,u,c),(b,u,c),(b,y,c),(a,y,c)])
+    quad(mat,[(b,u,e),(a,u,e),(a,y,e),(b,y,e)])
+    quad(mat,[(a,u,e),(a,u,c),(a,y,c),(a,y,e)])
+    quad(mat,[(b,u,c),(b,u,e),(b,y,e),(b,y,c)])
 def block(mat,x,z,w,d,y,h,top=None,solid=False,line=.035):
     rawbox(mat,x,z,w,d,y,h,top)
     if solid:obs.append([x-w/2,z-d/2,w,d])
@@ -117,7 +117,7 @@ def cyl(mat,x,z,r,y,h,solid=False,top=None,N=16):
         a,b=2*math.pi*i/N,2*math.pi*(i+1)/N
         x1,z1=x+r*math.cos(a),z+r*math.sin(a);x2,z2=x+r*math.cos(b),z+r*math.sin(b)
         quad(mat,[(x1,y,z1),(x1,y+h,z1),(x2,y+h,z2),(x2,y,z2)])
-        quad(top or mat,[(x,y+h,z),(x2,y+h,z2),(x1,y+h,z1),(x1,y+h,z1)])
+        quad(top or mat,[(x,y+h,z),(x2,y+h,z2),(x1,y+h,z1)])
     if solid:obs.append([x-r,z-r,2*r,2*r])
 def wall(x,z,w,d,h=1.45):
     long=w>=d;L=w if long else d;N=max(1,math.ceil(L/1.65))
@@ -140,7 +140,7 @@ def bench(x,z,w=3,d=1.15):
     for dx in [-w*.29,w*.29]:cyl("rust",x+dx,z,.13,.85,.35,False,"cream",10)
 def pipe(x,z,r=.18,h=1.8):
     cyl("rust",x,z,r,0,h,False,"rust",12);cyl("ink",x,z,r+.025,.34,.055,False,N=12)
-quad("floor",[(-20,.015,-16),(-20,.015,16),(20,.015,16),(20,.015,-16)])
+quad("floor",[(-20,.015,-16),(-20,.015,16),(20,.015,16),(20,.015,-16)],[(0,0),(0,1),(1,1),(1,0)])
 rawbox("dark",0,0,40,32,-.34,.34)
 wall(0,-15.7,39.4,.4);wall(0,15.7,39.4,.4)
 wall(-19.7,0,.4,31.4);wall(19.7,0,.4,31.4)
@@ -204,6 +204,10 @@ def accessor(a,typ,code,target):
 images=[{"name":"Surface artwork atlas","mimeType":"image/png","bufferView":data(png(atlas))},{"name":"Painted floor","mimeType":"image/png","bufferView":data(png(floor))}]
 materials=[];meshes=[];nodes=[]
 for name,(p,n,uv,idx) in geo.items():
+    require(len(p)==len(n)==len(uv) and np.isfinite(p).all() and np.isfinite(n).all() and np.isfinite(uv).all(),"invalid vertex data")
+    require(np.min(uv)>=0 and np.max(uv)<=1 and max(idx)<len(p),"invalid UV/index")
+    xyz=np.asarray(p)[np.asarray(idx).reshape(-1,3)]
+    require(np.all(np.linalg.norm(np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0]),axis=1)>1e-10),"degenerate triangle")
     m={"name":name,"pbrMetallicRoughness":{"metallicFactor":0,"roughnessFactor":.92}}
     if name in names or name=="floor":m["pbrMetallicRoughness"]["baseColorTexture"]={"index":1 if name=="floor" else 0}
     else:
