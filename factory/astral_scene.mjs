@@ -56,9 +56,9 @@ function tab(x,z,w,d,t="wood"){prop(x,z,w,d,.16,t,"trim",.75);for(let a of [-1,1
 function bed(x,z){prop(x,z,1.25,2.6,.5,"bed","machine");prop(x,z-.83,1.03,.57,.13,"bed","bed",.5,false)}
 function crate(x,z,w=1.15,d=1.15,h=.8){prop(x,z,w,d,h,"cargo","hull");bar([x-w*.35,z-d*.3],[x+w*.35,z-d*.3],.08,h,.03,"trim")}
 cyl(-26,-16,2.1,0,.68,"machine");cyl(-26,-16,1.7,.68,.14,"glass","cyan");block(-26,-16,4.2,4.2);for(let i=0;i<12;i++){let a=i*Math.PI/6,b=(i+1)*Math.PI/6;bar([-26+1.5*Math.cos(a),-16+1.5*Math.sin(a)],[-26+1.5*Math.cos(b),-16+1.5*Math.sin(b)],.12,1.2,.1,"glass","cyan")}for(let x of [-31,-21])console(x,-19.6,1.8,.85);
-for(let z of [-3.5,0,3.5]){console(-32.7,z,1.35,1.6);seat(-31.3,z)}cyl(-27,0,1.8,0,.85,"console");cyl(-27,0,1.55,.85,.14,"glass","cyan");block(-27,0,3.6,3.6);seat(-27,3.2,"lounge",1.1);block(-27,3.2,1.1,.95);console(-23.5,-4.6,2.4,.9);
-for(let x of [-31.8,-29.8,-27.8])seat(x,11,"lounge",1.4);block(-29.8,11,5.6,1.1);for(let x of [-30,-26,-22]){tab(x,14,1.8,1.3);seat(x,15.25,"lounge",.85)}prop(-30,17.8,5,1.1,.93,"wood","machine");
-for(let x of [-15.5,-12,-8.5])console(x,-28,2,.9);tab(-12,-23.6,3.6,1.25,"console");seat(-12,-21.8);
+for(let z of [-3.5,0,3.5]){console(-32.7,z,1.35,1.6);seat(-31.3,z);block(-31.3,z,.93,.95)}cyl(-27,0,1.8,0,.85,"console");cyl(-27,0,1.55,.85,.14,"glass","cyan");block(-27,0,3.6,3.6);seat(-27,3.2,"lounge",1.1);block(-27,3.2,1.1,.95);console(-23.5,-4.6,2.4,.9);
+for(let x of [-31.8,-29.8,-27.8])seat(x,11,"lounge",1.4);block(-29.8,11,5.6,1.1);for(let x of [-30,-26,-22]){tab(x,14,1.8,1.3);seat(x,15.25,"lounge",.85);block(x,15.25,.95,.95)}prop(-30,17.8,5,1.1,.93,"wood","machine");
+for(let x of [-15.5,-12,-8.5])console(x,-28,2,.9);tab(-12,-23.6,3.6,1.25,"console");seat(-12,-21.8);block(-12,-21.8,.93,.95);
 for(let x of [-2.7,1,4.7])console(x,-28,2.1,1);prop(-3,-23.5,1.2,2.4,1.35,"machine","wall");prop(5,-23.5,1.2,2.4,1.35,"machine","wall");tab(1,-23,2.2,1.4,"console");
 for(let x of [11,15,19])bed(x,-26.4);console(11,-21.2,1.6,.8);prop(19,-21.2,1.6,.8,1.2,"bed","wall");
 for(let x of [24.2,28,31.8]){bed(x,-18);prop(x,-20.1,1.15,.6,1.35,"machine","wall",0,false);bed(x,-12.2)}
