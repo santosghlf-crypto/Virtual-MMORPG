@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -52,7 +52,7 @@
         "requirement": "Asset-specific drawings following object surfaces and form, integrated linework, painted shading, purposeful localized details; not wallpaper on blocks.",
         "avoid": "Generic tiled facade motifs, flat repeated surface patterns, realism for its own sake.",
         "patch2": {
-          "status": "Controlled local A/B art pilot generated and validated; user/device visual feedback pending. No factory CI integration yet.",
+          "status": "User approved illustrated B over control A after importing both on Android. This establishes a positive surface-art baseline, not final scene approval. Factory CI integration pending.",
           "principle": "Draw the object itself, not a wallpaper for a block. Geometry supplies spatial depth; illustration supplies character, material and atmosphere.",
           "workflow": [
             "Design expressive silhouette and surface artwork together, based on the object's narrative purpose.",
@@ -104,7 +104,56 @@
             "bytes": 1267979,
             "sha256": "efbeb8f6419858b8fdd090b1236a309ef490c5e94e4439e33727073f8c5771ab",
             "checks": "embedded images, GLB structure, finite geometry and UV, navigation, six paired VTK renders",
-            "limitations": "simple silhouette and solid trims; approximate preview lighting, not Godot; Android visual approval and factory CI pending"
+            "limitations": "Simple silhouettes and solid trims remain; preview lighting approximate; positive Android art feedback now established, full performance and factory CI pending.",
+            "android_feedback": {
+              "quote": "Diferença de céu e terra, slk",
+              "evidence": "User screenshots show both A and B loaded in Android, with warm lighting. B has individualized facade and roof illustrations, H2O terminal, marked pavement and ornate carpet.",
+              "conclusion": "The controlled identical-geometry/lighting comparison supports the importance of authored surface illustration; it does not establish that geometry is irrelevant.",
+              "limits": "No measured FPS, complete movement test or identical screenshot camera angle established."
+            }
+          },
+          "expansion": {
+            "status": "User authorized adding the official Patch 2.1 plan; implementation pending.",
+            "baseline": "B_ilustrado.vscene; preserve approved face-specific art and warm lighting.",
+            "phase_2_1": [
+              {
+                "class": "Urban facades",
+                "requirements": [
+                  "Design recognizable distinct building functions and silhouettes; avoid identical rectangular towers.",
+                  "Use individually composed facade and roof art, meaningful windows, doors, seams, signs and localized wear; align them to geometry."
+                ]
+              },
+              {
+                "class": "Street and sidewalks",
+                "requirements": [
+                  "Author coherent world-aligned ground illustrations with material transitions, curb details, traffic marks, restrained dust and wear.",
+                  "Preserve navigable route and miniature contrast; avoid random noise or repetitive stamps."
+                ]
+              },
+              {
+                "class": "Palace and royal chamber",
+                "requirements": [
+                  "Give throne, floor, walls and textiles distinct visual identities, ceremonial motifs, intentional painted shading and expressive forms.",
+                  "Preserve cutaway visibility and narrative audience space; no characters or invented plot twist."
+                ]
+              }
+            ],
+            "phase_2_2": [
+              "Urban props",
+              "Signage",
+              "Gates",
+              "Ornaments",
+              "Barriers",
+              "Furniture"
+            ],
+            "production_approach": "GPT art direction plus selected Blender Studio Brushstroke Tools experimental integration; verify compatible pinned versions, CPU/headless stroke bake/export and mobile import before relying on it. Retain approved Pillow authored-art method as fallback; no mandatory GPU or paid service.",
+            "validation": [
+              "Compare against B at equal camera and lighting where practical.",
+              "Inspect actual overhead, isometric, opposite and close views.",
+              "Check texture mapping, silhouettes, GLB budgets, embedded images and navigable paths.",
+              "Record what was actually tested and obtain user feedback before scaling to whole map."
+            ],
+            "delivery": "Build actual VSCENE and actual previews for production stages; no image-only substitute."
           }
         }
       }
@@ -150,7 +199,7 @@
       }
     },
     "monopolist_metropolis": {
-      "status": "User liked Android prototype overall; immersive lighting and true drawn surfaces require refinement",
+      "status": "Lighting and illustrated surface direction positively received; controlled expansion plan recorded; complete city revision pending.",
       "user_brief": {
         "setting": "Original dune-world central metropolis, technologically advanced, dense, controlled by monopolizers; not an adaptation of the Dune books or the underground setting",
         "sequence": [
@@ -200,8 +249,9 @@
         ],
         "proposed_lighting": "Warm amber desert sun, controlled cool shadows, localized palace and city light accents, preserve token readability",
         "implementation_status": "Per-scene lighting implemented in source; compilation and actual Android appearance need verification. The amber profile is an initial test, not an approved artistic result.",
-        "patch2_diagnostic": "Explicitly approved by user; update preset now, implementation pending.",
-        "lighting_response": "User expressed satisfaction after lighting patch; exact device rendering and performance not independently verified."
+        "patch2_diagnostic": "Confirmed by user's positive Android A/B comparison; B is approved as surface-art direction.",
+        "lighting_response": "User expressed satisfaction after lighting patch; exact device rendering and performance not independently verified.",
+        "patch2_1": "Plan approved for addition; staged expansion begins with facades, road/sidewalks and palace. No scene rebuild in this documentation change."
       },
       "lighting_test": {
         "background_color": "#24191f",
