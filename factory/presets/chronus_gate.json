@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -155,6 +155,24 @@
             ],
             "delivery": "Build actual VSCENE and actual previews for production stages; no image-only substitute."
           }
+        }
+      },
+      "brushstroke_production": {
+        "status": "Actual CPU Brushstroke 1.2.3 SURFACE_FILL generation, planar color projection, embedded GLB and Godot import validated in run 46364700018; multi-surface direct bake still experimental.",
+        "permanent_commands": [
+          "Use GPT as art director and Blender Studio Brushstroke Tools as preferred painted-surface production tool; retain authored original surface drawings, avoid generic wallpaper.",
+          "Reuse official checksum-verified Blender 4.5.3 LTS and Brushstroke Tools 1.2.3. Do not silently switch runtime versions.",
+          "Control stroke scale, direction, color, density and contrast per material; reject coarse random default strokes and avoid noise across the entire floor.",
+          "Use actual generated stroke evidence, not a procedural substitute mislabeled as Brushstroke; distinguish direct stroke generation from reuse of stroke-derived texture and full UV bake.",
+          "Consolidate strokes into lightweight embedded textures where appropriate, preserve physically scaled UVs, verify close views, mobile budget and Godot import. Avoid baked directional lighting in production albedo.",
+          "Attach real VSCENE directly and provide ordinary downloadable links for real previews if inline images fail. Separate technical success, visual inspection, and user approval."
+        ],
+        "validated_pilot": {
+          "run": 46364700018,
+          "artifact": 15352345472,
+          "changed_pixel_fraction": 0.7034,
+          "export_bytes": 1035964,
+          "scope": "One planar projection; not a general multi-face bake."
         }
       }
     }
@@ -358,6 +376,32 @@
         "estimated_rgba_with_mipmaps_MiB": 84,
         "validation": "Generator passed; independent CI and close-up device visual acceptance pending. Same layout, not a complete artistic redesign."
       }
+    },
+    "eclipse_observatory": {
+      "status": "Locally generated and reviewed playable-format prototype; actual engine import and Android profiling pending.",
+      "design": "New 32 x 28 m orbital observatory with central tilted telescope, biology lab with stylized plants, maintenance workshop, archive, command, low cutaway walls, amber/cyan scene lighting.",
+      "art": "Actual before/after Brushstroke pilot residual attenuated and rotated by material, blended into original object-specific drawings. No new Brushstroke geometry generated per object; no full multi-face bake. Reduced floor stroke intensity after preview exposed pattern noise.",
+      "technical": {
+        "bytes": 2974897,
+        "sha256": "afa9b9ef5263498bff0f1db70d5570a82fe344b9069871bd20b16b4ccc7f8e89",
+        "triangles": 4438,
+        "meshes": 15,
+        "images": 7,
+        "obstacles": 48,
+        "accessors": 37794,
+        "reachable_fraction": 1,
+        "waypoints": 8,
+        "estimated_rgba_mip_mib": 36.67,
+        "texture_floor": [
+          2048,
+          1792
+        ],
+        "texture_material": [
+          768,
+          768
+        ]
+      },
+      "source": "Local CG53_source/build.py and render.py; input artifact 15352345472; source and previews delivered separately; not committed to repo or CI yet."
     }
   },
   "asset_policy": {
