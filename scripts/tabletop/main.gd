@@ -21,6 +21,17 @@ var object_list: OptionButton
 var dirty := false
 var saving_allowed := true
 var autosave: Timer
+var pawn_panel: PopupPanel
+var pawn_list: OptionButton
+var pawn_name: LineEdit
+var pawn_height: SpinBox
+var pawn_heading: SpinBox
+var pawn_color: OptionButton
+var pawn_models: OptionButton
+var pending_pawn := ""
+var pending_map := ""
+var remove_pawn_confirm: ConfirmationDialog
+const BASE_COLORS = ["#242a32","#ba8547","#a34848","#4d87bc","#4a9b75","#916db5","#e1dfd5"]
 
 func _ready() -> void:
 	Engine.max_fps = 60
@@ -82,8 +93,7 @@ func build_ui() -> void:
 	brand.add_theme_font_size_override("font_size", 20)
 	row.add_child(brand)
 	row.add_child(button("Cenários", show_library))
-	row.add_child(button("+ Miniatura", add_demo))
-	row.add_child(button("Sprite", open_import))
+	row.add_child(button("Miniaturas", show_pawns))
 	row.add_child(button("Objetos", show_objects))
 	row.add_child(button("Salvar", save_manual))
 	row.add_child(button("Vista", stage.toggle_projection))
@@ -138,6 +148,7 @@ func build_ui() -> void:
 	add_child(confirm)
 	build_library()
 	build_objects()
+	build_pawns()
 
 func message(text: String) -> void:
 	status.text = text
@@ -161,6 +172,43 @@ func open_import() -> void:
 	file_dialog.popup_centered_ratio(0.8)
 
 func import_file(path: String) -> void:
+	if not saving_allowed:
+		message("Salvamento bloqueado; preserve os dados existentes.")
+		return
+	if import_mode in [3,5]:
+		if import_mode==5 and (stage.map_id!=pending_map or stage.actor_by_id(pending_pawn)==null):
+			message("Miniatura não encontrada.")
+			return
+		if import_mode==3 and stage.layer.get_child_count()>=Store.MAX_ACTORS:
+			message("Limite de miniaturas.")
+			return
+		var model_result := Scenes.import_pawn_model(path)
+		if model_result.has("error"):
+			message(model_result["error"])
+			return
+		var ok := false
+		if import_mode==5:
+			ok = stage.replace_actor(pending_pawn,"demo.png",Stage.DEMO,model_result["id"])
+		else:
+			ok = stage.spawn("demo.png",Stage.DEMO,model_result["id"],model_result["name"])!=null
+		if not ok:
+			message("Modelo salvo na biblioteca, mas não foi possível posicionar a miniatura.")
+			return
+		save_if_dirty()
+		show_pawns()
+		return
+	if import_mode==4:
+		if stage.map_id!=pending_map or stage.actor_by_id(pending_pawn)==null:
+			message("Miniatura não encontrada.")
+			return
+		var replacement := Store.import_image(path,false,Stage.SAVE_ROOT)
+		if replacement.has("error"):
+			message(replacement["error"])
+			return
+		if stage.replace_actor(pending_pawn,replacement["asset"],replacement["texture"]):
+			save_if_dirty()
+			show_pawns()
+		return
 	if import_mode==1:
 		var map_result := Scenes.import_map(path)
 		if map_result.has("error"):
@@ -182,8 +230,11 @@ func import_file(path: String) -> void:
 	if result.has("error"):
 		message(result["error"])
 		return
-	stage.spawn(result["asset"],result["texture"])
+	if stage.spawn(result["asset"],result["texture"])==null:
+		message("Sem espaço livre para a miniatura.")
+		return
 	save_if_dirty()
+	show_pawns()
 
 func mark_dirty() -> void:
 	dirty = true
@@ -313,3 +364,183 @@ func show_objects() -> void:
 	for entry in stage.object_data:
 		object_list.add_item(entry["name"])
 	object_panel.popup_centered()
+
+func build_pawns() -> void:
+	pawn_panel = PopupPanel.new()
+	add_child(pawn_panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(600,480)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pawn_panel.add_child(scroll)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation",8)
+	scroll.add_child(col)
+	var title := Label.new()
+	title.text = "MINIATURAS  /  EDITOR"
+	title.add_theme_font_size_override("font_size",22)
+	title.add_theme_color_override("font_color",Color("#d7bb83"))
+	col.add_child(title)
+	pawn_list = OptionButton.new()
+	pawn_list.custom_minimum_size.y = 48
+	col.add_child(pawn_list)
+	pawn_list.item_selected.connect(func(index: int):
+		var id: String = pawn_list.get_item_metadata(index)
+		stage.choose(stage.actor_by_id(id))
+		load_pawn_fields())
+	pawn_name = LineEdit.new()
+	pawn_name.placeholder_text = "Nome do personagem"
+	pawn_name.max_length = 64
+	pawn_name.custom_minimum_size.y = 48
+	col.add_child(pawn_name)
+	var settings := HBoxContainer.new()
+	col.add_child(settings)
+	pawn_height = SpinBox.new()
+	pawn_height.min_value = 0.5
+	pawn_height.max_value = 4.0
+	pawn_height.step = 0.05
+	pawn_height.suffix = " m"
+	pawn_heading = SpinBox.new()
+	pawn_heading.min_value = 0
+	pawn_heading.max_value = 359
+	pawn_heading.step = 5
+	pawn_heading.suffix = "°"
+	pawn_color = OptionButton.new()
+	for label_text in ["Grafite","Dourado","Vermelho","Azul","Verde","Roxo","Claro"]:
+		pawn_color.add_item(label_text)
+	for item in [["Altura / tamanho",pawn_height],["Giro 3D",pawn_heading],["Cor da base",pawn_color]]:
+		var field := VBoxContainer.new()
+		field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var label := Label.new()
+		label.text = item[0]
+		field.add_child(label)
+		item[1].custom_minimum_size.y = 48
+		field.add_child(item[1])
+		settings.add_child(field)
+	col.add_child(button("Aplicar alterações",func():
+		if stage.edit_selected(pawn_name.text,pawn_height.value,pawn_heading.value,BASE_COLORS[maxi(0,pawn_color.selected)]):
+			save_if_dirty()
+			refresh_pawns()
+		else:
+			message("Selecione uma miniatura e preencha o nome.")))
+	var add_row := HBoxContainer.new()
+	col.add_child(add_row)
+	add_row.add_child(button("+ Padrão",func(): add_demo(); refresh_pawns()))
+	add_row.add_child(button("+ Imagem",func(): open_pawn_file(0)))
+	add_row.add_child(button("+ Modelo GLB",func(): open_pawn_file(3)))
+	var replace_row := HBoxContainer.new()
+	col.add_child(replace_row)
+	replace_row.add_child(button("Trocar imagem",func(): open_pawn_file(4)))
+	replace_row.add_child(button("Trocar modelo",func(): open_pawn_file(5)))
+	var lib_title := Label.new()
+	lib_title.text = "MODELOS 3D SALVOS"
+	col.add_child(lib_title)
+	pawn_models = OptionButton.new()
+	pawn_models.custom_minimum_size.y = 48
+	col.add_child(pawn_models)
+	var lib_row := HBoxContainer.new()
+	col.add_child(lib_row)
+	lib_row.add_child(button("Adicionar modelo salvo",func(): use_saved_model(false)))
+	lib_row.add_child(button("Usar no selecionado",func(): use_saved_model(true)))
+	var actions := HBoxContainer.new()
+	col.add_child(actions)
+	actions.add_child(button("Centralizar",func():
+		if is_instance_valid(stage.selected):
+			stage.focus_actor(stage.selected)
+			pawn_panel.hide()))
+	actions.add_child(button("Remover",func():
+		if is_instance_valid(stage.selected):
+			pending_pawn = stage.selected.actor_id
+			pending_map = stage.map_id
+			remove_pawn_confirm.popup_centered()))
+	actions.add_child(button("Fechar",func(): pawn_panel.hide()))
+	remove_pawn_confirm = ConfirmationDialog.new()
+	remove_pawn_confirm.title = "Remover miniatura?"
+	remove_pawn_confirm.dialog_text = "O modelo salvo na biblioteca será preservado."
+	remove_pawn_confirm.confirmed.connect(func():
+		if stage.map_id==pending_map and stage.actor_by_id(pending_pawn)!=null:
+			stage.choose(stage.actor_by_id(pending_pawn))
+			stage.remove_selected()
+			save_if_dirty()
+			refresh_pawns())
+	add_child(remove_pawn_confirm)
+
+func load_pawn_fields() -> void:
+	var actor := stage.selected
+	if not is_instance_valid(actor):
+		pawn_name.text = ""
+		pawn_height.value = 2.05
+		pawn_heading.value = 0
+		pawn_color.select(0)
+		pawn_name.editable = false
+		return
+	pawn_name.editable = true
+	pawn_name.text = actor.actor_name
+	pawn_height.value = actor.height
+	pawn_heading.value = actor.heading
+	pawn_color.select(maxi(0,BASE_COLORS.find(actor.base_color)))
+
+func refresh_pawns() -> void:
+	pawn_list.clear()
+	var index := -1
+	for actor in stage.layer.get_children():
+		pawn_list.add_item(actor.actor_name+(" · 3D" if not actor.model_id.is_empty() else " · Sprite"))
+		var i := pawn_list.item_count-1
+		pawn_list.set_item_metadata(i,actor.actor_id)
+		if actor==stage.selected:
+			index = i
+	if index<0 and pawn_list.item_count>0:
+		index = 0
+		stage.choose(stage.actor_by_id(pawn_list.get_item_metadata(0)))
+	pawn_list.select(index)
+	load_pawn_fields()
+	pawn_models.clear()
+	for entry in Scenes.list_pawn_models():
+		pawn_models.add_item(entry["name"])
+		pawn_models.set_item_metadata(pawn_models.item_count-1,entry["id"])
+	if pawn_models.item_count>0:
+		pawn_models.select(0)
+
+func show_pawns() -> void:
+	if not saving_allowed:
+		message("Salvamento bloqueado para proteger dados existentes.")
+		return
+	refresh_pawns()
+	var screen := get_viewport().get_visible_rect().size
+	pawn_panel.popup_centered(Vector2i(minf(650,screen.x-40),minf(620,screen.y-40)))
+
+func open_pawn_file(mode: int) -> void:
+	if not saving_allowed:
+		return
+	if mode in [4,5]:
+		if not is_instance_valid(stage.selected):
+			message("Selecione uma miniatura primeiro.")
+			return
+		pending_pawn = stage.selected.actor_id
+		pending_map = stage.map_id
+	elif stage.layer.get_child_count()>=Store.MAX_ACTORS:
+		message("Limite de miniaturas.")
+		return
+	pawn_panel.hide()
+	import_mode = mode
+	if mode in [3,5]:
+		file_dialog.filters = PackedStringArray(["*.glb;Modelo 3D;model/gltf-binary,application/octet-stream"])
+	else:
+		file_dialog.filters = PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp;Imagens;image/png,image/jpeg,image/webp"])
+	file_dialog.popup_centered_ratio(0.8)
+
+func use_saved_model(replace_current: bool) -> void:
+	if pawn_models.selected<0:
+		message("Importe um modelo GLB primeiro.")
+		return
+	var id: String = pawn_models.get_item_metadata(pawn_models.selected)
+	var ok := false
+	if replace_current and is_instance_valid(stage.selected):
+		ok = stage.replace_actor(stage.selected.actor_id,"demo.png",Stage.DEMO,id)
+	elif not replace_current:
+		ok = stage.spawn("demo.png",Stage.DEMO,id,pawn_models.get_item_text(pawn_models.selected))!=null
+	if ok:
+		save_if_dirty()
+		refresh_pawns()
+	else:
+		message("Não foi possível usar este modelo.")

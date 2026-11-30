@@ -157,7 +157,18 @@ static func model(bytes: PackedByteArray) -> Node3D:
 		return null
 	# No imported cameras, lights or animation players take over the stage.
 	sanitize(node)
+	filter_materials(node)
 	return node
+
+# Smooth oblique textures without changing imported UVs or geometry.
+static func filter_materials(node: Node) -> void:
+	if node is MeshInstance3D and node.mesh != null:
+		for i in range(node.mesh.get_surface_count()):
+			var mat := node.get_active_material(i) as BaseMaterial3D
+			if mat != null and mat.albedo_texture != null:
+				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	for child in node.get_children():
+		filter_materials(child)
 
 static func sanitize(node: Node) -> void:
 	for child in node.get_children():
@@ -274,3 +285,68 @@ static func object_model(id: String) -> Node3D:
 	if not safe_id(id):
 		return null
 	return model(read_bytes(ROOT.path_join("objects").path_join(id+".glb"),MAX_GLB))
+
+# Separate reusable miniature library, with stricter size cap than environment GLBs.
+const PAWN_ROOT = ROOT + "/miniatures"
+const MAX_PAWN_GLB = 8 * 1024 * 1024
+
+static func pawn_model(id: String) -> Node3D:
+	if not safe_id(id) or not id.begins_with("p_"):
+		return null
+	var node := model(read_bytes(PAWN_ROOT.path_join(id+".glb"),MAX_PAWN_GLB))
+	if node == null:
+		return null
+	var b := bounds(node)
+	if not b.position.is_finite() or not b.size.is_finite() or b.size.length()<0.01 or b.size.length()>1000 or b.position.length()>10000:
+		node.free()
+		return null
+	return node
+
+static func import_pawn_model(path: String) -> Dictionary:
+	var bytes := read_bytes(path,MAX_PAWN_GLB)
+	if bytes.is_empty():
+		return {"error":"Modelo vazio ou maior que 8 MiB."}
+	var node := model(bytes)
+	if node == null:
+		return {"error":"Use um GLB válido, com texturas incorporadas."}
+	var b := bounds(node)
+	node.free()
+	if not b.position.is_finite() or not b.size.is_finite() or b.size.length()<0.01 or b.size.length()>1000 or b.position.length()>10000:
+		return {"error":"Modelo sem geometria válida ou fora da escala."}
+	if DirAccess.make_dir_recursive_absolute(PAWN_ROOT)!=OK:
+		return {"error":"Falha ao criar biblioteca de miniaturas."}
+	var id := "p_"+Store.unique_id()
+	var file := FileAccess.open(PAWN_ROOT.path_join(id+".glb"),FileAccess.WRITE)
+	if file == null:
+		return {"error":"Falha ao salvar modelo."}
+	file.store_buffer(bytes)
+	file.flush()
+	var err := file.get_error()
+	file.close()
+	if err!=OK:
+		DirAccess.remove_absolute(PAWN_ROOT.path_join(id+".glb"))
+		return {"error":"Falha ao copiar modelo."}
+	var title := path.get_file().get_basename().left(64)
+	var meta := FileAccess.open(PAWN_ROOT.path_join(id+".txt"),FileAccess.WRITE)
+	if meta != null:
+		meta.store_string(title)
+		meta.close()
+	return {"id":id,"name":title}
+
+static func list_pawn_models() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	var dir := DirAccess.open(PAWN_ROOT)
+	if dir == null:
+		return entries
+	for filename in dir.get_files():
+		if not filename.ends_with(".glb"):
+			continue
+		var id := filename.get_basename()
+		if not safe_id(id) or not id.begins_with("p_"):
+			continue
+		var title := id
+		var meta := FileAccess.open(PAWN_ROOT.path_join(id+".txt"),FileAccess.READ)
+		if meta != null and meta.get_length()<=512:
+			title = meta.get_as_text().strip_edges().left(64)
+		entries.append({"id":id,"name":title if not title.is_empty() else id})
+	return entries

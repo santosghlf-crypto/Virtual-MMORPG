@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -318,7 +318,23 @@
         "reachable_grid_fraction": 1,
         "waypoints": 22
       },
-      "implementation": "factory/astral_scene.mjs; deterministic custom geometry and original texture atlas, no Brushstroke or generated image projection; independent Godot import and Blender preview workflow."
+      "implementation": "factory/astral_scene.mjs; deterministic custom geometry and original texture atlas, no Brushstroke or generated image projection; independent Godot import and Blender preview workflow.",
+      "floor_hd": {
+        "feedback": "User liked scenarios overall but Android close-up showed pixelated floor stripes and low definition.",
+        "previous_resolution": [
+          1216,
+          1088
+        ],
+        "new_resolution": [
+          3648,
+          3264
+        ],
+        "texels_per_meter": 48,
+        "geometry_unchanged": true,
+        "bytes": 2367711,
+        "estimated_rgba_mipmapped_floor_MiB": 61,
+        "quality_status": "Generator validated; Godot import and mobile memory/visual check pending"
+      }
     }
   },
   "asset_policy": {

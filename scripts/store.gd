@@ -44,6 +44,16 @@ static func valid(data: Variant) -> bool:
 			return false
 		if not finite_number(actor.get("x")) or not finite_number(actor.get("y")):
 			return false
+		var model_id: Variant = actor.get("model","")
+		if not model_id is String or model_id.length()>80 or (not model_id.is_empty() and (not model_id.begins_with("p_") or not model_id.is_valid_identifier())):
+			return false
+		if not finite_number(actor.get("height",2.05)) or float(actor.get("height",2.05))<0.5 or float(actor.get("height",2.05))>4:
+			return false
+		if not finite_number(actor.get("heading",0.0)) or float(actor.get("heading",0.0))<0 or float(actor.get("heading",0.0))>=360:
+			return false
+		var base_color: Variant = actor.get("base_color","#242a32")
+		if not base_color is String or base_color.length()!=7 or not base_color.begins_with("#") or not Color.html_is_valid(base_color):
+			return false
 	return true
 
 static func read(path: String) -> Variant:

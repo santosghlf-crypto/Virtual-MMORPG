@@ -1,34 +1,37 @@
 extends Node3D
+const Scenes = preload("res://scripts/tabletop/scene_files.gd")
 var actor_id := ""
 var actor_name := ""
 var asset := ""
+var model_id := ""
+var height := 2.05
+var heading := 0.0
+var base_color := "#242a32"
 var sprite: Sprite3D
+var visual: Node3D
 var ring: MeshInstance3D
+var disc: MeshInstance3D
+var visual_is_model := false
+var base_material: StandardMaterial3D
 
-func configure(data: Dictionary, texture: Texture2D) -> void:
+func configure(data: Dictionary, texture: Texture2D, imported_model: Node3D = null) -> void:
 	actor_id = data["id"]
 	actor_name = data["name"]
 	asset = data["asset"]
+	model_id = data.get("model","")
 	position = Vector3(float(data["x"]),0,float(data["y"]))
-	sprite = Sprite3D.new()
-	sprite.texture = texture
-	sprite.pixel_size = 2.05 / maxf(1, texture.get_height())
-	sprite.position.y = 1.025
-	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	sprite.shaded = true
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sprite.double_sided = true
-	add_child(sprite)
-	var disc := MeshInstance3D.new()
+	height = clampf(float(data.get("height",2.05)),0.5,4.0)
+	heading = fposmod(float(data.get("heading",0.0)),360)
+	base_color = data.get("base_color","#242a32")
+	disc = MeshInstance3D.new()
 	var cylinder := CylinderMesh.new()
 	cylinder.top_radius = 0.39
 	cylinder.bottom_radius = 0.42
 	cylinder.height = 0.06
 	cylinder.radial_segments = 20
 	disc.mesh = cylinder
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#242a32")
-	disc.material_override = mat
+	base_material = StandardMaterial3D.new()
+	disc.material_override = base_material
 	disc.position.y = 0.03
 	add_child(disc)
 	ring = MeshInstance3D.new()
@@ -45,9 +48,44 @@ func configure(data: Dictionary, texture: Texture2D) -> void:
 	ring.position.y = 0.07
 	add_child(ring)
 	ring.hide()
+	set_visual(texture,imported_model)
+
+func set_visual(texture: Texture2D, imported_model: Node3D = null) -> void:
+	if is_instance_valid(visual):
+		remove_child(visual)
+		visual.queue_free()
+	visual = Node3D.new()
+	add_child(visual)
+	sprite = null
+	visual_is_model = imported_model != null
+	if visual_is_model:
+		var b := Scenes.bounds(imported_model)
+		var normalizer := Node3D.new()
+		visual.add_child(normalizer)
+		normalizer.add_child(imported_model)
+		imported_model.position -= Vector3(b.get_center().x,b.position.y,b.get_center().z)
+		# Fit the entire model in a bounded footprint even if it is unusually wide.
+		normalizer.scale = Vector3.ONE * (2.05 / maxf(0.01,maxf(b.size.y,maxf(b.size.x,b.size.z))))
+	else:
+		sprite = Sprite3D.new()
+		sprite.texture = texture
+		sprite.pixel_size = 2.05 / maxf(1,texture.get_height())
+		sprite.position.y = 1.025
+		sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		sprite.shaded = true
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sprite.double_sided = true
+		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		visual.add_child(sprite)
+	apply_style()
+
+func apply_style() -> void:
+	visual.scale = Vector3.ONE * (height/2.05)
+	visual.rotation_degrees.y = heading if visual_is_model else 0.0
+	base_material.albedo_color = Color.html(base_color)
 
 func set_selected(value: bool) -> void:
 	ring.visible = value
 
 func snapshot() -> Dictionary:
-	return {"id":actor_id,"name":actor_name,"asset":asset,"x":position.x,"y":position.z}
+	return {"id":actor_id,"name":actor_name,"asset":asset,"model":model_id,"height":height,"heading":heading,"base_color":base_color,"x":position.x,"y":position.z}

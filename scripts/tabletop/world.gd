@@ -128,7 +128,7 @@ func pick(screen: Vector2) -> Pawn:
 		if actor == null:
 			continue
 		var feet := camera.unproject_position(actor.position)
-		var head := camera.unproject_position(actor.position+Vector3.UP*2.05)
+		var head := camera.unproject_position(actor.position+Vector3.UP*actor.height)
 		var h := maxf(28, feet.distance_to(head))
 		var center := (feet+head)*0.5
 		var rect := Rect2(center-Vector2(h*0.32,h*0.58),Vector2(h*0.64,h*1.16)).grow(8)
@@ -138,32 +138,94 @@ func pick(screen: Vector2) -> Pawn:
 			depth = d
 	return best
 
-func add_actor(data: Dictionary, texture: Texture2D) -> Pawn:
+func add_actor(data: Dictionary, texture: Texture2D, imported_model: Node3D = null) -> Pawn:
 	var actor := Pawn.new()
 	layer.add_child(actor)
-	actor.configure(data,texture if texture != null else DEMO)
+	actor.configure(data,texture if texture != null else DEMO,imported_model)
 	return actor
 
-func spawn(asset: String, tex: Texture2D) -> Pawn:
+func spawn(asset: String, tex: Texture2D, model_id: String = "", title: String = "") -> Pawn:
 	if layer.get_child_count() >= Store.MAX_ACTORS:
 		return null
-	var p := Vector2(target.x,target.z)
-	if not airport.can_walk(p):
-		p = spawn_point
-	for i in range(16):
+	var candidates: Array[Vector2] = [Vector2(target.x,target.z),spawn_point]
+	for row in range(-3,4):
+		for col in range(-3,4):
+			candidates.append(spawn_point+Vector2(col,row))
+	var found := false
+	var p := Vector2.ZERO
+	for candidate in candidates:
+		if not airport.can_walk(candidate):
+			continue
 		var occupied := false
 		for child in layer.get_children():
-			if Vector2(child.position.x,child.position.z).distance_to(p)<0.85:
+			if Vector2(child.position.x,child.position.z).distance_to(candidate)<0.85:
 				occupied = true
-		if not occupied and airport.can_walk(p):
+				break
+		if not occupied:
+			p = candidate
+			found = true
 			break
-		p = spawn_point + Vector2(float(i%5)-2,float(i/5))
-	if not airport.can_walk(p):
+	if not found:
 		return null
-	var actor := add_actor({"id":Store.unique_id(),"name":"Explorador %d" % (layer.get_child_count()+1),"asset":asset,"x":p.x,"y":p.y},tex)
+	var imported_model: Node3D = null
+	if not model_id.is_empty():
+		imported_model = Scenes.pawn_model(model_id)
+		if imported_model == null:
+			return null
+	var actor := add_actor({"id":Store.unique_id(),"name":title.left(64) if not title.is_empty() else "Explorador %d" % (layer.get_child_count()+1),"asset":asset,"model":model_id,"x":p.x,"y":p.y},tex,imported_model)
 	choose(actor)
 	changed.emit()
 	return actor
+
+func actor_by_id(id: String) -> Pawn:
+	for child in layer.get_children():
+		var actor := child as Pawn
+		if actor != null and actor.actor_id == id:
+			return actor
+	return null
+
+func edit_selected(title: String,new_height: float,rotation: float,color: String) -> bool:
+	if not is_instance_valid(selected) or title.strip_edges().is_empty():
+		return false
+	if not Store.finite_number(new_height) or not Store.finite_number(rotation) or not Color.html_is_valid(color) or color.length()!=7 or not color.begins_with("#"):
+		return false
+	selected.actor_name = title.strip_edges().left(64)
+	selected.height = clampf(new_height,0.5,4.0)
+	selected.heading = fposmod(rotation,360)
+	selected.base_color = color
+	selected.apply_style()
+	selection_changed.emit(selected.actor_name)
+	changed.emit()
+	return true
+
+func replace_actor(id: String,asset: String,tex: Texture2D,model_id: String = "") -> bool:
+	var actor := actor_by_id(id)
+	if actor == null or not Store.valid_asset(asset):
+		return false
+	var model: Node3D = null
+	if not model_id.is_empty():
+		model = Scenes.pawn_model(model_id)
+		if model == null:
+			return false
+	elif tex == null:
+		return false
+	actor.asset = asset
+	actor.model_id = model_id
+	actor.set_visual(tex if tex != null else DEMO,model)
+	choose(actor)
+	changed.emit()
+	return true
+
+func remove_selected() -> bool:
+	if not is_instance_valid(selected):
+		return false
+	reset_gesture()
+	var actor := selected
+	choose(null)
+	layer.remove_child(actor)
+	actor.queue_free()
+	changed.emit()
+	return true
 
 func snapshot() -> Dictionary:
 	var actors: Array = []
@@ -180,9 +242,15 @@ func restore(data: Dictionary) -> int:
 	var missing := restore_objects(data.get("objects",[]))
 	for entry in data["actors"]:
 		var tex: Texture2D = DEMO if entry["asset"] == "demo.png" else Store.texture(entry["asset"],SAVE_ROOT)
-		if tex == null:
+		var imported_model: Node3D = null
+		var model_id: String = entry.get("model","")
+		if not model_id.is_empty():
+			imported_model = Scenes.pawn_model(model_id)
+			if imported_model == null:
+				missing += 1
+		elif tex == null:
 			missing += 1
-		add_actor(entry,tex)
+		add_actor(entry,tex,imported_model)
 	var c: Dictionary = data["camera"]
 	target = Vector3(clampf(c["x"],-airport.limit.x,airport.limit.x),0,clampf(c["y"],-airport.limit.y,airport.limit.y))
 	distance = clampf(25.0/float(c["zoom"]),7,42)
