@@ -86,7 +86,7 @@
       }
     },
     "monopolist_metropolis": {
-      "status": "user brief confirmed; spatial plan proposed, no playable artifact yet",
+      "status": "Local playable prototype generated and structurally validated; user art approval and Android testing pending",
       "user_brief": {
         "setting": "Original dune-world central metropolis, technologically advanced, dense, controlled by monopolizers; not an adaptation of the Dune books or the underground setting",
         "sequence": [
@@ -108,6 +108,24 @@
         "palette": "Warm ochre outside, muted blue/slate and cyan city, restrained burgundy and gold royal accents; proposed, not user approved",
         "technical": "Existing VSCENE v1 flat walkable floor; decorative height only outside route, explicit obstacle rectangles, mobile texture/mesh budgets, check continuous path through all three zones and token visibility",
         "deliverable": "Actual importable scene, not standalone image; render previews and validate"
+      },
+      "prototype": {
+        "dimensions_m": [
+          44,
+          76
+        ],
+        "images": 15,
+        "triangles": 11468,
+        "obstacles": 81,
+        "reachable_fraction": 0.9923076923076923,
+        "route_waypoints_verified": 5,
+        "render_backend": "VTK EGL actual GLB",
+        "limitations": [
+          "simple repeated architecture despite variations",
+          "no Android performance test",
+          "factory CI integration pending"
+        ],
+        "sha256": "2676b228071cfb29d82784e396b013d07a8cbad681848cb182b8c5f8e837ec3a"
       }
     }
   },
