@@ -1,2 +1,11 @@
 # VSCENE v1
 UTF-8 JSON, extension .vscene. No scripts or external resources. Coordinate system: Godot, Y up, X/Z ground, meters, centered. bounds = positive half extents in X and Z (3–40). spawn = X/Z. boxes (up to 256): position XYZ, size XYZ, color hex, solid optional boolean, glow optional boolean. Optional glb: base64 of self-contained glTF 2.0 binary, maximum 16 MiB. Optional obstacles: array of [minX,minZ,width,depth]. With no explicit obstacles, GLB ground-level mesh AABBs are used as approximations. Max file 24 MiB. Raw GLB uses source scale and origin, floor at Y=0; centered models only. No embedded executable code, external URIs, custom extension requirements, imported lights or cameras. Current collision assumes flat floor, no stairs. Independent GLB props use local bounds and a simple axis-aligned collision. Per-map JSON saves, common sprite assets. Version 0.3 uses separate package id to avoid uninstalling 0.2 with different debug signature; not an in-place migration.
+
+## Optional lighting (backwards-compatible)
+A scene may supply a `lighting` object. Omitted keys use the original lighting defaults. A missing object resets the entire stage to legacy defaults; invalid metadata rejects the package. Lighting stays in the saved library manifest and is applied only after a successful map switch. No GLB lights are trusted.
+
+```json
+{"lighting":{"background_color":"#24191f","ambient_color":"#ad9aa2","ambient_energy":0.55,"sun_color":"#ffb267","sun_energy":1.15,"sun_rotation_degrees":[-35,-50,0],"shadow_enabled":true,"shadow_max_distance":64,"local_lights":[{"position":[0,3,0],"color":"#ffc078","energy":0.8,"range":6}]}}
+```
+
+Colors use #RRGGBB. Ambient and sun energies are 0–2; rotations contain 3 finite degrees in [-360,360]; shadow distance 8–80 m. Up to four local omni lights per scene, no local shadows, positions XYZ within ±80 m, energies 0–2 and ranges 0.5–16 m. All fields are optional except individual local light fields. Unknown lighting keys are rejected. Use GL compatibility; this patch does not rely on volumetric fog, bloom or HDR exposure controls. Factory campaign maps may contain the same object. Visual tuning requires real device testing; do not claim automatic art improvement.
