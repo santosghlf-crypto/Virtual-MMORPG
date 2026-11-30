@@ -350,3 +350,44 @@ static func list_pawn_models() -> Array[Dictionary]:
 			title = meta.get_as_text().strip_edges().left(64)
 		entries.append({"id":id,"name":title if not title.is_empty() else id})
 	return entries
+
+# Illustrated miniatures reference the same app-owned PNG used by stage saves.
+# The independent library index survives map changes and pawn removal.
+const SPRITE_ROOT = ROOT + "/sprites"
+
+static func save_pawn_sprite(asset: String, title: String, asset_root: String) -> Dictionary:
+	if not Store.valid_asset(asset) or asset=="demo.png" or Store.texture(asset,asset_root)==null:
+		return {"error":"Imagem da miniatura não encontrada."}
+	if DirAccess.make_dir_recursive_absolute(SPRITE_ROOT)!=OK:
+		return {"error":"Falha ao criar biblioteca de imagens."}
+	var name := title.strip_edges().left(64)
+	if name.is_empty():
+		name = asset.get_basename()
+	var file := FileAccess.open(SPRITE_ROOT.path_join(asset+".txt"),FileAccess.WRITE)
+	if file==null:
+		return {"error":"Falha ao salvar imagem na biblioteca."}
+	file.store_string(name)
+	file.flush()
+	var err := file.get_error()
+	file.close()
+	if err!=OK:
+		return {"error":"Falha ao gravar nome da imagem."}
+	return {"asset":asset,"name":name,"kind":"sprite"}
+
+static func list_pawn_sprites(asset_root: String) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	var dir := DirAccess.open(SPRITE_ROOT)
+	if dir==null:
+		return entries
+	for filename in dir.get_files():
+		if not filename.ends_with(".png.txt"):
+			continue
+		var asset := filename.get_basename()
+		if not Store.valid_asset(asset) or not FileAccess.file_exists(asset_root.path_join("assets").path_join(asset)):
+			continue
+		var meta := FileAccess.open(SPRITE_ROOT.path_join(filename),FileAccess.READ)
+		if meta==null or meta.get_length()>512:
+			continue
+		var title := meta.get_as_text().strip_edges().left(64)
+		entries.append({"asset":asset,"name":title if not title.is_empty() else asset,"kind":"sprite"})
+	return entries
