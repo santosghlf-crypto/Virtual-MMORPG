@@ -25,6 +25,59 @@ static func numbers(a: Variant,n: int,limit: float=100.0) -> bool:
 static func vector(a: Array) -> Vector3:
 	return Vector3(float(a[0]),float(a[1]),float(a[2]))
 
+# Lighting is declarative, bounded and optional; never imports arbitrary GLB lights.
+const MAX_LOCAL_LIGHTS = 4
+const DEFAULT_LIGHTING = {
+	"background_color":"#10121d", "ambient_color":"#a8b6d2", "ambient_energy":0.75,
+	"sun_color":"#e3e7ff", "sun_energy":1.25, "sun_rotation_degrees":[-55,-35,0],
+	"shadow_enabled":true, "shadow_max_distance":48.0, "local_lights":[]
+}
+
+static func lighting_color(v: Variant) -> bool:
+	return v is String and v.length()==7 and v.begins_with("#") and Color.html_is_valid(v)
+
+static func lighting_number(v: Variant,lo: float,hi: float) -> bool:
+	return Store.finite_number(v) and float(v)>=lo and float(v)<=hi
+
+static func validate_lighting(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	for key in value:
+		if not DEFAULT_LIGHTING.has(key):
+			return false
+	for key in ["background_color","ambient_color","sun_color"]:
+		if value.has(key) and not lighting_color(value[key]):
+			return false
+	for key in ["ambient_energy","sun_energy"]:
+		if value.has(key) and not lighting_number(value[key],0,2):
+			return false
+	if value.has("sun_rotation_degrees") and not numbers(value["sun_rotation_degrees"],3,360):
+		return false
+	if value.has("shadow_enabled") and not value["shadow_enabled"] is bool:
+		return false
+	if value.has("shadow_max_distance") and not lighting_number(value["shadow_max_distance"],8,80):
+		return false
+	var lights: Variant = value.get("local_lights",[])
+	if not lights is Array or lights.size()>MAX_LOCAL_LIGHTS:
+		return false
+	for light in lights:
+		if not light is Dictionary:
+			return false
+		for key in light:
+			if key not in ["position","color","energy","range"]:
+				return false
+		if not numbers(light.get("position"),3,80):
+			return false
+		if not lighting_color(light.get("color")) or not lighting_number(light.get("energy"),0,2) or not lighting_number(light.get("range"),0.5,16):
+			return false
+	return true
+
+static func resolved_lighting(value: Dictionary) -> Dictionary:
+	var result := DEFAULT_LIGHTING.duplicate(true)
+	if validate_lighting(value):
+		result.merge(value.duplicate(true),true)
+	return result
+
 static func validate_manifest(data: Variant) -> bool:
 	if not data is Dictionary or data.get("format")!="virtual-tabletop" or data.get("version")!=1:
 		return false
@@ -35,6 +88,8 @@ static func validate_manifest(data: Variant) -> bool:
 	if not numbers(data.get("spawn"),2,40):
 		return false
 	if absf(data["spawn"][0])>=data["bounds"][0] or absf(data["spawn"][1])>=data["bounds"][1]:
+		return false
+	if not validate_lighting(data.get("lighting",{})):
 		return false
 	var boxes: Variant = data.get("boxes",[])
 	if not boxes is Array or boxes.size()>MAX_BOXES:
