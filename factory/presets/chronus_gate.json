@@ -438,6 +438,16 @@
         "waypoints": 8,
         "engine_reachable_cells": 3131,
         "texture_memory_mib_estimate": 62.67
+      },
+      "expanded": {
+        "status": "Generator and engine validation initiated",
+        "dimensions_m": [
+          76,
+          68
+        ],
+        "design": "Original central complex plus 10 new connected wings; preserve human scale, increase usable area and route choice rather than scaling furniture. Original scene retained.",
+        "output": "SCP_Setor_C_Expandido.vscene",
+        "source": "factory/containment_xl.py"
       }
     }
   },
