@@ -18,15 +18,30 @@ png(){let raw=new Uint8Array((this.w+1)*this.h);for(let y=0;y<this.h;y++)raw.set
 const letters={A:0x11f1,B:0x1e9e,C:0x0f0f,D:0x1e9e,E:0x1f9f}; // floor lettering uses 5x7 glyph rows
 const glyph={A:"01110 10001 10001 11111 10001 10001 10001",B:"11110 10001 10001 11110 10001 10001 11110",C:"01111 10000 10000 10000 10000 10000 01111",D:"11110 10001 10001 10001 10001 10001 11110",E:"11111 10000 10000 11110 10000 10000 11111",F:"11111 10000 10000 11110 10000 10000 10000",G:"01111 10000 10000 10111 10001 10001 01111",H:"10001 10001 10001 11111 10001 10001 10001",I:"111 010 010 010 010 010 111",J:"00111 00010 00010 00010 10010 10010 01100",K:"10001 10010 10100 11000 10100 10010 10001",L:"10000 10000 10000 10000 10000 10000 11111",M:"10001 11011 10101 10101 10001 10001 10001",N:"10001 11001 10101 10011 10001 10001 10001",O:"01110 10001 10001 10001 10001 10001 01110",P:"11110 10001 10001 11110 10000 10000 10000",Q:"01110 10001 10001 10001 10101 10010 01101",R:"11110 10001 10001 11110 10100 10010 10001",S:"01111 10000 10000 01110 00001 00001 11110",T:"11111 00100 00100 00100 00100 00100 00100",U:"10001 10001 10001 10001 10001 10001 01110",V:"10001 10001 10001 10001 10001 01010 00100",W:"10001 10001 10001 10101 10101 11011 10001",X:"10001 10001 01010 00100 01010 10001 10001",Y:"10001 10001 01010 00100 00100 00100 00100",Z:"11111 00001 00010 00100 01000 10000 11111"," ":"000 000 000 000 000 000 000"};
 function text(a,x,y,s,k,col){x-=s.length*3*k;for(let ch of s){let f=(glyph[ch]||glyph[" "]).split(" ");for(let j=0;j<7;j++)for(let i=0;i<f[j].length;i++)if(f[j][i]==="1")a.r(x+i*k,y+j*k,k,k,col);x+=6*k}}
-const atlas=new Art(768,512,"263137"),tile={};
+// Draw at 3x native resolution rather than resampling old pixels.
+const ATLAS_SCALE=3;
+const atlasImage=new Art(768*ATLAS_SCALE,512*ATLAS_SCALE,"263137");
+const atlas={w:768,h:512,
+ r:(x,y,w,h,c)=>atlasImage.r(x*ATLAS_SCALE,y*ATLAS_SCALE,w*ATLAS_SCALE,h*ATLAS_SCALE,c),
+ l:(x,y,a,b,c,w=1)=>atlasImage.l(x*ATLAS_SCALE,y*ATLAS_SCALE,a*ATLAS_SCALE,b*ATLAS_SCALE,c,w*ATLAS_SCALE),
+ ring:(x,y,r,c,w=1)=>atlasImage.ring(x*ATLAS_SCALE,y*ATLAS_SCALE,r*ATLAS_SCALE,c,w*ATLAS_SCALE),
+ png:()=>atlasImage.png()
+},tile={};
 const styles=[["hull","46535a","78898a","29373f","bc9f68"],["wall","3a4b52","647b80","203139","b4c0ad"],["trim","776b52","bba579","443d34","e0b76a"],["console","28414a","427881","142b36","8ed4cc"],["seat","3a565b","71908f","253841","c5c7a7"],["lounge","70463e","9b6e56","392c31","d0a878"],["cargo","6e6350","a39877","3e3e37","d1b17a"],["bed","52716e","a1b6aa","30484a","d6dfc6"],["machine","424e54","788589","29363b","d9a060"],["wood","6a5142","a37b59","423931","cdb080"],["glass","254c5b","4d8491","182f3a","a6dcd7"],["light","bc7d38","e8ba76","6b442f","ffe5ac"]];
-for(let j=0;j<styles.length;j++){let [n,b,l,s,a]=styles[j],x=j%4*192,y=Math.floor(j/4)*170;tile[n]=[x,y];atlas.r(x,y,192,170,b);atlas.r(x+5,y+5,182,160,s);atlas.r(x+9,y+9,174,152,b);for(let i=0;i<130;i++){let q=x+13+rnd()*161,p=y+13+rnd()*139;atlas.l(q,p,Math.min(x+177,q+3+rnd()*18),p+rnd()*2,rnd()<.5?l:s,1)}atlas.l(x+11,y+12,x+180,y+12,l,2);atlas.l(x+11,y+157,x+180,y+157,s,3);
+for(let j=0;j<styles.length;j++){let [n,b,l,s,a]=styles[j],x=j%4*192,y=Math.floor(j/4)*170;tile[n]=[x,y];atlas.r(x,y,192,170,b);atlas.r(x+5,y+5,182,160,s);atlas.r(x+9,y+9,174,152,b);for(let i=0;i<130;i++){let q=x+13+rnd()*161,p=y+13+rnd()*139;let end=Math.min(x+177,q+3+rnd()*18),dy=rnd()*2,stroke=rnd()<.5?l:s;
+ // Preserve PRNG sequence so existing object layout is unchanged.
+ if(i%5===0)atlas.l(q,p,end,p+dy,stroke,.38);
+}
+for(let i=0;i<18;i++){let q=x+16+(i*37)%156,p=y+16+(i*53)%137;atlas.l(q,p,q+Math.min(6,175-(q-x)),p+.5,l,.45)}atlas.l(x+11,y+12,x+180,y+12,l,2);atlas.l(x+11,y+157,x+180,y+157,s,3);
 if(n==="console"||n==="glass"){atlas.r(x+19,y+17,154,95,s);atlas.r(x+25,y+23,142,83,b);for(let i=0;i<5;i++)atlas.l(x+28,y+31+i*16,x+163,y+31+i*16,l,1);atlas.ring(x+96,y+65,27,a,2);for(let i=0;i<7;i++)atlas.r(x+22+i*21,y+128,15,13,i%3?a:l)}
 else if(["seat","lounge","bed"].includes(n)){atlas.r(x+24,y+21,144,128,l);atlas.r(x+29,y+27,134,115,b);for(let i=0;i<5;i++)atlas.l(x+34,y+40+i*21,x+157,y+43+i*21,s,2);if(n==="bed")atlas.r(x+36,y+32,120,33,a)}
 else if(n==="cargo"){for(let q of [x+33,x+151]){atlas.r(q,y+13,10,144,s);atlas.l(q+2,y+13,q+2,y+157,a,2)}atlas.r(x+67,y+53,58,34,a);for(let i=0;i<4;i++)atlas.l(x+72,y+92+i*4,x+120,y+92+i*4,l,1)}
+else if(n==="trim"){atlas.r(x+11,y+20,170,130,b);atlas.l(x+12,y+25,x+180,y+25,l,2);atlas.l(x+12,y+144,x+180,y+144,s,3);for(let i=0;i<4;i++){atlas.r(x+26+i*45,y+76,5,5,s);atlas.r(x+27+i*45,y+76,2,2,l)}}
+else if(n==="light"){atlas.r(x+14,y+15,164,140,a);atlas.r(x+24,y+25,144,120,l);atlas.r(x+34,y+35,124,100,a)}
+else if(n==="wall"||n==="hull"){atlas.r(x+16,y+24,160,114,s);atlas.r(x+20,y+28,152,106,b);for(let i=0;i<3;i++){let q=x+27+i*47;atlas.r(q,y+41,42,79,s);atlas.r(q+3,y+45,36,70,b);atlas.l(q+4,y+46,q+38,y+46,l,1);atlas.l(q+4,y+113,q+38,y+113,s,2);atlas.r(q+6,y+51,3,3,l);atlas.r(q+32,y+105,3,3,l)}atlas.l(x+17,y+134,x+175,y+134,l,1)}
 else{for(let i=0;i<7;i++){atlas.r(x+20+i*22,y+37,15,70,s);atlas.l(x+21+i*22,y+39,x+21+i*22,y+105,l,2)}atlas.l(x+14,y+126,x+178,y+126,a,2);for(let i=0;i<5;i++)atlas.r(x+24+i*32,y+139,5,5,l)}}
-const floor=new Art(fw,fh,"27343b"),sky=new Art(512,512,"12192b"),xy=(x,z)=>[(x+X)*S,(z+Z)*S],rect=(x,z,w,d,col)=>floor.r(...xy(x,z),w*S,d*S,col),line=(x,z,a,b,col,w=.07)=>floor.l(...xy(x,z),...xy(a,b),col,w*S),poly=(p,col)=>floor.poly(p.map(q=>xy(...q)),col),ring=(x,z,r,col,w=.08)=>floor.ring(...xy(x,z),r*S,col,w*S),label=(x,z,s,k=2)=>text(floor,...xy(x,z),s,k*3,"c5c9b7");
-for(let i=0;i<1300;i++)sky.r(rnd()*512,rnd()*512,rnd()<.08?2:1,1,["394e65","74899d","bac5cc"][Math.floor(rnd()*3)]);for(let i=0;i<5;i++)sky.ring(70,70,77+i*6,"2c3c55",2);
+const floor=new Art(fw,fh,"27343b"),sky=new Art(1024,1024,"12192b"),xy=(x,z)=>[(x+X)*S,(z+Z)*S],rect=(x,z,w,d,col)=>floor.r(...xy(x,z),w*S,d*S,col),line=(x,z,a,b,col,w=.07)=>floor.l(...xy(x,z),...xy(a,b),col,w*S),poly=(p,col)=>floor.poly(p.map(q=>xy(...q)),col),ring=(x,z,r,col,w=.08)=>floor.ring(...xy(x,z),r*S,col,w*S),label=(x,z,s,k=2)=>text(floor,...xy(x,z),s,k*3,"c5c9b7");
+for(let i=0;i<1300;i++){let x=rnd()*1024,y=rnd()*1024,bright=rnd()<.08,col=["394e65","74899d","bac5cc"][Math.floor(rnd()*3)];sky.r(x,y,bright?2:1,bright?2:1,col);if(bright)sky.r(x-1,y+1,4,1,"394e65")}for(let i=0;i<5;i++)sky.ring(140,140,154+i*12,"2c3c55",2);
 const hull=[[-38,-22],[-25,-34],[25,-34],[38,-22],[38,22],[25,34],[-25,34],[-38,22]];
 poly(hull,"414c51");for(let z=-34;z<34;z+=2)for(let x=-38;x<38;x+=3){rect(x+.035,z+.035,2.94,1.94,["414c51","475156","3b464d","465155"][Math.floor(rnd()*4)]);line(x+.1,z+.1,x+2.9,z+.1,"636e6c",.04);for(let j=0;j<3;j++){let a=x+.2+rnd()*2.4,b=z+.2+rnd()*1.5;line(a,b,a+.2+rnd()*.4,b+.02,"536164",.045)}}
 const groups={};for(let k of ["atlas","floor","amber","cyan","sky"])groups[k]={p:[],n:[],u:[],i:[]};
@@ -37,7 +52,26 @@ let ob=[],points=[],rooms=[];
 function block(x,z,w,d){ob.push([x-w/2,z-d/2,w,d].map(v=>+v.toFixed(4)))}
 function prop(x,z,w,d,h,t="machine",side="hull",y=0,solid=true){prism(cham(x,z,w,d,.2),y,h,t,side);if(solid){block(x,z,w,d);rect(x-w/2-.12,z-d/2-.12,w+.24,d+.24,"2a373c")}}
 function cyl(x,z,r,y,h,t="machine",k="atlas",n=20){prism(Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]),y,h,t,t,k)}
-function bar(a,b,w,y,h,t="wall",k="atlas"){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.03)return;let u=-dz/l*w/2,v=dx/l*w/2;prism([[a[0]-u,a[1]-v],[b[0]-u,b[1]-v],[b[0]+u,b[1]+v],[a[0]+u,a[1]+v]],y,h,t,t,k)}
+// Long architectural surfaces are mapped in physical-length panels.
+// Only split the visible skin, not collision rectangles or interior faces.
+let maxPanelLength=0;
+function bar(a,b,w,y,h,t="wall",k="atlas"){
+ let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.03)return;
+ let u=-dz/l*w/2,v=dx/l*w/2,n=Math.ceil(l/2.0);
+ let at=(s,side,Y)=>[a[0]+dx*s+u*side,Y,a[1]+dz*s+v*side];
+ let topV=Math.min(1,Math.max(.06,w/(l/n)));
+ let vv0=.5-topV/2,vv1=.5+topV/2;
+ for(let i=0;i<n;i++){
+  let s=i/n,e=(i+1)/n;
+  maxPanelLength=Math.max(maxPanelLength,l/n);
+  face([at(s,1,y+h),at(e,1,y+h),at(e,-1,y+h),at(s,-1,y+h)],k,t,[[0,vv1],[1,vv1],[1,vv0],[0,vv0]]);
+  let sideV=Math.min(1,Math.max(.06,h/(l/n))),v0=.5-sideV/2,v1=.5+sideV/2;
+  face([at(s,-1,y),at(s,-1,y+h),at(e,-1,y+h),at(e,-1,y)],k,t,[[0,v1],[0,v0],[1,v0],[1,v1]]);
+  face([at(e,1,y),at(e,1,y+h),at(s,1,y+h),at(s,1,y)],k,t,[[0,v1],[0,v0],[1,v0],[1,v1]]);
+ }
+ face([at(0,1,y),at(0,1,y+h),at(0,-1,y+h),at(0,-1,y)],k,t);
+ face([at(1,-1,y),at(1,-1,y+h),at(1,1,y+h),at(1,1,y)],k,t);
+}
 function wall(a,b,h=1.25){bar(a,b,.35,0,h,"wall");bar(a,b,.43,h,.13,"trim");block((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(a[0]-b[0])+.38,Math.abs(a[1]-b[1])+.38)}
 function door(a,b){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,m=[(a[0]+b[0])/2,(a[1]+b[1])/2],q=[m[0]-ux*1.5,m[1]-uz*1.5],r=[m[0]+ux*1.5,m[1]+uz*1.5];wall(a,q);wall(r,b);bar(q,r,.42,.01,.04,"trim");for(let p of [q,r])cyl(p[0],p[1],.18,1.38,.18,"light","amber",8);return m}
 function room(name,x,z,w,d,doors,col){let p=cham(x,z,w,d,1.05);poly(p,col);for(let a=x-w/2+1;a<x+w/2-1;a+=2.8)line(a,z-d/2+1,a,z+d/2-1,"58676a",.06);for(let a=z-d/2+1;a<z+d/2-1;a+=2.5)line(x-w/2+1,a,x+w/2-1,a,"58676a",.06);for(let i=0;i<8;i++){let a=p[i],b=p[(i+1)%8],dir=["N","-","E","-","S","-","W","-"][i];if(doors.includes(dir)){let m=door(a,b),dx=x-m[0],dz=z-m[1],l=Math.hypot(dx,dz);points.push({name:name+" "+dir,p:[m[0]+dx/l*1.0,m[1]+dz/l*1.0]})}else wall(a,b)}rooms.push(name);label(x,z+d/2-2,name,2)}
@@ -54,7 +88,7 @@ function seat(x,z,t="seat",s=.83){prop(x,z,s,.82,.43,t,"machine",0,false);prop(x
 function console(x,z,w=2,d=1){prop(x,z,w,d,.83,"console","machine");bar([x-w*.36,z-d*.22],[x+w*.36,z-d*.22],.12,.83,.08,"glass","cyan")}
 function tab(x,z,w,d,t="wood"){prop(x,z,w,d,.16,t,"trim",.75);for(let a of [-1,1])for(let b of [-1,1])prop(x+a*w*.34,z+b*d*.3,.13,.13,.75,"machine","hull",0,false)}
 function bed(x,z){prop(x,z,1.25,2.6,.5,"bed","machine");prop(x,z-.83,1.03,.57,.13,"bed","bed",.5,false)}
-function crate(x,z,w=1.15,d=1.15,h=.8){prop(x,z,w,d,h,"cargo","hull");bar([x-w*.35,z-d*.3],[x+w*.35,z-d*.3],.08,h,.03,"trim")}
+function crate(x,z,w=1.15,d=1.15,h=.8){prop(x,z,w,d,h,"cargo","cargo");bar([x-w*.35,z-d*.3],[x+w*.35,z-d*.3],.08,h,.03,"trim")}
 cyl(-26,-16,2.1,0,.68,"machine");cyl(-26,-16,1.7,.68,.14,"glass","cyan");block(-26,-16,4.2,4.2);for(let i=0;i<12;i++){let a=i*Math.PI/6,b=(i+1)*Math.PI/6;bar([-26+1.5*Math.cos(a),-16+1.5*Math.sin(a)],[-26+1.5*Math.cos(b),-16+1.5*Math.sin(b)],.12,1.2,.1,"glass","cyan")}for(let x of [-31,-21])console(x,-19.6,1.8,.85);
 for(let z of [-3.5,0,3.5]){console(-32.7,z,1.35,1.6);seat(-31.3,z);block(-31.3,z,.93,.95)}cyl(-27,0,1.8,0,.85,"console");cyl(-27,0,1.55,.85,.14,"glass","cyan");block(-27,0,3.6,3.6);seat(-27,3.2,"lounge",1.1);block(-27,3.2,1.1,.95);console(-23.5,-4.6,2.4,.9);
 for(let x of [-31.8,-29.8,-27.8])seat(x,11,"lounge",1.4);block(-29.8,11,5.6,1.1);for(let x of [-30,-26,-22]){tab(x,14,1.8,1.3);seat(x,15.25,"lounge",.85);block(x,15.25,.95,.95)}prop(-30,17.8,5,1.1,.93,"wood","machine");
@@ -83,8 +117,8 @@ function acc(a,n,index=false){let t=index?new Uint32Array(a):new Float32Array(a)
 let tris=0;for(let [n,g] of Object.entries(groups)){if(!g.i.length)continue;let ti=n==="floor"?1:n==="sky"?2:0;let m={name:n,pbrMetallicRoughness:{baseColorTexture:{index:ti},metallicFactor:0,roughnessFactor:.93}};if(n==="amber")m.emissiveFactor=[.8,.3,.06];if(n==="cyan")m.emissiveFactor=[.06,.36,.5];if(n==="sky"){m.emissiveFactor=[.5,.5,.5];m.emissiveTexture={index:2}}let mi=d.materials.push(m)-1,p={attributes:{POSITION:acc(g.p,3),NORMAL:acc(g.n,3),TEXCOORD_0:acc(g.u,2)},indices:acc(g.i,1,true),material:mi},mesh=d.meshes.push({name:n,primitives:[p]})-1;d.scenes[0].nodes.push(d.nodes.push({name:n,mesh})-1);tris+=g.i.length/3}
 let padding=(-offset)&3;if(padding){parts.push(new Uint8Array(padding));offset+=padding}d.buffers=[{byteLength:offset}];let j=enc(JSON.stringify(d)),jp=new Uint8Array((j.length+3)&~3).fill(32);jp.set(j);let bin=cat(parts),glb=cat([le(0x46546c67),le(2),le(28+jp.length+bin.length),le(jp.length),le(0x4e4f534a),jp,le(bin.length),le(0x004e4942),bin]);
 function b64(a){let A="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",s=[];for(let i=0;i<a.length;i+=3){let v=(a[i]<<16)|((a[i+1]||0)<<8)|(a[i+2]||0);s.push(A[(v>>18)&63]+A[(v>>12)&63]+(i+1<a.length?A[(v>>6)&63]:"=")+(i+2<a.length?A[v&63]:"="))}return s.join("")}
-let scene=JSON.stringify({format:"virtual-tabletop",version:1,name:"CG-42 | Estacao Astral HD",bounds:[X,Z],spawn,boxes:[],obstacles:ob,glb:b64(glb),lighting:{background_color:"#11192c",ambient_color:"#a1b1be",ambient_energy:.69,sun_color:"#e3d3b8",sun_energy:.85,sun_rotation_degrees:[-55,-35,0],shadow_enabled:true,shadow_max_distance:72,local_lights:[{position:[0,3.8,0],color:"#ffac48",energy:1.25,range:12},{position:[-26,3,-16],color:"#55c7ff",energy:.85,range:9},{position:[-26,3,14],color:"#ffb16a",energy:.75,range:8},{position:[15,3,-24],color:"#8be3d0",energy:.7,range:8}]}});
-let report={bounds:[W,D],sectors:rooms.length+1,triangles:tris,meshes:d.meshes.length,images:3,obstacles:ob.length,accessors:d.accessors.reduce((n,x)=>n+x.count,0),glbBytes:glb.length,vsceneBytes:scene.length,spawnClear:clear(...spawn),reachableFraction:queue.length/free,waypoints:reached,art:"Original procedural object illustrations and real geometry. Brushstroke not used.",status:"Generator validation only; Godot import and previews require CI."};report.failed=!report.spawnClear||report.reachableFraction<.85||reached.some(p=>!p.reached)||ob.length>256||report.accessors>1200000||glb.length>16*1024*1024||scene.length>24*1024*1024;return {scene,glb,report,deck:pngs[1],atlas:pngs[0]}
+let scene=JSON.stringify({format:"virtual-tabletop",version:1,name:"CG-42 | Estacao Astral HD+",bounds:[X,Z],spawn,boxes:[],obstacles:ob,glb:b64(glb),lighting:{background_color:"#11192c",ambient_color:"#a1b1be",ambient_energy:.69,sun_color:"#e3d3b8",sun_energy:.85,sun_rotation_degrees:[-55,-35,0],shadow_enabled:true,shadow_max_distance:72,local_lights:[{position:[0,3.8,0],color:"#ffac48",energy:1.25,range:12},{position:[-26,3,-16],color:"#55c7ff",energy:.85,range:9},{position:[-26,3,14],color:"#ffb16a",energy:.75,range:8},{position:[15,3,-24],color:"#8be3d0",energy:.7,range:8}]}});
+let report={bounds:[W,D],sectors:rooms.length+1,triangles:tris,meshes:d.meshes.length,images:3,textureDimensions:[[2304,1536],[3648,3264],[1024,1024]],maxArchitecturalPanelMeters:maxPanelLength,obstacles:ob.length,accessors:d.accessors.reduce((n,x)=>n+x.count,0),glbBytes:glb.length,vsceneBytes:scene.length,spawnClear:clear(...spawn),reachableFraction:queue.length/free,waypoints:reached,art:"Original procedural object illustrations and real geometry. Brushstroke not used.",status:"Generator validation only; Godot import and previews require CI."};report.failed=maxPanelLength>2.00001||!report.spawnClear||report.reachableFraction<.85||reached.some(p=>!p.reached)||ob.length>256||report.accessors>1200000||glb.length>16*1024*1024||scene.length>24*1024*1024;return {scene,glb,report,deck:pngs[1],atlas:pngs[0]}
 }
 import fs from 'node:fs';
 import path from 'node:path';

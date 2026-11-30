@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -334,6 +334,29 @@
         "bytes": 2367711,
         "estimated_rgba_mipmapped_floor_MiB": 61,
         "quality_status": "Generator validated; Godot import and mobile memory/visual check pending"
+      },
+      "surface_hd_plus": {
+        "feedback": "User explicitly clarified that quality defects are not restricted to floors; screenshot shows stretched wall panels, repeated crate sides, noisy gold trim, jagged small details and stars.",
+        "rule": "Check all surfaces at close tabletop zoom, including side faces and narrow trim. Use native redrawn atlas artwork, physically scaled UV panels, purpose-specific surfaces and low-noise intentional detail. Filtering alone cannot restore detail.",
+        "atlas": [
+          2304,
+          1536
+        ],
+        "floor": [
+          3648,
+          3264
+        ],
+        "sky": [
+          1024,
+          1024
+        ],
+        "max_architectural_panel_m": 2,
+        "triangles": 20139,
+        "meshes": 5,
+        "obstacles": 242,
+        "bytes": 2991448,
+        "estimated_rgba_with_mipmaps_MiB": 84,
+        "validation": "Generator passed; independent CI and close-up device visual acceptance pending. Same layout, not a complete artistic redesign."
       }
     }
   },
