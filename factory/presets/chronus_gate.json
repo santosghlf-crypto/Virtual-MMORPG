@@ -480,7 +480,7 @@
       }
     },
     "breach_campaign": {
-      "status": "Source and CI candidate; ten maps, original layouts inspired by room catalogue; not seed-exact",
+      "status": "Deterministic build, all ten actual Godot imports and navigation/lighting/group checks passed; visual rendering and Android performance pending.",
       "source": "factory/breach_campaign.py",
       "maps": [
         {
@@ -644,7 +644,17 @@
           ]
         }
       ],
-      "delivery": "Separate VSCENE files with manual group setup on current APK; no bundle import claimed."
+      "delivery": "Separate VSCENE files with manual group setup on current APK; no bundle import claimed.",
+      "validation": {
+        "run": 46471519250,
+        "artifact": 15404240694,
+        "maps": 10,
+        "rooms": 60,
+        "waypoints": 90,
+        "authored_lights": 150,
+        "total_bytes": 60300298,
+        "reachable_fraction_each": 1
+      }
     }
   },
   "asset_policy": {
