@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -267,6 +267,36 @@
         "shadow_enabled": true,
         "shadow_max_distance": 64,
         "local_lights": []
+      }
+    },
+    "aircraft_cruise": {
+      "status": "CG-28 local prototype; user reference approved as target, prototype unapproved",
+      "reference": "User supplied overhead industrial sci-fi map with blocks A–E, branching enclosed connections, distinctive functional rooms, rounded refinery/reactor, perimeter conduits and localized blue/amber/green illumination. Use its visual principles, not direct asset copying.",
+      "requirements": [
+        "Dense functional sectors, differentiated geometry, meaningful object clusters and environmental storytelling rather than repeated seat rows",
+        "Use branching routes and varied room footprints where practical, with miniature readability and roof cutaways",
+        "User permits expanding engine limits if required; prefer current bounds until a measured bottleneck; retain finite safety and performance budgets"
+      ],
+      "prototype": {
+        "name": "CG-28 Cruzeiro Industrial",
+        "bounds_m": [
+          69,
+          44
+        ],
+        "triangles": 14636,
+        "images": 13,
+        "meshes": 21,
+        "obstacles": 190,
+        "bytes": 2182633,
+        "reachable_fraction": 0.9872007313867779,
+        "sector_entry_waypoints": 10,
+        "sha256": "0036af44cf63e50424cd265cd9338099ab459679fa9bcce2f9ca1a3b9e55cf97",
+        "limitations": [
+          "Original Pillow artwork and custom geometry, not Brushstroke Tools",
+          "Straight central corridor and predominantly rectangular rooms still fall short of reference's organic network and richly painted detail",
+          "Local actual GLB renders only; Godot and Android test pending",
+          "No engine caps changed"
+        ]
       }
     }
   },
