@@ -664,12 +664,21 @@
         "reachable_fraction_each": 1
       },
       "class_d_revision": {
-        "status": "Bespoke 10-cell layout source, CI pending",
+        "status": "Actual Godot import/navigation passed; local GLB top and cell detail inspected; user aesthetic approval pending",
         "dimensions": [
           42,
           40
         ],
-        "individual_cells": 10
+        "individual_cells": 10,
+        "run": 46486825334,
+        "artifact": 15408624240,
+        "triangles": 39562,
+        "obstacles": 115,
+        "lights": 26,
+        "waypoints": 27,
+        "reachable_fraction": 0.9977992957746479,
+        "original_sha256": "691d537e25dab1a3615af39158c28c2d2708de45114a76707b4710d2467ef04a",
+        "delivery_sha256": "0c62a82dac594d4afb160b158c352e25a214a203eed1d38c108eba836c7dbdaf"
       }
     }
   },
