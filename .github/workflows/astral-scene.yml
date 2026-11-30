@@ -93,7 +93,8 @@ jobs:
       - name: Install Blender for CPU render
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+          blender --background --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Render actual exported geometry
         run: blender --background --python-exit-code 1 --python factory/astral_preview.py -- "$PWD/dist/astral"
       - uses: actions/upload-artifact@v4
