@@ -206,6 +206,9 @@ func import_file(path: String) -> void:
 			message(replacement["error"])
 			return
 		if stage.replace_actor(pending_pawn,replacement["asset"],replacement["texture"]):
+			var saved := Scenes.save_pawn_sprite(replacement["asset"],path.get_file().get_basename(),Stage.SAVE_ROOT)
+			if saved.has("error"):
+				message(saved["error"])
 			save_if_dirty()
 			show_pawns()
 		return
@@ -230,7 +233,10 @@ func import_file(path: String) -> void:
 	if result.has("error"):
 		message(result["error"])
 		return
-	if stage.spawn(result["asset"],result["texture"])==null:
+	var saved_sprite := Scenes.save_pawn_sprite(result["asset"],path.get_file().get_basename(),Stage.SAVE_ROOT)
+	if saved_sprite.has("error"):
+		message(saved_sprite["error"])
+	if stage.spawn(result["asset"],result["texture"],"",path.get_file().get_basename())==null:
 		message("Sem espaço livre para a miniatura.")
 		return
 	save_if_dirty()
@@ -433,7 +439,7 @@ func build_pawns() -> void:
 	replace_row.add_child(button("Trocar imagem",func(): open_pawn_file(4)))
 	replace_row.add_child(button("Trocar modelo",func(): open_pawn_file(5)))
 	var lib_title := Label.new()
-	lib_title.text = "MODELOS 3D SALVOS"
+	lib_title.text = "BIBLIOTECA DE MINIATURAS · IMAGENS E 3D"
 	col.add_child(lib_title)
 	pawn_models = OptionButton.new()
 	pawn_models.custom_minimum_size.y = 48
@@ -442,6 +448,7 @@ func build_pawns() -> void:
 	col.add_child(lib_row)
 	lib_row.add_child(button("Adicionar modelo salvo",func(): use_saved_model(false)))
 	lib_row.add_child(button("Usar no selecionado",func(): use_saved_model(true)))
+	col.add_child(button("Salvar imagem selecionada na biblioteca",save_selected_sprite))
 	var actions := HBoxContainer.new()
 	col.add_child(actions)
 	actions.add_child(button("Centralizar",func():
@@ -496,8 +503,11 @@ func refresh_pawns() -> void:
 	load_pawn_fields()
 	pawn_models.clear()
 	for entry in Scenes.list_pawn_models():
-		pawn_models.add_item(entry["name"])
-		pawn_models.set_item_metadata(pawn_models.item_count-1,entry["id"])
+		pawn_models.add_item(entry["name"]+" · 3D")
+		pawn_models.set_item_metadata(pawn_models.item_count-1,{"id":entry["id"],"name":entry["name"],"kind":"model"})
+	for entry in Scenes.list_pawn_sprites(Stage.SAVE_ROOT):
+		pawn_models.add_item(entry["name"]+" · Imagem")
+		pawn_models.set_item_metadata(pawn_models.item_count-1,entry)
 	if pawn_models.item_count>0:
 		pawn_models.select(0)
 
@@ -531,16 +541,37 @@ func open_pawn_file(mode: int) -> void:
 
 func use_saved_model(replace_current: bool) -> void:
 	if pawn_models.selected<0:
-		message("Importe um modelo GLB primeiro.")
+		message("Importe uma imagem ou modelo GLB primeiro.")
 		return
-	var id: String = pawn_models.get_item_metadata(pawn_models.selected)
+	var entry: Dictionary = pawn_models.get_item_metadata(pawn_models.selected)
+	var asset: String = entry.get("asset","demo.png")
+	var id: String = entry.get("id","")
+	var tex: Texture2D = Stage.DEMO if id!="" else Store.texture(asset,Stage.SAVE_ROOT)
+	if tex==null:
+		message("Imagem salva não encontrada.")
+		return
 	var ok := false
 	if replace_current and is_instance_valid(stage.selected):
-		ok = stage.replace_actor(stage.selected.actor_id,"demo.png",Stage.DEMO,id)
+		ok = stage.replace_actor(stage.selected.actor_id,asset,tex,id)
 	elif not replace_current:
-		ok = stage.spawn("demo.png",Stage.DEMO,id,pawn_models.get_item_text(pawn_models.selected))!=null
+		ok = stage.spawn(asset,tex,id,entry["name"])!=null
 	if ok:
 		save_if_dirty()
 		refresh_pawns()
 	else:
 		message("Não foi possível usar este modelo.")
+
+func save_selected_sprite() -> void:
+	if not saving_allowed or not is_instance_valid(stage.selected):
+		message("Selecione uma miniatura primeiro.")
+		return
+	var actor := stage.selected
+	if not actor.model_id.is_empty() or actor.asset=="demo.png":
+		message("Selecione uma miniatura de imagem importada.")
+		return
+	var result := Scenes.save_pawn_sprite(actor.asset,pawn_name.text,Stage.SAVE_ROOT)
+	if result.has("error"):
+		message(result["error"])
+		return
+	refresh_pawns()
+	message("Imagem salva na biblioteca: "+result["name"])
