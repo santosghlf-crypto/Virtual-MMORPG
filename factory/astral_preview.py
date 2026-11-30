@@ -1,5 +1,5 @@
 """Actual GLB preview renders, not concept art. Blender CPU/Cycles."""
-import bpy, sys, math
+import bpy, sys, math, hashlib, json
 from pathlib import Path
 from mathutils import Vector
 root=Path(sys.argv[sys.argv.index("--")+1])
@@ -8,8 +8,9 @@ bpy.ops.import_scene.gltf(filepath=str(root/"CG42_Estacao_Astral.glb"))
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.device='CPU'
-scene.cycles.samples=12
-scene.cycles.use_denoising=True
+scene.cycles.samples=32
+# Ubuntu Blender lacks OpenImageDenoiser; use CPU sampling without optional denoising.
+scene.cycles.use_denoising=False
 scene.world=bpy.data.worlds.new('Deep space')
 scene.world.use_nodes=True
 scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.16,.20,.29,1)
@@ -29,7 +30,10 @@ for name,pos,energy,rgb in [('Core',(0,0,5),2500,(1,.42,.12)),('Observatory',(-2
 cam=bpy.data.objects.new('Preview Camera',bpy.data.cameras.new('Preview Camera'));scene.collection.objects.link(cam);scene.camera=cam;cam.data.type='ORTHO';cam.data.clip_end=350
 scene.render.resolution_x=1200;scene.render.resolution_y=1050;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
-for name,pos,target,scale in [('top',(0,0,130),(0,0,0),88),('iso',(75,-85,135),(0,0,0),100),('opposite',(-75,85,135),(0,0,0),100),('core',(24,-34,48),(0,0,0),38)]:
+views={}
+for name,pos,target,scale in [('top',(0,0,130),(0,0,0),88),('iso',(75,-85,135),(0,0,0),100),('opposite',(-75,85,135),(0,0,0),100),('core',(24,-34,48),(0,0,0),38),('wall_cargo',(12,-41,20),(-2,-26,0),15)]:
     cam.location=pos;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
     scene.render.filepath=str(root/f'preview_{name}.png')
     bpy.ops.render.render(write_still=True)
+    views[name]=hashlib.sha256(Path(scene.render.filepath).read_bytes()).hexdigest()
+(root/"render_provenance.json").write_text(json.dumps({"glb_sha256":hashlib.sha256((root/"CG42_Estacao_Astral.glb").read_bytes()).hexdigest(),"views":views,"renderer":bpy.app.version_string},indent=2))

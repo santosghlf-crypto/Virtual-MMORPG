@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "scene": "CG42_Estacao_Astral.vscene",
+  "max_scene_bytes": 25165824,
+  "max_glb_bytes": 16777216,
+  "max_texture_memory_mib": 96,
+  "min_texture_dimensions": {
+    "Object artwork atlas": [
+      2304,
+      1536
+    ],
+    "Painted deck": [
+      3648,
+      3264
+    ],
+    "Space": [
+      1024,
+      1024
+    ]
+  },
+  "min_reachable_fraction": 0.98,
+  "min_waypoints": 22,
+  "max_architectural_panel_m": 2,
+  "required_views": [
+    "top",
+    "iso",
+    "opposite",
+    "core",
+    "wall_cargo"
+  ],
+  "art_method": "Original procedural atlas; Brushstroke not yet validated or used",
+  "manual_review_required": true
+}

@@ -6,6 +6,9 @@ on:
       - 'factory/astral_scene.mjs'
       - 'factory/astral_validate.gd'
       - 'factory/astral_preview.py'
+      - 'factory/quality_gate.py'
+      - 'factory/test_quality_gate.py'
+      - 'factory/quality/astral.json'
       - 'factory/generated/CG42_Estacao_Astral.vscene'
       - '.github/workflows/astral-scene.yml'
   workflow_dispatch:
@@ -75,6 +78,10 @@ jobs:
           timeout 120s godot --headless --path . --script res://factory/astral_validate.gd -- "$PWD/dist/astral" 2>&1 | tee dist/astral/godot.log
           grep -q 'CG42_IMPORT: PASS' dist/astral/godot.log
           ! grep -q 'SCRIPT ERROR' dist/astral/godot.log
+      - name: Enforce scene quality budget and regression checks
+        run: |
+          python3 factory/quality_gate.py dist/astral --policy factory/quality/astral.json
+          python3 factory/test_quality_gate.py dist/astral factory/quality/astral.json
       - uses: actions/upload-artifact@v4
         with:
           name: CG42-playable-scene
@@ -93,12 +100,17 @@ jobs:
       - name: Install Blender for CPU render
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y blender python3-numpy python3-pil
           blender --background --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Render actual exported geometry
         run: blender --background --python-exit-code 1 --python factory/astral_preview.py -- "$PWD/dist/astral"
+      - name: Verify rendered views and exact model provenance
+        run: python3 factory/quality_gate.py dist/astral --policy factory/quality/astral.json --previews
       - uses: actions/upload-artifact@v4
         with:
           name: CG42-actual-model-previews
-          path: dist/astral/preview_*.png
+          path: |
+            dist/astral/preview_*.png
+            dist/astral/render_provenance.json
+            dist/astral/quality_visual_evidence.json
           if-no-files-found: error
