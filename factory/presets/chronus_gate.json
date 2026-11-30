@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -140,7 +140,22 @@
           "reference Ordem Paranormal RPG maps"
         ],
         "proposed_lighting": "Warm amber desert sun, controlled cool shadows, localized palace and city light accents, preserve token readability",
-        "implementation_status": "Engine currently fixed cool ambient/sun; per-scene lighting metadata not implemented."
+        "implementation_status": "Per-scene lighting implemented in source; compilation and actual Android appearance need verification. The amber profile is an initial test, not an approved artistic result."
+      },
+      "lighting_test": {
+        "background_color": "#24191f",
+        "ambient_color": "#ad9aa2",
+        "ambient_energy": 0.55,
+        "sun_color": "#ffb267",
+        "sun_energy": 1.15,
+        "sun_rotation_degrees": [
+          -35,
+          -50,
+          0
+        ],
+        "shadow_enabled": true,
+        "shadow_max_distance": 64,
+        "local_lights": []
       }
     }
   },
