@@ -478,6 +478,173 @@
         },
         "user_feedback": "User said 'Ficou muito foda'; visually approved expanded map, requested more real lighting and less artificial shadows. No measured FPS reported."
       }
+    },
+    "breach_campaign": {
+      "status": "Source and CI candidate; ten maps, original layouts inspired by room catalogue; not seed-exact",
+      "source": "factory/breach_campaign.py",
+      "maps": [
+        {
+          "id": "01_Class_D",
+          "name": "01 | Classe D e SCP-173",
+          "dimensions": [
+            48,
+            40
+          ],
+          "rooms": [
+            "CELAS CLASSE D",
+            "CAMARA SCP-173",
+            "VESTIARIO",
+            "SEGURANCA",
+            "INTRO / ESCRITORIO",
+            "TRIAGEM"
+          ]
+        },
+        {
+          "id": "02_Contencao_Leve",
+          "name": "02 | Contencao leve",
+          "dimensions": [
+            54,
+            44
+          ],
+          "rooms": [
+            "SCP-914",
+            "SCP-012",
+            "SCP-372",
+            "SCP-1162",
+            "ARQUIVO",
+            "VIGILANCIA"
+          ]
+        },
+        {
+          "id": "03_Corredores_LCZ",
+          "name": "03 | Corredores LCZ e armazenamento",
+          "dimensions": [
+            52,
+            42
+          ],
+          "rooms": [
+            "ARMAZENAMENTO 6",
+            "SCP-970",
+            "TESTES",
+            "TESLA",
+            "CHECKPOINT HCZ",
+            "LOCKROOM"
+          ]
+        },
+        {
+          "id": "04_Contencao_Pesada",
+          "name": "04 | Contencao pesada",
+          "dimensions": [
+            58,
+            48
+          ],
+          "rooms": [
+            "SCP-106",
+            "SCP-096",
+            "SCP-049",
+            "SCP-079",
+            "SCP-008",
+            "SCP-035"
+          ]
+        },
+        {
+          "id": "05_Tuneis",
+          "name": "05 | Tuneis e manutencao",
+          "dimensions": [
+            56,
+            44
+          ],
+          "rooms": [
+            "TUNEIS SCP-939",
+            "GERADORES",
+            "PASSARELA GAS",
+            "ELEVADORES",
+            "SERVIDORES",
+            "OFICINA"
+          ]
+        },
+        {
+          "id": "06_Entrada",
+          "name": "06 | Zona de entrada",
+          "dimensions": [
+            52,
+            44
+          ],
+          "rooms": [
+            "ESCRITORIOS",
+            "SCP-294",
+            "INTERCOM",
+            "CENTRAL DE SEGURANCA",
+            "ENFERMARIA",
+            "CHECKPOINT"
+          ]
+        },
+        {
+          "id": "07_Gate_A",
+          "name": "07 | Gate A",
+          "dimensions": [
+            54,
+            44
+          ],
+          "rooms": [
+            "PORTAO A",
+            "TUNEL DE SAIDA",
+            "GUARITA",
+            "AREA DE CARGA",
+            "GERADOR",
+            "ACESSO EZ"
+          ]
+        },
+        {
+          "id": "08_Gate_B",
+          "name": "08 | Gate B",
+          "dimensions": [
+            54,
+            44
+          ],
+          "rooms": [
+            "PORTAO B",
+            "PLATAFORMA EXTERNA",
+            "CONTROLE",
+            "SALA DE EMERGENCIA",
+            "MANUTENCAO",
+            "ACESSO EZ"
+          ]
+        },
+        {
+          "id": "09_Dimensao_106",
+          "name": "09 | Dimensao de SCP-106",
+          "dimensions": [
+            48,
+            44
+          ],
+          "rooms": [
+            "CAMARA CENTRAL",
+            "CORREDOR DE ARCOS",
+            "CELA VAZIA",
+            "SALAO DE PILARES",
+            "PASSAGEM ESCURA",
+            "SAIDA"
+          ]
+        },
+        {
+          "id": "10_Anomalias",
+          "name": "10 | Anomalias e pesquisa",
+          "dimensions": [
+            52,
+            44
+          ],
+          "rooms": [
+            "SCP-860",
+            "SCP-1499",
+            "SCP-714",
+            "SCP-1025",
+            "SCP-1123",
+            "LABORATORIO"
+          ]
+        }
+      ],
+      "delivery": "Separate VSCENE files with manual group setup on current APK; no bundle import claimed."
     }
   },
   "asset_policy": {
