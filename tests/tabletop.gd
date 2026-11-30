@@ -52,7 +52,7 @@ func run() -> void:
 	if imported.has("id"):
 		var actor_id: String = restored.actor_id
 		ok = ok and stage.replace_actor(actor_id,"demo.png",Stage.DEMO,imported["id"])
-		ok = ok and restored.visual_is_model
+		ok = ok and restored.visual_is_model and not restored.visual_is_flat_card
 		ok = ok and is_equal_approx(restored.visual.rotation_degrees.y,45)
 		var model_data := stage.snapshot()
 		ok = ok and Store.save_stage(model_data,path)==OK
@@ -61,6 +61,48 @@ func run() -> void:
 		ok = ok and model_actor!=null and model_actor.visual_is_model and model_actor.model_id==imported["id"]
 		ok = ok and stage.spawn("demo.png",Stage.DEMO,imported["id"],"Outro")!=null
 		ok = ok and stage.remove_selected() and stage.layer.get_child_count()==1
+	# A reusable illustrated GLB is an upright card, not a volumetric pawn.
+	var flat_fixture := Node3D.new()
+	var flat_mesh := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.94,2.05)
+	flat_mesh.mesh = quad
+	flat_fixture.add_child(flat_mesh)
+	flat_mesh.owner = flat_fixture
+	var flat_doc := GLTFDocument.new()
+	var flat_state := GLTFState.new()
+	var flat_err := flat_doc.append_from_scene(flat_fixture,flat_state)
+	var flat_path := "user://miniature_flat_fixture.glb"
+	if flat_err==OK:
+		flat_err = flat_doc.write_to_filesystem(flat_state,flat_path)
+	flat_fixture.free()
+	var flat_import := Scenes.import_pawn_model(flat_path) if flat_err==OK else {}
+	ok = ok and flat_import.has("id")
+	if flat_import.has("id"):
+		var card := stage.spawn("demo.png",Stage.DEMO,flat_import["id"],"Agente")
+		ok = ok and card!=null and card.visual_is_flat_card
+		if card!=null:
+			var test_camera := Camera3D.new()
+			root.add_child(test_camera)
+			test_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+			for yaw in [0.0,90.0,180.0,270.0]:
+				test_camera.rotation_degrees = Vector3(-35,yaw,0)
+				card.update_card_facing(test_camera)
+				var facing := card.visual.global_basis.z.normalized()
+				var target := test_camera.global_basis.z
+				target.y = 0
+				ok = ok and facing.dot(target.normalized()) > 0.999
+			test_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+			test_camera.global_position = card.global_position + Vector3(5,3,0)
+			card.update_card_facing(test_camera)
+			ok = ok and card.visual.global_basis.z.normalized().dot(Vector3.RIGHT) > 0.999
+			test_camera.free()
+			var card_id: String = card.actor_id
+			var card_data := stage.snapshot()
+			ok = ok and Store.save_stage(card_data,path)==OK
+			ok = ok and stage.restore(Store.load_stage(path)["data"])==0
+			var saved_card := stage.actor_by_id(card_id)
+			ok = ok and saved_card!=null and saved_card.visual_is_flat_card and saved_card.model_id==flat_import["id"]
 	stage.toggle_projection()
 	ok = ok and stage.camera.projection==Camera3D.PROJECTION_PERSPECTIVE
 	stage.queue_free()
