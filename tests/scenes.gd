@@ -120,7 +120,7 @@ func test_campaign(first: Dictionary,second: Dictionary) -> bool:
 		printerr(result["error"])
 		return false
 	var group := Groups.active_group(result["groups"])
-	var ok := group["tabs"].size()==2 and group["tabs"][0]["name"]=="Corredor" and group["tabs"][1]["name"]=="Contenção"
+	var ok: bool = group["tabs"].size()==2 and group["tabs"][0]["name"]=="Corredor" and group["tabs"][1]["name"]=="Contenção"
 	var stage := Stage.new()
 	root.add_child(stage)
 	for tab in group["tabs"]:
