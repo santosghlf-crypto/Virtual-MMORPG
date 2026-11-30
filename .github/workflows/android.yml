@@ -120,3 +120,19 @@ jobs:
             build/virtual-mmorpg.apk
             build/SHA256SUMS.txt
           if-no-files-found: error
+
+      - name: Export side-by-side lighting test APK
+        run: |
+          set -euo pipefail
+          mkdir -p build/lighting
+          godot --headless --path . --export-debug "Android Lighting Test" "$PWD/build/lighting/virtual-tabletop-lighting-test.apk"
+          test -s build/lighting/virtual-tabletop-lighting-test.apk
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose build/lighting/virtual-tabletop-lighting-test.apk
+          (cd build/lighting && sha256sum virtual-tabletop-lighting-test.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virtual-tabletop-lighting-test
+          path: |
+            build/lighting/virtual-tabletop-lighting-test.apk
+            build/lighting/SHA256SUMS.txt
+          if-no-files-found: error
