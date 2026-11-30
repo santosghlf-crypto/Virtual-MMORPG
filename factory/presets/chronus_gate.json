@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 19,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -192,14 +192,17 @@
         }
       },
       "lighting_production": {
-        "status": "User approved expanded SCP map and requested real light sources wherever feasible and less artificial shadows. Mandatory art direction; runtime enhancements pending implementation and testing.",
+        "status": "User clarified both cold white and warm orange reference lighting are good. Target spatially believable lighting appropriate to each environment, not mandatory darkness/warmth. Screenshot of actual SCP XL shows flat ambient, exterior-like directional shadows, weak local fixtures.",
         "permanent_commands": [
           "Prefer real Godot lights placed at visible fixtures (lamps, emergency beacons, windows, machinery) when feasible within mobile budgets. Maintain painterly artwork and approved black ink; do not let light wash out linework.",
           "Use coherent direction, softness and contact for shadows. Avoid redundant painted directional shadows conflicting with actual light, harsh pixelated shadow edges, and uniform ambient illumination. Painted contact shading is an optional subtle complement, not a replacement for feasible real lighting.",
           "Current engine supports one directional light with optional shadows and up to four local OmniLight3D lights without shadows. Use this existing capability honestly; extending supported local shadows or spotlight types requires a bounded optional backward-compatible schema and real tests.",
-          "Prefer selective shadow-casting local lights, adjustable quality and mobile profiling over enabling shadows for all lamps. Keep fixture emissive materials distinct from actual lights; verify actual Godot appearance, token readability and performance."
+          "Prefer selective shadow-casting local lights, adjustable quality and mobile profiling over enabling shadows for all lamps. Keep fixture emissive materials distinct from actual lights; verify actual Godot appearance, token readability and performance.",
+          "Both cool clinical white lighting and warm dramatic lighting are valid. Do not label either reference as a style to avoid or force orange/darkness. Design actual light source placement, contrast, falloff and occlusion according to architecture and narrative.",
+          "For cutaway interiors, do not treat a missing visible roof as outdoor exposure. Test indoor profile with sun energy reduced or disabled, lower controlled ambient fill and ceiling-mounted real local lights. If needed, use shadow-only invisible roof/upper wall meshes (Godot SHADOW_CASTING_SETTING_SHADOWS_ONLY) rather than alpha-transparent roof; preserve unobstructed tabletop camera and collision layout. Roof alone does not block constant ambient light or enable local shadows.",
+          "Prototype matched-camera A/B in actual GL Compatibility renderer, keep black ink/materials and geometry unchanged, measure phone FPS, shadow edges and miniature readability before making runtime setting default. Compatibility renderer does not support PCSS local soft shadows; use supported shadow resolution/filtering and bias options; no guaranteed physically realistic shadows. Consider per-room light groups or active-map tabs to manage cost; do not render all lights at full cost without profiling."
         ],
-        "validation": "No new lighting implementation or measured device performance in this revision."
+        "validation": "Inspected existing world.gd and XL generator: one directional light with energy .7 and shadows, ambient energy .55, four colored local lights for entire 76x68 m scene, each shadow_enabled=false. Project uses gl_compatibility. Screenshot is user observation, causal attribution is hypothesis; proposed indoor A/B not implemented."
       }
     }
   },
