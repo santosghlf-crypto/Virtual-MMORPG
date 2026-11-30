@@ -1,5 +1,5 @@
 {
-  "version": 21,
+  "version": 22,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -203,6 +203,14 @@
           "Prototype matched-camera A/B in actual GL Compatibility renderer, keep black ink/materials and geometry unchanged, measure phone FPS, shadow edges and miniature readability before making runtime setting default. Compatibility renderer does not support PCSS local soft shadows; use supported shadow resolution/filtering and bias options; no guaranteed physically realistic shadows. Consider per-room light groups or active-map tabs to manage cost; do not render all lights at full cost without profiling."
         ],
         "validation": "Inspected existing world.gd and XL generator: one directional light with energy .7 and shadows, ambient energy .55, four colored local lights for entire 76x68 m scene, each shadow_enabled=false. Project uses gl_compatibility. Screenshot is user observation, causal attribution is hypothesis; proposed indoor A/B not implemented."
+      },
+      "architecture": {
+        "status": "User rejected Class-D screenshot as not resembling cells. Mandatory topology-first design and semantic review.",
+        "rules": [
+          "Design floor plan from function and source reference before placing furnishings. A cell block must have real individually enclosed cells, narrow corridor, accessible door gaps and distinct bed/toilet/sink; a chamber and control room must be separate.",
+          "Do not reuse a generic six-room spine across a campaign as final art. Compare top and tabletop detail views to reference; number of named rooms and CI pass do not establish recognizable design.",
+          "Prototype one corrected map for approval before rebuilding other nine. Retain original campaign and all saved maps; name new revision distinctly."
+        ]
       }
     }
   },
@@ -654,6 +662,14 @@
         "authored_lights": 150,
         "total_bytes": 60300298,
         "reachable_fraction_each": 1
+      },
+      "class_d_revision": {
+        "status": "Bespoke 10-cell layout source, CI pending",
+        "dimensions": [
+          42,
+          40
+        ],
+        "individual_cells": 10
       }
     }
   },
