@@ -2,6 +2,7 @@
 """Deterministic offline scene compiler. Standard library only; glTF Y up."""
 import argparse, base64, collections, html, json, math, re, struct, zlib, random
 from pathlib import Path
+from lighting import validate_lighting
 
 ROOT = Path(__file__).resolve().parent
 CAT = json.loads((ROOT / "catalog.json").read_text())
@@ -207,6 +208,8 @@ def build(spec):
     data=glb.bytes()
     require(len(data)<16*1024*1024,"GLB too large")
     manifest={"format":"virtual-tabletop","version":1,"name":spec["name"],"bounds":[hx,hz],"spawn":spec["spawn"],"boxes":[],"obstacles":obstacles,"glb":base64.b64encode(data).decode()}
+    if "lighting" in spec:
+        manifest["lighting"]=validate_lighting(spec["lighting"])
     return manifest,data,preview,len(glb.d["nodes"]),len(glb.d["meshes"])
 
 def validate_walk(hx,hz,spawn,obstacles):
