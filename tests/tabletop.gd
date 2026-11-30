@@ -103,6 +103,46 @@ func run() -> void:
 			ok = ok and stage.restore(Store.load_stage(path)["data"])==0
 			var saved_card := stage.actor_by_id(card_id)
 			ok = ok and saved_card!=null and saved_card.visual_is_flat_card and saved_card.model_id==flat_import["id"]
+	# PNG library entries must reuse the existing asset across stage instances.
+	var source := Image.create(32,64,false,Image.FORMAT_RGBA8)
+	source.fill(Color(0.2,0.4,0.6,0.5))
+	var source_path := "user://sprite_fixture_"+Store.unique_id()+".png"
+	ok = ok and source.save_png(source_path)==OK
+	var sprite_import := Store.import_image(source_path,false,Stage.SAVE_ROOT)
+	ok = ok and sprite_import.has("asset")
+	if sprite_import.has("asset"):
+		var asset: String = sprite_import["asset"]
+		var saved := Scenes.save_pawn_sprite(asset,"Agente PNG",Stage.SAVE_ROOT)
+		ok = ok and saved.get("asset")==asset
+		var found := false
+		for entry in Scenes.list_pawn_sprites(Stage.SAVE_ROOT):
+			if entry["asset"]==asset and entry["name"]=="Agente PNG":
+				found = true
+		ok = ok and found
+		ok = ok and Scenes.save_pawn_sprite("../invalid.png","Bad",Stage.SAVE_ROOT).has("error")
+		var tex := Store.texture(asset,Stage.SAVE_ROOT)
+		ok = ok and tex!=null
+		var sprite_actor := stage.spawn(asset,tex,"","Agente PNG")
+		ok = ok and sprite_actor!=null and not sprite_actor.visual_is_model
+		if sprite_actor!=null:
+			var sprite_id: String = sprite_actor.actor_id
+			var sprite_data := stage.snapshot()
+			ok = ok and Store.save_stage(sprite_data,path)==OK
+			ok = ok and stage.restore(Store.load_stage(path)["data"])==0
+			var restored_sprite := stage.actor_by_id(sprite_id)
+			ok = ok and restored_sprite!=null and restored_sprite.asset==asset and not restored_sprite.visual_is_model
+			stage.choose(restored_sprite)
+			ok = ok and stage.remove_selected()
+			var second_stage := Stage.new()
+			root.add_child(second_stage)
+			var reused := second_stage.spawn(asset,Store.texture(asset,Stage.SAVE_ROOT),"","Agente PNG")
+			ok = ok and reused!=null and not reused.visual_is_model
+			second_stage.queue_free()
+		var still_saved := false
+		for entry in Scenes.list_pawn_sprites(Stage.SAVE_ROOT):
+			if entry["asset"]==asset:
+				still_saved = true
+		ok = ok and still_saved
 	stage.toggle_projection()
 	ok = ok and stage.camera.projection==Camera3D.PROJECTION_PERSPECTIVE
 	stage.queue_free()
