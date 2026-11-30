@@ -1,9 +1,9 @@
 {
-  "version": 3,
+  "version": 4,
   "campaign": "Chronus Gate",
-  "status": "V5 desert scene positively received by user on Android; baseline for refinement, not final art approval",
+  "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
-    "style": "art-directed 2.5D illustrated tabletop with spatial depth, cosmic horror, worn human technology; painterly or diorama aesthetic, not conventional video-game realism",
+    "style": "Illustrated 2.5D tabletop: textures read as drawings or paintings; 3D objects read as sketches with spatial depth. Narrated tabletop RPG immersion, never generic video-game realism.",
     "palette": [
       "#B99A62",
       "#78664D",
@@ -32,7 +32,18 @@
         "cutaway architecture when needed",
         "painted or baked lighting details"
       ],
-      "status": "Illustrated 2.5D direction approved; V5 desert appearance positively received"
+      "status": "User-approved mandatory baseline: V5 visual language or better.",
+      "minimum_standard": {
+        "reference": "Terminal de Cinzas V5, user-tested Android screenshots",
+        "approved": [
+          "drawing-like appearance",
+          "textures that look drawn or painted",
+          "3D objects resembling sketches with depth",
+          "tabletop RPG immersion rather than video-game immersion"
+        ],
+        "autonomy": "Choose and create assets, materials and composition from the narrative brief without requiring repeated technical instructions.",
+        "avoid_regression": "Do not copy the desert layout into unrelated scenes; preserve visual language and improve with feedback."
+      }
     }
   },
   "environment_profiles": {
@@ -103,6 +114,7 @@
       "token and play-area visibility from supported camera angles",
       "coherent illustrated tabletop appearance on mobile"
     ],
-    "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI"
+    "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI",
+    "default_output": "Importable .vscene, not a concept image. Concept art alone is not completion."
   }
 }
