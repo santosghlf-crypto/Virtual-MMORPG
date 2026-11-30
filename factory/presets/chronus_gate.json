@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -298,6 +298,27 @@
           "No engine caps changed"
         ]
       }
+    },
+    "astral_station": {
+      "status": "User approved generated concept as art direction; CG-28 received explicit positive feedback. CG-42 implementation is a new candidate, not yet visually approved.",
+      "visual_reference": "Original generated cutaway station: circular central quantum reactor, curved/chamfered rooms, interconnected routes, warm amber and cool cyan, industrial hull, layered painted surfaces, starfield backdrop, distinctive functional sectors. Reference image is concept art, not the actual 3D render.",
+      "scene": "CG42_Estacao_Astral.vscene",
+      "bounds": [
+        76,
+        68
+      ],
+      "sectors": 13,
+      "technical": {
+        "triangles": 15681,
+        "images": 3,
+        "meshes": 5,
+        "obstacles": 242,
+        "accessors": 134634,
+        "bytes": 1816568,
+        "reachable_grid_fraction": 1,
+        "waypoints": 22
+      },
+      "implementation": "factory/astral_scene.mjs; deterministic custom geometry and original texture atlas, no Brushstroke or generated image projection; independent Godot import and Blender preview workflow."
     }
   },
   "asset_policy": {
