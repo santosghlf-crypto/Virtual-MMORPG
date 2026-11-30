@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -205,11 +205,12 @@
         "validation": "Inspected existing world.gd and XL generator: one directional light with energy .7 and shadows, ambient energy .55, four colored local lights for entire 76x68 m scene, each shadow_enabled=false. Project uses gl_compatibility. Screenshot is user observation, causal attribution is hypothesis; proposed indoor A/B not implemented."
       },
       "architecture": {
-        "status": "User rejected Class-D screenshot as not resembling cells. Mandatory topology-first design and semantic review.",
+        "status": "User confirmed Class-D Rev2 is better ('Agora melhorou'); architecture-first direction positively received, not unconditional final art approval.",
         "rules": [
           "Design floor plan from function and source reference before placing furnishings. A cell block must have real individually enclosed cells, narrow corridor, accessible door gaps and distinct bed/toilet/sink; a chamber and control room must be separate.",
           "Do not reuse a generic six-room spine across a campaign as final art. Compare top and tabletop detail views to reference; number of named rooms and CI pass do not establish recognizable design.",
-          "Prototype one corrected map for approval before rebuilding other nine. Retain original campaign and all saved maps; name new revision distinctly."
+          "Prototype one corrected map for approval before rebuilding other nine. Retain original campaign and all saved maps; name new revision distinctly.",
+          "Use the positively received Class-D Rev2 as a functional-architecture reference, not a universal floor plan. For each remaining sector, define a distinct layout, room proportions, characteristic equipment and fixture positions before building. Preserve the V22 visual and navigation review gates."
         ]
       }
     }
@@ -678,7 +679,8 @@
         "waypoints": 27,
         "reachable_fraction": 0.9977992957746479,
         "original_sha256": "691d537e25dab1a3615af39158c28c2d2708de45114a76707b4710d2467ef04a",
-        "delivery_sha256": "0c62a82dac594d4afb160b158c352e25a214a203eed1d38c108eba836c7dbdaf"
+        "delivery_sha256": "0c62a82dac594d4afb160b158c352e25a214a203eed1d38c108eba836c7dbdaf",
+        "user_feedback": "Agora melhorou (2026-11-30): positive comparative feedback; no measured FPS or blanket approval of remaining maps."
       }
     }
   },
