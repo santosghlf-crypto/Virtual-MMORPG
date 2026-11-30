@@ -133,3 +133,6 @@ Use validated examples as positive references; record failures and a preventive 
 
 ## CG-42 CI — playable package passed
 - Run 46353288701, job 141631474043, completed successfully: deterministic regeneration, embedded PNG decoding and GLB structure, actual Godot import/stage navigation, and playable artifact upload all passed. Preview job 141632369566 was still installing Blender at observation; actual render inspection, Android FPS and artistic approval remain pending. No Brushstroke production use. User can test the committed VSCENE without an APK rebuild.
+
+## Delivery correction — direct VSCENE attachment
+- User objected to inconsistent delivery when only GitHub raw links were provided. Prefer a direct .vscene attachment, not ZIP or a repository link. Verified working procedure: fetch workflow artifact list, use authenticated GitHub download_workflow_artifact (artifact 15347247633 for CG-42), inspect mounted ZIP in container, extract exact .vscene, verify Git blob SHA against committed file (5f2c3c46a37b2d8f588142cc9f07e637785f5de2, 1816568 bytes), then provide sandbox link. Do not claim attachment impossible before attempting this route. No scene changes.
