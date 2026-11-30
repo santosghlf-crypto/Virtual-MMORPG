@@ -26,11 +26,12 @@ static func vector(a: Array) -> Vector3:
 	return Vector3(float(a[0]),float(a[1]),float(a[2]))
 
 # Lighting is declarative, bounded and optional; never imports arbitrary GLB lights.
-const MAX_LOCAL_LIGHTS = 4
+const MAX_LOCAL_LIGHTS = 48
 const DEFAULT_LIGHTING = {
 	"background_color":"#10121d", "ambient_color":"#a8b6d2", "ambient_energy":0.75,
 	"sun_color":"#e3e7ff", "sun_energy":1.25, "sun_rotation_degrees":[-55,-35,0],
-	"shadow_enabled":true, "shadow_max_distance":48.0, "local_lights":[]
+	"shadow_enabled":true, "shadow_max_distance":48.0, "local_lights":[],
+	"indoor":false, "quality":"balanced"
 }
 
 static func lighting_color(v: Variant) -> bool:
@@ -57,20 +58,29 @@ static func validate_lighting(value: Variant) -> bool:
 		return false
 	if value.has("shadow_max_distance") and not lighting_number(value["shadow_max_distance"],8,80):
 		return false
+	if not value.get("indoor",false) is bool or value.get("quality","balanced") not in ["fast","balanced","high"]:
+		return false
 	var lights: Variant = value.get("local_lights",[])
 	if not lights is Array or lights.size()>MAX_LOCAL_LIGHTS:
 		return false
 	for light in lights:
-		if not light is Dictionary:
-			return false
-		for key in light:
-			if key not in ["position","color","energy","range"]:
-				return false
-		if not numbers(light.get("position"),3,80):
-			return false
-		if not lighting_color(light.get("color")) or not lighting_number(light.get("energy"),0,2) or not lighting_number(light.get("range"),0.5,16):
+		if not validate_fixture(light):
 			return false
 	return true
+
+static func validate_fixture(light: Variant) -> bool:
+	if not light is Dictionary:
+		return false
+	for key in light:
+		if key not in ["position","color","energy","range","kind","rotation","angle","shadow","attenuation"]:
+			return false
+	if not numbers(light.get("position"),3,80):
+		return false
+	if not lighting_color(light.get("color")) or not lighting_number(light.get("energy"),0,4) or not lighting_number(light.get("range"),0.5,24):
+		return false
+	if light.get("kind","omni") not in ["omni","spot"] or not light.get("shadow",false) is bool:
+		return false
+	return numbers(light.get("rotation",[-90,0,0]),3,360) and lighting_number(light.get("angle",55),10,80) and lighting_number(light.get("attenuation",1.5),0.5,3)
 
 static func resolved_lighting(value: Dictionary) -> Dictionary:
 	var result := DEFAULT_LIGHTING.duplicate(true)

@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -192,7 +192,7 @@
         }
       },
       "lighting_production": {
-        "status": "User clarified both cold white and warm orange reference lighting are good. Target spatially believable lighting appropriate to each environment, not mandatory darkness/warmth. Screenshot of actual SCP XL shows flat ambient, exterior-like directional shadows, weak local fixtures.",
+        "status": "Engine local fixture, indoor profile and bounded shadow quality implemented in source; CI and Android visual verification pending.",
         "permanent_commands": [
           "Prefer real Godot lights placed at visible fixtures (lamps, emergency beacons, windows, machinery) when feasible within mobile budgets. Maintain painterly artwork and approved black ink; do not let light wash out linework.",
           "Use coherent direction, softness and contact for shadows. Avoid redundant painted directional shadows conflicting with actual light, harsh pixelated shadow edges, and uniform ambient illumination. Painted contact shading is an optional subtle complement, not a replacement for feasible real lighting.",
@@ -511,7 +511,7 @@
     "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI",
     "default_output": "When user says create a scene/cenário, ALWAYS create actual importable .vscene with GLB, textures, collision, spawn and navigation, with reproducible generator and CI in GitHub phase-2-scenes. Never substitute a generated image. Image only on explicit image/concept request.",
     "multi_map_proposal": {
-      "status": "Proposed architecture, user asked feasibility; not yet implemented.",
+      "status": "Named groups and scrollable tabs implemented in source; independent map save guards preserved. Bundle import and explicit character transfer remain follow-up features.",
       "description": "Group independent map IDs into a named complex/campaign with horizontal scrollable tabs and optional direct links; each map remains separately saved and only active map rendered. Import individual legacy GLB/VSCENE unchanged; a future bounded collection format can bundle multiple maps for one-step import.",
       "requirements": [
         "Create/rename/reorder groups and tabs; move or link existing map without changing its save ID.",

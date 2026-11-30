@@ -13,6 +13,24 @@ var file_dialog: FileDialog
 var confirm: ConfirmationDialog
 
 const Scenes = preload("res://scripts/tabletop/scene_files.gd")
+const Groups = preload("res://scripts/tabletop/map_groups.gd")
+var group_data: Dictionary = {}
+var tab_panel: PanelContainer
+var tab_row: HBoxContainer
+var group_panel: PopupPanel
+var group_select: OptionButton
+var group_title: LineEdit
+var group_map: OptionButton
+var light_panel: PopupPanel
+var light_mode: OptionButton
+var light_quality: OptionButton
+var light_kind: OptionButton
+var light_color: ColorPickerButton
+var light_energy: SpinBox
+var light_range: SpinBox
+var light_height: SpinBox
+var light_shadow: CheckBox
+var light_list: OptionButton
 var import_mode := 0
 var library: PopupPanel
 var library_list: ItemList
@@ -37,6 +55,7 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	stage = Stage.new()
 	add_child(stage)
+	group_data = Groups.load_index()
 	build_ui()
 	stage.changed.connect(mark_dirty)
 	stage.selection_changed.connect(func(title: String): selection.text = title)
@@ -93,6 +112,8 @@ func build_ui() -> void:
 	brand.add_theme_font_size_override("font_size", 20)
 	row.add_child(brand)
 	row.add_child(button("Cenários", show_library))
+	row.add_child(button("Abas", show_groups))
+	row.add_child(button("Luz", show_lighting))
 	row.add_child(button("Miniaturas", show_pawns))
 	row.add_child(button("Objetos", show_objects))
 	row.add_child(button("Salvar", save_manual))
@@ -109,6 +130,20 @@ func build_ui() -> void:
 	fps.custom_minimum_size = Vector2(98, 48)
 	fps.item_selected.connect(func(index: int): Engine.max_fps = fps.get_item_id(index))
 	row.add_child(fps)
+	tab_panel = PanelContainer.new()
+	root.add_child(tab_panel)
+	tab_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	tab_panel.offset_left = 16
+	tab_panel.offset_right = -16
+	tab_panel.offset_top = 90
+	tab_panel.add_theme_stylebox_override("panel",style(Color("#101722"),Color("#303949")))
+	var tabs := ScrollContainer.new()
+	tabs.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.custom_minimum_size.y = 48
+	tab_panel.add_child(tabs)
+	tab_row = HBoxContainer.new()
+	tabs.add_child(tab_row)
+	refresh_tabs()
 	footer = PanelContainer.new()
 	root.add_child(footer)
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -149,6 +184,8 @@ func build_ui() -> void:
 	build_library()
 	build_objects()
 	build_pawns()
+	build_groups()
+	build_lighting()
 
 func message(text: String) -> void:
 	status.text = text
@@ -289,6 +326,7 @@ func toggle_presentation() -> void:
 	var edit: bool = not stage.editing
 	stage.set_editing(edit)
 	editor_bar.visible = edit
+	tab_panel.visible = edit and not Groups.active_group(group_data).get("tabs",[]).is_empty()
 	footer.visible = edit
 	show_button.visible = not edit
 
@@ -345,6 +383,7 @@ func activate_map(id: String) -> void:
 	dirty = false
 	load_local()
 	message(stage.map_name)
+	refresh_tabs()
 
 func build_objects() -> void:
 	object_panel = PopupPanel.new()
@@ -363,6 +402,9 @@ func build_objects() -> void:
 	for spec in [["X -", -0.5,0,0,1],["X +",0.5,0,0,1],["Z -",0,-0.5,0,1],["Z +",0,0.5,0,1],["Girar 15 graus",0,0,15,1],["Aumentar",0,0,0,1.15],["Diminuir",0,0,0,1.0/1.15]]:
 		var action: Array = spec.duplicate()
 		col.add_child(button(action[0],func(): stage.edit_object(object_list.selected,action[1],action[2],action[3],action[4])))
+	col.add_child(button("Luz neste objeto",func():
+		object_panel.hide()
+		show_lighting()))
 	col.add_child(button("Fechar",func(): object_panel.hide()))
 
 func show_objects() -> void:
@@ -575,3 +617,208 @@ func save_selected_sprite() -> void:
 		return
 	refresh_pawns()
 	message("Imagem salva na biblioteca: "+result["name"])
+
+func persist_groups(candidate: Dictionary) -> bool:
+	if not Groups.save_index(candidate):
+		message("Não foi possível salvar as abas.")
+		return false
+	group_data = candidate
+	refresh_tabs()
+	return true
+
+func refresh_tabs() -> void:
+	for child in tab_row.get_children():
+		tab_row.remove_child(child)
+		child.queue_free()
+	var g := Groups.active_group(group_data)
+	var entries: Array = g.get("tabs",[])
+	tab_panel.visible = stage.editing and not entries.is_empty()
+	for entry in entries:
+		var id: String = entry["id"]
+		var b := button(entry["name"],func(): activate_map(id))
+		b.toggle_mode = true
+		b.button_pressed = id==stage.map_id
+		b.disabled = id==stage.map_id
+		tab_row.add_child(b)
+
+func build_groups() -> void:
+	group_panel = PopupPanel.new()
+	add_child(group_panel)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(510,380)
+	group_panel.add_child(col)
+	group_select = OptionButton.new()
+	col.add_child(group_select)
+	group_select.item_selected.connect(func(i: int):
+		var candidate := group_data.duplicate(true)
+		candidate["active"]=group_select.get_item_metadata(i)
+		persist_groups(candidate))
+	group_title = LineEdit.new()
+	group_title.placeholder_text = "Nome do complexo / campanha"
+	group_title.max_length = 64
+	col.add_child(group_title)
+	col.add_child(button("Criar grupo",func():
+		var candidate := group_data.duplicate(true)
+		if Groups.create(candidate,group_title.text) and persist_groups(candidate):
+			group_title.clear()
+			show_groups()))
+	col.add_child(button("Renomear grupo",func():
+		var candidate := group_data.duplicate(true)
+		var g := Groups.active_group(candidate)
+		if not g.is_empty() and not group_title.text.strip_edges().is_empty():
+			g["name"]=group_title.text.strip_edges().left(64)
+			if persist_groups(candidate):
+				show_groups()))
+	group_map = OptionButton.new()
+	col.add_child(group_map)
+	col.add_child(button("Adicionar mapa selecionado à aba",func():
+		if group_map.selected<0:
+			return
+		var candidate := group_data.duplicate(true)
+		if Groups.add_tab(candidate,group_map.get_item_metadata(group_map.selected),group_map.get_item_text(group_map.selected)):
+			persist_groups(candidate)
+		else:
+			message("Crie um grupo ou escolha um mapa ainda não incluído.")))
+	col.add_child(button("Remover aba do mapa selecionado",func():
+		if group_map.selected<0:
+			return
+		var candidate := group_data.duplicate(true)
+		var g := Groups.active_group(candidate)
+		var tabs: Array = g.get("tabs",[])
+		for i in range(tabs.size()-1,-1,-1):
+			if tabs[i]["id"]==group_map.get_item_metadata(group_map.selected):
+				tabs.remove_at(i)
+		persist_groups(candidate)))
+	col.add_child(button("Fechar",func(): group_panel.hide()))
+
+func show_groups() -> void:
+	group_select.clear()
+	group_select.add_item("Sem grupo")
+	group_select.set_item_metadata(0,"")
+	var index := 0
+	for g in group_data["groups"]:
+		group_select.add_item(g["name"])
+		var i := group_select.item_count-1
+		group_select.set_item_metadata(i,g["id"])
+		if g["id"]==group_data["active"]:
+			index=i
+	group_select.select(index)
+	group_map.clear()
+	for entry in Scenes.list_maps():
+		group_map.add_item(entry["name"])
+		var i := group_map.item_count-1
+		group_map.set_item_metadata(i,entry["id"])
+		if entry["id"]==stage.map_id:
+			group_map.select(i)
+	group_panel.popup_centered()
+
+func light_spin(lo: float,hi: float,step: float,value: float) -> SpinBox:
+	var n := SpinBox.new()
+	n.min_value=lo
+	n.max_value=hi
+	n.step=step
+	n.value=value
+	return n
+
+func light_field(col: VBoxContainer,title: String,control: Control) -> void:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text=title
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	control.custom_minimum_size.x=180
+	row.add_child(control)
+	col.add_child(row)
+
+func build_lighting() -> void:
+	light_panel = PopupPanel.new()
+	add_child(light_panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(540,500)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	light_panel.add_child(scroll)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(col)
+	light_mode=OptionButton.new()
+	for title in ["Exterior / sol","Interior / sem sol"]:
+		light_mode.add_item(title)
+	light_field(col,"Ambiente",light_mode)
+	light_quality=OptionButton.new()
+	for title in ["Leve (sem sombras locais)","Equilibrado","Alto"]:
+		light_quality.add_item(title)
+	light_field(col,"Qualidade",light_quality)
+	col.add_child(button("Aplicar ambiente",func():
+		var profile := stage.active_profile.duplicate(true)
+		profile["indoor"]=light_mode.selected==1
+		profile["quality"]=["fast","balanced","high"][light_quality.selected]
+		if profile["indoor"]:
+			profile["ambient_energy"]=0.27
+		else:
+			profile["ambient_energy"]=Scenes.resolved_lighting(stage.map_lighting)["ambient_energy"]
+		stage.set_lighting_profile(profile)
+		save_if_dirty()))
+	light_kind=OptionButton.new()
+	light_kind.add_item("Lâmpada")
+	light_kind.add_item("Holofote para baixo")
+	light_field(col,"Tipo",light_kind)
+	light_color=ColorPickerButton.new()
+	light_color.color=Color("#fff1d4")
+	light_color.edit_alpha=false
+	light_field(col,"Cor",light_color)
+	light_energy=light_spin(0.1,4,0.1,1.8)
+	light_field(col,"Intensidade",light_energy)
+	light_range=light_spin(0.5,24,0.5,9)
+	light_field(col,"Alcance (m)",light_range)
+	light_height=light_spin(0.25,12,0.25,3)
+	light_field(col,"Altura (m)",light_height)
+	light_shadow=CheckBox.new()
+	light_shadow.text="Projetar sombra"
+	light_shadow.button_pressed=true
+	col.add_child(light_shadow)
+	col.add_child(button("Adicionar luz no centro da câmera",func():
+		var profile := stage.active_profile.duplicate(true)
+		var entries: Array = profile["local_lights"]
+		if entries.size()>=Scenes.MAX_LOCAL_LIGHTS:
+			message("Limite de luzes do mapa.")
+			return
+		entries.append(fixture_data(Vector3(stage.target.x,light_height.value,stage.target.z)))
+		if stage.set_lighting_profile(profile):
+			save_if_dirty()
+			show_lighting()))
+	light_list=OptionButton.new()
+	col.add_child(light_list)
+	col.add_child(button("Remover luz selecionada",func():
+		var profile := stage.active_profile.duplicate(true)
+		var entries: Array = profile["local_lights"]
+		if light_list.selected>=0 and light_list.selected<entries.size():
+			entries.remove_at(light_list.selected)
+			stage.set_lighting_profile(profile)
+			save_if_dirty()
+			show_lighting()))
+	col.add_child(button("Vincular luz ao objeto selecionado",func():
+		if stage.set_object_fixture(object_list.selected,fixture_data(Vector3(0,light_height.value,0))):
+			save_if_dirty()
+			message("Luz vinculada ao objeto.")
+		else:
+			message("Selecione um objeto em Objetos primeiro.")))
+	col.add_child(button("Remover luz do objeto selecionado",func():
+		if stage.set_object_fixture(object_list.selected,{}):
+			save_if_dirty()))
+	col.add_child(button("Restaurar iluminação original",func():
+		stage.reset_lighting_profile()
+		save_if_dirty()
+		show_lighting()))
+	col.add_child(button("Fechar",func(): light_panel.hide()))
+
+func fixture_data(pos: Vector3) -> Dictionary:
+	return {"position":[pos.x,pos.y,pos.z],"color":"#"+light_color.color.to_html(false),"energy":light_energy.value,"range":light_range.value,"kind":"omni" if light_kind.selected==0 else "spot","rotation":[-90,0,0],"angle":55,"shadow":light_shadow.button_pressed,"attenuation":1.5}
+
+func show_lighting() -> void:
+	light_mode.select(1 if stage.active_profile.get("indoor",false) else 0)
+	light_quality.select(maxi(0,["fast","balanced","high"].find(stage.active_profile.get("quality","balanced"))))
+	light_list.clear()
+	var entries: Array = stage.active_profile.get("local_lights",[])
+	for i in range(entries.size()):
+		light_list.add_item("%d · %s · %s" % [i+1,entries[i].get("kind","omni"),entries[i]["color"]])
+	light_panel.popup_centered()

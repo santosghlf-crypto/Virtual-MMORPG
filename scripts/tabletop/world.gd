@@ -33,6 +33,9 @@ var mouse_down := false
 var stage_environment: Environment
 var stage_sun: DirectionalLight3D
 var stage_local_lights: Node3D
+var map_lighting: Dictionary = {}
+var lighting_override: Dictionary = {}
+var active_profile: Dictionary = {}
 
 func _ready() -> void:
 	var world_env := WorldEnvironment.new()
@@ -64,25 +67,107 @@ func _ready() -> void:
 # Apply only after a scene has been successfully loaded; empty metadata restores defaults.
 func apply_lighting(metadata: Dictionary) -> void:
 	var profile := Scenes.resolved_lighting(metadata)
+	active_profile = profile
 	stage_environment.background_color = Color.html(profile["background_color"])
 	stage_environment.ambient_light_color = Color.html(profile["ambient_color"])
 	stage_environment.ambient_light_energy = float(profile["ambient_energy"])
 	stage_sun.light_color = Color.html(profile["sun_color"])
-	stage_sun.light_energy = float(profile["sun_energy"])
+	stage_sun.light_energy = 0.0 if profile["indoor"] else float(profile["sun_energy"])
 	stage_sun.rotation_degrees = Scenes.vector(profile["sun_rotation_degrees"])
-	stage_sun.shadow_enabled = profile["shadow_enabled"]
+	stage_sun.shadow_enabled = profile["shadow_enabled"] and not profile["indoor"]
+	stage_sun.visible = not profile["indoor"] and stage_sun.light_energy>0
 	stage_sun.directional_shadow_max_distance = float(profile["shadow_max_distance"])
 	for child in stage_local_lights.get_children():
 		stage_local_lights.remove_child(child)
 		child.queue_free()
 	for entry in profile["local_lights"]:
-		var lamp := OmniLight3D.new()
-		lamp.position = Scenes.vector(entry["position"])
-		lamp.light_color = Color.html(entry["color"])
-		lamp.light_energy = float(entry["energy"])
-		lamp.omni_range = float(entry["range"])
-		lamp.shadow_enabled = false
+		var lamp := make_fixture(entry)
 		stage_local_lights.add_child(lamp)
+	refresh_light_budget()
+
+func make_fixture(entry: Dictionary) -> Light3D:
+	var lamp: Light3D
+	if entry.get("kind","omni")=="spot":
+		var spot := SpotLight3D.new()
+		spot.spot_range = float(entry["range"])
+		spot.spot_angle = float(entry.get("angle",55))
+		spot.spot_attenuation = float(entry.get("attenuation",1.5))
+		lamp = spot
+	else:
+		var omni := OmniLight3D.new()
+		omni.omni_range = float(entry["range"])
+		omni.omni_attenuation = float(entry.get("attenuation",1.5))
+		lamp = omni
+	lamp.position = Scenes.vector(entry["position"])
+	lamp.rotation_degrees = Scenes.vector(entry.get("rotation",[-90,0,0]))
+	lamp.light_color = Color.html(entry["color"])
+	lamp.light_energy = float(entry["energy"])
+	lamp.shadow_bias = 0.04
+	lamp.shadow_normal_bias = 0.5
+	lamp.set_meta("fixture_shadow",entry.get("shadow",false))
+	lamp.shadow_enabled = false
+	return lamp
+
+# Only nearby lights are active; local shadow maps are bounded independently.
+func refresh_light_budget() -> void:
+	if not is_instance_valid(stage_local_lights):
+		return
+	var lights: Array[Light3D] = []
+	for child in stage_local_lights.get_children():
+		if child is Light3D:
+			lights.append(child)
+	if is_instance_valid(objects):
+		for wrapper in objects.get_children():
+			for child in wrapper.get_children():
+				if child is Light3D:
+					lights.append(child)
+	lights.sort_custom(func(a: Light3D,b: Light3D): return a.global_position.distance_squared_to(target)<b.global_position.distance_squared_to(target))
+	var quality: String = active_profile.get("quality","balanced")
+	var limit := 4 if quality=="fast" else (8 if quality=="high" else 6)
+	var shadow_limit := 0 if quality=="fast" else (2 if quality=="high" else 1)
+	var count := 0
+	var shadows := 0
+	for lamp in lights:
+		var enabled := count<limit
+		var shadow := enabled and bool(lamp.get_meta("fixture_shadow",false)) and shadows<shadow_limit
+		lamp.visible = enabled
+		lamp.shadow_enabled = shadow
+		if enabled:
+			count += 1
+		if shadow:
+			shadows += 1
+
+func set_lighting_profile(profile: Dictionary) -> bool:
+	if not Scenes.validate_lighting(profile):
+		return false
+	lighting_override = profile.duplicate(true)
+	apply_lighting(lighting_override)
+	changed.emit()
+	return true
+
+func reset_lighting_profile() -> void:
+	lighting_override = {}
+	apply_lighting(map_lighting)
+	changed.emit()
+
+func set_object_fixture(index: int, entry: Dictionary) -> bool:
+	if index<0 or index>=object_data.size():
+		return false
+	if not entry.is_empty() and not Scenes.validate_fixture(entry):
+		return false
+	var wrapper := objects.get_child(index) as Node3D
+	for child in wrapper.get_children():
+		if child is Light3D:
+			wrapper.remove_child(child)
+			child.queue_free()
+	if entry.is_empty():
+		object_data[index].erase("light")
+	else:
+		object_data[index]["light"] = entry.duplicate(true)
+		wrapper.add_child(make_fixture(entry))
+	refresh_light_budget()
+	changed.emit()
+	return true
 
 func update_camera() -> void:
 	var a := deg_to_rad(yaw)
@@ -91,6 +176,7 @@ func update_camera() -> void:
 	camera.look_at(target)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL if ortho else Camera3D.PROJECTION_PERSPECTIVE
 	camera.size = distance*0.79
+	refresh_light_budget()
 
 func reset_view() -> void:
 	target = Vector3.ZERO
@@ -231,7 +317,7 @@ func snapshot() -> Dictionary:
 	var actors: Array = []
 	for child in layer.get_children():
 		actors.append(child.snapshot())
-	return {"version":Store.VERSION,"background":"","objects":object_data.duplicate(true),"actors":actors,"camera":{"x":target.x,"y":target.z,"zoom":25.0/distance,"yaw":yaw,"pitch":pitch,"ortho":ortho}}
+	return {"version":Store.VERSION,"background":"","objects":object_data.duplicate(true),"lighting_override":lighting_override.duplicate(true),"actors":actors,"camera":{"x":target.x,"y":target.z,"zoom":25.0/distance,"yaw":yaw,"pitch":pitch,"ortho":ortho}}
 
 func restore(data: Dictionary) -> int:
 	reset_gesture()
@@ -239,6 +325,9 @@ func restore(data: Dictionary) -> int:
 	for actor in layer.get_children():
 		layer.remove_child(actor)
 		actor.queue_free()
+	var saved_light: Variant = data.get("lighting_override",{})
+	lighting_override = saved_light.duplicate(true) if saved_light is Dictionary and Scenes.validate_lighting(saved_light) else {}
+	apply_lighting(map_lighting if lighting_override.is_empty() else lighting_override)
 	var missing := restore_objects(data.get("objects",[]))
 	for entry in data["actors"]:
 		var tex: Texture2D = DEMO if entry["asset"] == "demo.png" else Store.texture(entry["asset"],SAVE_ROOT)
@@ -417,7 +506,9 @@ func switch_map(id: String) -> bool:
 	map_id = id
 	map_name = title
 	spawn_point = spawn_at
-	apply_lighting(lighting)
+	map_lighting = lighting.duplicate(true)
+	lighting_override = {}
+	apply_lighting(map_lighting)
 	reset_view()
 	return true
 
@@ -459,7 +550,13 @@ func restore_objects(entries: Variant) -> int:
 		node.position -= Vector3(b.get_center().x,b.position.y,b.get_center().z)
 		object_data.append(entry.duplicate(true))
 		apply_object(object_data.size()-1)
+		var fixture: Variant = entry.get("light",{})
+		if fixture is Dictionary and not fixture.is_empty() and Scenes.validate_fixture(fixture):
+			wrapper.add_child(make_fixture(fixture))
+		else:
+			object_data[object_data.size()-1].erase("light")
 	rebuild_object_obstacles()
+	refresh_light_budget()
 	return missing
 
 func add_object(id: String,title: String) -> bool:
@@ -496,6 +593,7 @@ func edit_object(index: int,dx: float,dz: float,rotation: float,factor: float) -
 	t[3] = clampf(t[3]*factor,0.25,3)
 	apply_object(index)
 	rebuild_object_obstacles()
+	refresh_light_budget()
 	changed.emit()
 
 func rebuild_object_obstacles() -> void:

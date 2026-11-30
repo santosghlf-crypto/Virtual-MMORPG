@@ -1,6 +1,8 @@
 extends SceneTree
 const Stage = preload("res://scripts/tabletop/world.gd")
 const Scenes = preload("res://scripts/tabletop/scene_files.gd")
+const Groups = preload("res://scripts/tabletop/map_groups.gd")
+const Store = preload("res://scripts/store.gd")
 func _initialize() -> void:
 	call_deferred("run")
 func run() -> void:
@@ -54,6 +56,36 @@ func run() -> void:
 			ok = ok and stage.switch_map("builtin")
 			ok = ok and stage.stage_environment.background_color.is_equal_approx(Color("#10121d"))
 			ok = ok and stage.stage_local_lights.get_child_count()==0
+		var fixture := {"position":[0,3,0],"color":"#ffffff","energy":2.0,"range":8.0,"kind":"spot","rotation":[-90,0,0],"shadow":true}
+		var inside := {"indoor":true,"ambient_energy":0.27,"quality":"high","local_lights":[fixture,fixture.duplicate(true),fixture.duplicate(true)]}
+		ok = ok and Scenes.validate_lighting(inside) and stage.set_lighting_profile(inside)
+		ok = ok and not stage.stage_sun.visible and not stage.stage_sun.shadow_enabled
+		ok = ok and stage.stage_local_lights.get_child_count()==3
+		var shadow_count := 0
+		for lamp in stage.stage_local_lights.get_children():
+			ok = ok and lamp is SpotLight3D
+			if lamp.shadow_enabled:
+				shadow_count += 1
+		ok = ok and shadow_count==2
+		var saved := stage.snapshot()
+		ok = ok and Store.valid(saved)
+		stage.reset_lighting_profile()
+		stage.restore(saved)
+		ok = ok and not stage.stage_sun.visible and stage.active_profile["quality"]=="high"
+		inside["quality"]="fast"
+		ok = ok and stage.set_lighting_profile(inside)
+		for lamp in stage.stage_local_lights.get_children():
+			ok = ok and not lamp.shadow_enabled
+		ok = ok and stage.switch_map(imported["id"])
+		ok = ok and stage.stage_sun.visible and stage.stage_local_lights.get_child_count()==0
+		var g := Groups.blank()
+		ok = ok and Groups.create(g,"Complexo SCP") and Groups.add_tab(g,imported["id"],"Corredor")
+		ok = ok and not Groups.add_tab(g,imported["id"],"Duplicado")
+		var group_root := "user://test_groups_"+Store.unique_id()
+		ok = ok and Groups.save_index(g,group_root) and Groups.load_index(group_root)==g
+		var bad_group := g.duplicate(true)
+		bad_group["groups"][0]["tabs"].append({"id":"../bad","name":"Inválido"})
+		ok = ok and not Groups.save_index(bad_group,group_root) and Groups.load_index(group_root)==g
 		stage.queue_free()
 	print("SCENE_SMOKE: ","PASS" if ok else "FAIL")
 	quit(0 if ok else 1)
