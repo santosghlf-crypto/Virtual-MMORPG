@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -21,7 +21,10 @@
       "repeated prop symmetry without narrative purpose",
       "V4 dated game-like appearance with noisy flat textures and simple buildings",
       "foreground architecture obscuring miniatures",
-      "detail that competes with token readability"
+      "detail that competes with token readability",
+      "wallpaper pasted on primitive blocks",
+      "generic repeating texture as final treatment of important assets",
+      "surface details unrelated to object form"
     ],
     "tabletop": {
       "priority": "illustration-led composition and miniature readability at actual supported viewpoints",
@@ -47,7 +50,51 @@
       "authored_illustration": {
         "reference": "Ordem Paranormal narrated RPG maps; visual principles only, not copied assets",
         "requirement": "Asset-specific drawings following object surfaces and form, integrated linework, painted shading, purposeful localized details; not wallpaper on blocks.",
-        "avoid": "Generic tiled facade motifs, flat repeated surface patterns, realism for its own sake."
+        "avoid": "Generic tiled facade motifs, flat repeated surface patterns, realism for its own sake.",
+        "patch2": {
+          "status": "User approved diagnostic and requested permanent preset update; production pipeline and visual test not yet implemented.",
+          "principle": "Draw the object itself, not a wallpaper for a block. Geometry supplies spatial depth; illustration supplies character, material and atmosphere.",
+          "workflow": [
+            "Design expressive silhouette and surface artwork together, based on the object's narrative purpose.",
+            "Create or adapt material families appropriate to the location; important objects get individually authored face/UV artwork.",
+            "Place linework, painted highlights, contact shadows, folds, seams, wear and localized color variations according to the actual form, construction and use.",
+            "Use unique or atlas-mapped illustrations and selective decals; reserve repetitive textures for secondary surfaces where visually appropriate.",
+            "Balance painted shading with scene-specific lighting; avoid double shadows, excessive noise and generic photorealism.",
+            "Inspect close, normal tabletop zoom, overhead and rotated views; maintain miniature readability, navigation and Android budgets."
+          ],
+          "material_families": {
+            "desert": [
+              "painted wind-shaped sand",
+              "compacted paths",
+              "edge dust accumulation"
+            ],
+            "city": [
+              "illustrated technological concrete",
+              "painted weathered metal",
+              "individual facades and integrated signage"
+            ],
+            "palace": [
+              "ceremonial floor illustrations",
+              "subtle noble wall motifs",
+              "stylized gilded ornament",
+              "authored carpets and fabrics"
+            ]
+          },
+          "examples": [
+            "Canvas: painted tension folds, stitching, irregular edges, localized stains and integrated shade.",
+            "Building: distinct facade and roof artwork with details aligned to architectural elements, varied silhouette and purposeful openings.",
+            "A simple well-illustrated object is preferable to a complex model with generic materials."
+          ],
+          "acceptance": [
+            "No major object reads as a generic cube with pasted wallpaper.",
+            "Drawn surface details follow geometry and communicate material and purpose.",
+            "Distinctive focal assets remain coherent across supported views.",
+            "Artwork resembles a narrated tabletop illustration, not a conventional video game.",
+            "V5 visual language remains the minimum; preserve the liked lighting direction while evaluating the independent art change."
+          ],
+          "first_test": "Small representative metropolis asset set (facade, street prop and palace surface) under the existing warm lighting; compare before/after at identical camera angles and lighting before rebuilding the city. Produce actual importable VSCENE and actual rendered previews.",
+          "scope": "Global artistic rule; specific material families are campaign examples. Do not force desert palette or orange illumination into every scene."
+        }
       }
     }
   },
@@ -140,7 +187,9 @@
           "reference Ordem Paranormal RPG maps"
         ],
         "proposed_lighting": "Warm amber desert sun, controlled cool shadows, localized palace and city light accents, preserve token readability",
-        "implementation_status": "Per-scene lighting implemented in source; compilation and actual Android appearance need verification. The amber profile is an initial test, not an approved artistic result."
+        "implementation_status": "Per-scene lighting implemented in source; compilation and actual Android appearance need verification. The amber profile is an initial test, not an approved artistic result.",
+        "patch2_diagnostic": "Explicitly approved by user; update preset now, implementation pending.",
+        "lighting_response": "User expressed satisfaction after lighting patch; exact device rendering and performance not independently verified."
       },
       "lighting_test": {
         "background_color": "#24191f",
