@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 17,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -176,20 +176,19 @@
         }
       },
       "ink_pass": {
-        "status": "User selected the original gray ink of CG-53 Tinta B over the neutral-black unlit variant C after comparison ('Deixa cinza msm e add o preset, ficou perfeoto'). B is the approved mandatory artistic baseline for future scenes.",
-        "reference": "CG53_Observatorio_Eclipse_Tinta_B.vscene, SHA256 1f7fbaf6d666d8d95e31bbbb056445bd2829a1ce740dbff9da708bf0e59ea2e8",
+        "status": "FINAL user approval: CG-53 Tinta C black ink, after actual app refresh. V17 supersedes V16 gray preference.",
+        "reference": "CG53_Tinta_Preta.vscene SHA256 4728c5652d259e2849598f6af458fb2d3ded0f36c4ca129ef7a55aa463f95d6b",
         "permanent_commands": [
           "Make environments read as hand-inked tabletop illustrations, not simply textured 3D. Use selective bold external silhouettes and thinner internal panel, seam and construction linework.",
-          "Use the original dark-gray ink appearance of approved CG-53 Tinta B as the default for major contours. Preserve the original light-responsive ink material and contrast; do not force near-black #080808 or unlit material as in experimental C. The ink should integrate naturally with scene lighting and material palette while retaining clearly drawn contours. Match B visually instead of inventing an unverified exact gray swatch.",
+          "Use the approved C neutral near-black #080808 main contours, sRGB converted to linear 0.0024282158683907 with optional KHR_materials_unlit to preserve black under engine lights. Fine inner lines can be softer. Preserve independent scene palette and lighting; do not recolor everything black.",
           "Use varied line weight: strong outer silhouettes, selected structural edges and thin internal lines. Avoid outlining every triangle, duplicate contours at wall joins and excessive dark bands across walkable spaces.",
           "Use painted contact shadows matched to the true footprint, deliberate highlights, directional material-specific brush marks and subtle hatching. Preserve dynamic scene lighting and miniature readability; do not flatten everything to black.",
           "Prefer baked internal ink detail plus lightweight world-space silhouette geometry or a separately validated mobile-efficient alternative. The CG-53 B edge radius of 0.048 m is a tested starting point for this particular scale, not a universal rule. Check both opposite camera angles, close zoom, overlap, texture resolution and mobile budgets.",
           "Preserve prior Brushstroke, illustration and lighting rules. Compare actual imported VSCENE against the approved CG-53 B baseline; concept art alone does not establish implementation quality."
         ],
         "validation": {
-          "user_approved": "CG-53 Tinta B gray contours and overall ink-pass appearance; user explicitly selected gray after C comparison.",
-          "comparison": "C near-black unlit ink is a rejected default, preserved only as experiment. V16 supersedes V15 black preference.",
-          "pending": "Measured Android FPS/memory, geometry efficiency and direct multi-face Brushstroke bake."
+          "user_approved": "C black ink appearance in updated Android app ('Ficou PERFEITO de preto'). Gray preference was based on stale scene; superseded.",
+          "pending": "Measured Android FPS/memory, geometry efficiency, direct multi-face Brushstroke bake."
         }
       }
     }
@@ -419,6 +418,12 @@
         ]
       },
       "source": "Local CG53_source/build.py and render.py; input artifact 15352345472; source and previews delivered separately; not committed to repo or CI yet."
+    },
+    "containment_sector_c": {
+      "status": "New playable scene candidate, validation pending",
+      "design": "Original underground anomalous containment complex, cold concrete, red alarm lights, green displays, yellow hazard stripes, cutaway walls, black ink, readable connected routes; no characters.",
+      "source": "factory/containment_scene.py",
+      "output": "SCP_Setor_C.vscene"
     }
   },
   "asset_policy": {
@@ -450,6 +455,6 @@
       "coherent illustrated tabletop appearance on mobile"
     ],
     "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI",
-    "default_output": "Importable .vscene, not a concept image. Concept art alone is not completion."
+    "default_output": "When user says create a scene/cenário, ALWAYS create actual importable .vscene with GLB, textures, collision, spawn and navigation, with reproducible generator and CI in GitHub phase-2-scenes. Never substitute a generated image. Image only on explicit image/concept request."
   }
 }
