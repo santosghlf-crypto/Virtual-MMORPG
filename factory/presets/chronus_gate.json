@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -83,6 +83,31 @@
           "enrich localized narrative details without obstructing play",
           "avoid overly uniform bright path"
         ]
+      }
+    },
+    "monopolist_metropolis": {
+      "status": "user brief confirmed; spatial plan proposed, no playable artifact yet",
+      "user_brief": {
+        "setting": "Original dune-world central metropolis, technologically advanced, dense, controlled by monopolizers; not an adaptation of the Dune books or the underground setting",
+        "sequence": [
+          "Exterior street and pedestrian approach to the city entrance",
+          "Interior urban street connecting to the palace",
+          "Royal chamber inside palace for dialogue, interaction and a plot twist"
+        ],
+        "characters": "No characters; environment and map structure only",
+        "plot_twist": "Content unspecified; reserve room for revelation without inventing it"
+      },
+      "design_proposal": {
+        "layout": "One continuous flat-floor VSCENE, three sequential zones; if current mobile budgets or token readability prevent quality, evaluate separately connected maps and disclose before changing scope",
+        "visual_progression": [
+          "warm open illustrated desert and controlled checkpoint",
+          "dense cool technological avenue, varied layered buildings and readable sidewalks",
+          "formal palace with open cutaway royal chamber and central audience space"
+        ],
+        "composition": "Architecture on sides, unobstructed route, dense illustrated facades rather than excessive tall geometry; viewable room from opposite tabletop angles",
+        "palette": "Warm ochre outside, muted blue/slate and cyan city, restrained burgundy and gold royal accents; proposed, not user approved",
+        "technical": "Existing VSCENE v1 flat walkable floor; decorative height only outside route, explicit obstacle rectangles, mobile texture/mesh budgets, check continuous path through all three zones and token visibility",
+        "deliverable": "Actual importable scene, not standalone image; render previews and validate"
       }
     }
   },
