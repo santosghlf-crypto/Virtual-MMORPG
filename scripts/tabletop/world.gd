@@ -30,24 +30,22 @@ var dragging := false
 var multi := false
 var gesture_changed := false
 var mouse_down := false
+var stage_environment: Environment
+var stage_sun: DirectionalLight3D
+var stage_local_lights: Node3D
 
 func _ready() -> void:
 	var world_env := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#10121d")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#a8b6d2")
-	env.ambient_light_energy = 0.75
-	world_env.environment = env
+	stage_environment = Environment.new()
+	stage_environment.background_mode = Environment.BG_COLOR
+	stage_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	world_env.environment = stage_environment
 	add_child(world_env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55,-35,0)
-	sun.light_color = Color("#e3e7ff")
-	sun.light_energy = 1.25
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 48
-	add_child(sun)
+	stage_sun = DirectionalLight3D.new()
+	add_child(stage_sun)
+	stage_local_lights = Node3D.new()
+	add_child(stage_local_lights)
+	apply_lighting({})
 	airport = Airport.new()
 	add_child(airport)
 	airport.build()
@@ -62,6 +60,29 @@ func _ready() -> void:
 	camera.far = 120
 	camera.fov = 48
 	update_camera()
+
+# Apply only after a scene has been successfully loaded; empty metadata restores defaults.
+func apply_lighting(metadata: Dictionary) -> void:
+	var profile := Scenes.resolved_lighting(metadata)
+	stage_environment.background_color = Color.html(profile["background_color"])
+	stage_environment.ambient_light_color = Color.html(profile["ambient_color"])
+	stage_environment.ambient_light_energy = float(profile["ambient_energy"])
+	stage_sun.light_color = Color.html(profile["sun_color"])
+	stage_sun.light_energy = float(profile["sun_energy"])
+	stage_sun.rotation_degrees = Scenes.vector(profile["sun_rotation_degrees"])
+	stage_sun.shadow_enabled = profile["shadow_enabled"]
+	stage_sun.directional_shadow_max_distance = float(profile["shadow_max_distance"])
+	for child in stage_local_lights.get_children():
+		stage_local_lights.remove_child(child)
+		child.queue_free()
+	for entry in profile["local_lights"]:
+		var lamp := OmniLight3D.new()
+		lamp.position = Scenes.vector(entry["position"])
+		lamp.light_color = Color.html(entry["color"])
+		lamp.light_energy = float(entry["energy"])
+		lamp.omni_range = float(entry["range"])
+		lamp.shadow_enabled = false
+		stage_local_lights.add_child(lamp)
 
 func update_camera() -> void:
 	var a := deg_to_rad(yaw)
@@ -294,6 +315,7 @@ func switch_map(id: String) -> bool:
 	var new_airport := Airport.new()
 	var title := "Chronus Gate — Aeroporto"
 	var spawn_at := Vector2(0,3)
+	var lighting: Dictionary = {}
 	if id=="builtin":
 		new_airport.build()
 	else:
@@ -301,6 +323,7 @@ func switch_map(id: String) -> bool:
 		if manifest.is_empty():
 			new_airport.free()
 			return false
+		lighting = manifest.get("lighting",{})
 		title = manifest["name"]
 		new_airport.limit = Vector2(manifest["bounds"][0],manifest["bounds"][1])
 		spawn_at = Vector2(manifest["spawn"][0],manifest["spawn"][1])
@@ -326,6 +349,7 @@ func switch_map(id: String) -> bool:
 	map_id = id
 	map_name = title
 	spawn_point = spawn_at
+	apply_lighting(lighting)
 	reset_view()
 	return true
 
