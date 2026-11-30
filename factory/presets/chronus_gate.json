@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 21,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -688,14 +688,25 @@
     "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI",
     "default_output": "When user says create a scene/cenário, ALWAYS create actual importable .vscene with GLB, textures, collision, spawn and navigation, with reproducible generator and CI in GitHub phase-2-scenes. Never substitute a generated image. Image only on explicit image/concept request.",
     "multi_map_proposal": {
-      "status": "Named groups and scrollable tabs implemented in source; independent map save guards preserved. Bundle import and explicit character transfer remain follow-up features.",
+      "status": "One-step ZIP/VCAMPAIGN import implemented in source; CI/device verification pending.",
       "description": "Group independent map IDs into a named complex/campaign with horizontal scrollable tabs and optional direct links; each map remains separately saved and only active map rendered. Import individual legacy GLB/VSCENE unchanged; a future bounded collection format can bundle multiple maps for one-step import.",
       "requirements": [
         "Create/rename/reorder groups and tabs; move or link existing map without changing its save ID.",
         "Reuse current activate_map save-before-switch guard and per-map save roots; preserve current map on failed load; restore objects, actors, camera and lighting from saved state as supported.",
         "Shared reusable miniature/model library; explicit selected actor transfer with destination spawn validation, no silent duplicate or delete. Keep actors local unless explicitly transferred.",
-        "Test memory peak during transition because current switch_map constructs incoming GLB before freeing old; no claim of zero overlap or instant load. Support scrollable mobile tabs and offline operation."
-      ]
+        "Test memory peak during transition because current switch_map constructs incoming GLB before freeing old; no claim of zero overlap or instant load. Support scrollable mobile tabs and offline operation.",
+        "Deliver multi-map campaigns as one verified VCAMPAIGN by default; support prior ordinary ZIP exports. Never extract untrusted paths. Validate archive bounds before decompression, use fresh map IDs, rollback only newly imported maps on failure, preserve per-map saves and group index."
+      ],
+      "bundle": {
+        "format": "virtual-tabletop-campaign",
+        "version": 1,
+        "extension": ".vcampaign",
+        "transport": "ZIP DEFLATE",
+        "legacy_zip": "sorted .vscene paths",
+        "ordered_manifest": "campaign.json, title, ordered map paths and SHA256",
+        "limits": "32 maps; 96 MiB compressed, 256 MiB expanded, 24 MiB per map",
+        "factory": "factory/pack_campaign.py"
+      }
     }
   }
 }

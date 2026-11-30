@@ -14,6 +14,7 @@ var confirm: ConfirmationDialog
 
 const Scenes = preload("res://scripts/tabletop/scene_files.gd")
 const Groups = preload("res://scripts/tabletop/map_groups.gd")
+const Campaign = preload("res://scripts/tabletop/campaign_files.gd")
 var group_data: Dictionary = {}
 var tab_panel: PanelContainer
 var tab_row: HBoxContainer
@@ -249,6 +250,20 @@ func import_file(path: String) -> void:
 			save_if_dirty()
 			show_pawns()
 		return
+	if import_mode==6 or (import_mode==1 and path.get_extension().to_lower() in ["zip","vcampaign"]):
+		save_if_dirty()
+		if dirty or not saving_allowed:
+			message("Importação bloqueada para preservar dados não salvos.")
+			return
+		var imported := Campaign.import_pack(path,group_data)
+		if imported.has("error"):
+			message(imported["error"])
+			return
+		group_data=imported["groups"]
+		refresh_tabs()
+		activate_map(imported["first"])
+		message("%d mapas importados como abas." % imported["count"])
+		return
 	if import_mode==1:
 		var map_result := Scenes.import_map(path)
 		if map_result.has("error"):
@@ -360,6 +375,11 @@ func build_library() -> void:
 		library.hide()
 		import_mode = 1
 		file_dialog.filters = PackedStringArray(["*.glb,*.vscene;Cenários 3D;model/gltf-binary,application/octet-stream,application/json"])
+		file_dialog.popup_centered_ratio(0.8)))
+	col.add_child(button("Importar campanha (ZIP / VCAMPAIGN)",func():
+		library.hide()
+		import_mode = 6
+		file_dialog.filters = PackedStringArray(["*.vcampaign,*.zip;Campanhas;application/zip,application/octet-stream"])
 		file_dialog.popup_centered_ratio(0.8)))
 
 func show_library() -> void:

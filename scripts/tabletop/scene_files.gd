@@ -213,8 +213,10 @@ static func load_manifest(id: String) -> Dictionary:
 	return json.data
 
 static func import_map(path: String) -> Dictionary:
-	var bytes := read_bytes(path,MAX_SCENE)
-	if bytes.is_empty():
+	return import_map_bytes(read_bytes(path,MAX_SCENE),path.get_file().get_basename())
+
+static func import_map_bytes(bytes: PackedByteArray,title: String) -> Dictionary:
+	if bytes.is_empty() or bytes.size()>MAX_SCENE:
 		return {"error":"Arquivo vazio ou acima de 24 MB."}
 	var d: Dictionary
 	if bytes.size()>=4 and bytes.decode_u32(0)==0x46546c67:
@@ -228,7 +230,7 @@ static func import_map(path: String) -> Dictionary:
 		var half := Vector2(maxf(absf(b.position.x),absf(b.end.x)),maxf(absf(b.position.z),absf(b.end.z)))+Vector2.ONE
 		if half.x>40 or half.y>40:
 			return {"error":"Centralize o GLB na origem (máximo 80 m)."}
-		d = {"format":"virtual-tabletop","version":1,"name":path.get_file().get_basename().left(80),"bounds":[maxf(3,half.x),maxf(3,half.y)],"spawn":[0,0],"boxes":[],"glb":Marshalls.raw_to_base64(bytes)}
+		d = {"format":"virtual-tabletop","version":1,"name":title.left(80),"bounds":[maxf(3,half.x),maxf(3,half.y)],"spawn":[0,0],"boxes":[],"glb":Marshalls.raw_to_base64(bytes)}
 	else:
 		var parser := JSON.new()
 		if parser.parse(bytes.get_string_from_utf8())!=OK or not validate_manifest(parser.data):
@@ -247,12 +249,15 @@ static func import_map(path: String) -> Dictionary:
 		return {"error":"Não foi possível criar a pasta."}
 	var f := FileAccess.open(folder.path_join("scene.vscene"),FileAccess.WRITE)
 	if f==null:
+		DirAccess.remove_absolute(folder)
 		return {"error":"Falha ao copiar cenário."}
 	f.store_string(JSON.stringify(d))
 	f.flush()
 	var err := f.get_error()
 	f.close()
 	if err!=OK or load_manifest(id).is_empty():
+		DirAccess.remove_absolute(folder.path_join("scene.vscene"))
+		DirAccess.remove_absolute(folder)
 		return {"error":"Falha ao verificar cenário salvo."}
 	return {"id":id,"name":d["name"]}
 

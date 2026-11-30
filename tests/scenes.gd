@@ -2,6 +2,7 @@ extends SceneTree
 const Stage = preload("res://scripts/tabletop/world.gd")
 const Scenes = preload("res://scripts/tabletop/scene_files.gd")
 const Groups = preload("res://scripts/tabletop/map_groups.gd")
+const Campaign = preload("res://scripts/tabletop/campaign_files.gd")
 const Store = preload("res://scripts/store.gd")
 func _initialize() -> void:
 	call_deferred("run")
@@ -87,6 +88,7 @@ func run() -> void:
 		bad_group["groups"][0]["tabs"].append({"id":"../bad","name":"Inválido"})
 		ok = verify(not Groups.save_index(bad_group,group_root) and JSON.stringify(Groups.load_index(group_root))==JSON.stringify(g), "scene check 88") and ok
 		stage.queue_free()
+	ok = verify(test_campaign(d,lit), "campaign ZIP, order and rollback") and ok
 	print("SCENE_SMOKE: ","PASS" if ok else "FAIL")
 	quit(0 if ok else 1)
 
@@ -94,3 +96,50 @@ func verify(value: bool, label: String) -> bool:
 	if not value:
 		printerr("CHECK_FAILED: "+label)
 	return value
+
+func write_zip(path: String,entries: Dictionary) -> bool:
+	var zip := ZIPPacker.new()
+	if zip.open(path)!=OK:
+		return false
+	for name in entries:
+		if zip.start_file(name)!=OK or zip.write_file(entries[name].to_utf8_buffer())!=OK or zip.close_file()!=OK:
+			return false
+	return zip.close()==OK
+
+func test_campaign(first: Dictionary,second: Dictionary) -> bool:
+	var a := first.duplicate(true)
+	var b := second.duplicate(true)
+	a["name"]="Corredor"
+	b["name"]="Contenção"
+	var path := "user://test_campaign.zip"
+	if not write_zip(path,{"02/map.vscene":JSON.stringify(b),"01/map.vscene":JSON.stringify(a),"LEIA-ME.txt":"Teste"}):
+		return false
+	var original := Groups.load_index()
+	var result := Campaign.import_pack(path,original)
+	if result.has("error"):
+		printerr(result["error"])
+		return false
+	var group := Groups.active_group(result["groups"])
+	var ok := group["tabs"].size()==2 and group["tabs"][0]["name"]=="Corredor" and group["tabs"][1]["name"]=="Contenção"
+	var stage := Stage.new()
+	root.add_child(stage)
+	for tab in group["tabs"]:
+		ok = stage.switch_map(tab["id"]) and ok
+	stage.free()
+	var native := "user://test_campaign.vcampaign"
+	var a_text := JSON.stringify(a)
+	var b_text := JSON.stringify(b)
+	var manifest := {"format":"virtual-tabletop-campaign","version":1,"name":"Ordem definida","maps":[{"path":"b.vscene","sha256":Campaign.digest(b_text.to_utf8_buffer())},{"path":"a.vscene","sha256":Campaign.digest(a_text.to_utf8_buffer())}]}
+	ok = write_zip(native,{"a.vscene":a_text,"b.vscene":b_text,"campaign.json":JSON.stringify(manifest)}) and ok
+	var native_result := Campaign.import_pack(native,result["groups"])
+	if native_result.has("error"):
+		printerr(native_result["error"])
+		return false
+	ok = Groups.active_group(native_result["groups"])["tabs"][0]["name"]=="Contenção" and ok
+	var before := Scenes.list_maps().size()
+	var bad := "user://test_bad_campaign.zip"
+	ok = write_zip(bad,{"01.vscene":a_text,"02.vscene":"invalid"}) and ok
+	ok = Campaign.import_pack(bad,native_result["groups"]).has("error") and Scenes.list_maps().size()==before and ok
+	ok = JSON.stringify(Groups.load_index())==JSON.stringify(native_result["groups"]) and ok
+	ok = not Campaign.safe_name("../outside.vscene") and not Campaign.safe_name("/absolute.vscene") and ok
+	return ok
