@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -43,6 +43,11 @@
         ],
         "autonomy": "Choose and create assets, materials and composition from the narrative brief without requiring repeated technical instructions.",
         "avoid_regression": "Do not copy the desert layout into unrelated scenes; preserve visual language and improve with feedback."
+      },
+      "authored_illustration": {
+        "reference": "Ordem Paranormal narrated RPG maps; visual principles only, not copied assets",
+        "requirement": "Asset-specific drawings following object surfaces and form, integrated linework, painted shading, purposeful localized details; not wallpaper on blocks.",
+        "avoid": "Generic tiled facade motifs, flat repeated surface patterns, realism for its own sake."
       }
     }
   },
@@ -86,7 +91,7 @@
       }
     },
     "monopolist_metropolis": {
-      "status": "Local playable prototype generated and structurally validated; user art approval and Android testing pending",
+      "status": "User liked Android prototype overall; immersive lighting and true drawn surfaces require refinement",
       "user_brief": {
         "setting": "Original dune-world central metropolis, technologically advanced, dense, controlled by monopolizers; not an adaptation of the Dune books or the underground setting",
         "sequence": [
@@ -126,6 +131,16 @@
           "factory CI integration pending"
         ],
         "sha256": "2676b228071cfb29d82784e396b013d07a8cbad681848cb182b8c5f8e837ec3a"
+      },
+      "feedback": {
+        "user_approved": "Ficou legal",
+        "requested_improvements": [
+          "immersive lighting and warmer orange atmosphere",
+          "textures should look like actual drawings, not wallpaper on blocks",
+          "reference Ordem Paranormal RPG maps"
+        ],
+        "proposed_lighting": "Warm amber desert sun, controlled cool shadows, localized palace and city light accents, preserve token readability",
+        "implementation_status": "Engine currently fixed cool ambient/sun; per-scene lighting metadata not implemented."
       }
     }
   },
