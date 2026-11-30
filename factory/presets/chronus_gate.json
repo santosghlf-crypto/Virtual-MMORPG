@@ -420,10 +420,25 @@
       "source": "Local CG53_source/build.py and render.py; input artifact 15352345472; source and previews delivered separately; not committed to repo or CI yet."
     },
     "containment_sector_c": {
-      "status": "New playable scene candidate, validation pending",
+      "status": "Playable candidate: deterministic GitHub build and real Godot import/navigation passed. Local actual GLB preview inspected; sparse rectangular layout, repetitive props and muted light are still artistic limitations; user approval and Android profiling pending.",
       "design": "Original underground anomalous containment complex, cold concrete, red alarm lights, green displays, yellow hazard stripes, cutaway walls, black ink, readable connected routes; no characters.",
       "source": "factory/containment_scene.py",
-      "output": "SCP_Setor_C.vscene"
+      "output": "SCP_Setor_C.vscene",
+      "validation": {
+        "run": 46446940480,
+        "artifact": 15390969565,
+        "bytes": 5258452,
+        "sha256": "87565e7ae4684e9d67c5cab014f01e43dddfcdca1b3b7fa603d78afbd9307fba",
+        "triangles": 21228,
+        "meshes": 15,
+        "images": 2,
+        "obstacles": 81,
+        "accessors": 192018,
+        "reachable_fraction": 1,
+        "waypoints": 8,
+        "engine_reachable_cells": 3131,
+        "texture_memory_mib_estimate": 62.67
+      }
     }
   },
   "asset_policy": {
