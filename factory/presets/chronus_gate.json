@@ -1,5 +1,5 @@
 {
-  "version": 17,
+  "version": 18,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -190,6 +190,16 @@
           "user_approved": "C black ink appearance in updated Android app ('Ficou PERFEITO de preto'). Gray preference was based on stale scene; superseded.",
           "pending": "Measured Android FPS/memory, geometry efficiency, direct multi-face Brushstroke bake."
         }
+      },
+      "lighting_production": {
+        "status": "User approved expanded SCP map and requested real light sources wherever feasible and less artificial shadows. Mandatory art direction; runtime enhancements pending implementation and testing.",
+        "permanent_commands": [
+          "Prefer real Godot lights placed at visible fixtures (lamps, emergency beacons, windows, machinery) when feasible within mobile budgets. Maintain painterly artwork and approved black ink; do not let light wash out linework.",
+          "Use coherent direction, softness and contact for shadows. Avoid redundant painted directional shadows conflicting with actual light, harsh pixelated shadow edges, and uniform ambient illumination. Painted contact shading is an optional subtle complement, not a replacement for feasible real lighting.",
+          "Current engine supports one directional light with optional shadows and up to four local OmniLight3D lights without shadows. Use this existing capability honestly; extending supported local shadows or spotlight types requires a bounded optional backward-compatible schema and real tests.",
+          "Prefer selective shadow-casting local lights, adjustable quality and mobile profiling over enabling shadows for all lamps. Keep fixture emissive materials distinct from actual lights; verify actual Godot appearance, token readability and performance."
+        ],
+        "validation": "No new lighting implementation or measured device performance in this revision."
       }
     }
   },
@@ -462,7 +472,8 @@
           "waypoints": 18,
           "engine_reachable_cells": 15048,
           "texture_memory_mib_estimate": 86.89
-        }
+        },
+        "user_feedback": "User said 'Ficou muito foda'; visually approved expanded map, requested more real lighting and less artificial shadows. No measured FPS reported."
       }
     }
   },
@@ -495,6 +506,16 @@
       "coherent illustrated tabletop appearance on mobile"
     ],
     "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI",
-    "default_output": "When user says create a scene/cenário, ALWAYS create actual importable .vscene with GLB, textures, collision, spawn and navigation, with reproducible generator and CI in GitHub phase-2-scenes. Never substitute a generated image. Image only on explicit image/concept request."
+    "default_output": "When user says create a scene/cenário, ALWAYS create actual importable .vscene with GLB, textures, collision, spawn and navigation, with reproducible generator and CI in GitHub phase-2-scenes. Never substitute a generated image. Image only on explicit image/concept request.",
+    "multi_map_proposal": {
+      "status": "Proposed architecture, user asked feasibility; not yet implemented.",
+      "description": "Group independent map IDs into a named complex/campaign with horizontal scrollable tabs and optional direct links; each map remains separately saved and only active map rendered. Import individual legacy GLB/VSCENE unchanged; a future bounded collection format can bundle multiple maps for one-step import.",
+      "requirements": [
+        "Create/rename/reorder groups and tabs; move or link existing map without changing its save ID.",
+        "Reuse current activate_map save-before-switch guard and per-map save roots; preserve current map on failed load; restore objects, actors, camera and lighting from saved state as supported.",
+        "Shared reusable miniature/model library; explicit selected actor transfer with destination spawn validation, no silent duplicate or delete. Keep actors local unless explicitly transferred.",
+        "Test memory peak during transition because current switch_map constructs incoming GLB before freeing old; no claim of zero overlap or instant load. Support scrollable mobile tabs and offline operation."
+      ]
+    }
   }
 }
