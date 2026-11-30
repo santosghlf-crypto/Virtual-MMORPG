@@ -52,7 +52,7 @@
         "requirement": "Asset-specific drawings following object surfaces and form, integrated linework, painted shading, purposeful localized details; not wallpaper on blocks.",
         "avoid": "Generic tiled facade motifs, flat repeated surface patterns, realism for its own sake.",
         "patch2": {
-          "status": "User approved diagnostic and requested permanent preset update; production pipeline and visual test not yet implemented.",
+          "status": "Controlled local A/B art pilot generated and validated; user/device visual feedback pending. No factory CI integration yet.",
           "principle": "Draw the object itself, not a wallpaper for a block. Geometry supplies spatial depth; illustration supplies character, material and atmosphere.",
           "workflow": [
             "Design expressive silhouette and surface artwork together, based on the object's narrative purpose.",
@@ -93,7 +93,19 @@
             "V5 visual language remains the minimum; preserve the liked lighting direction while evaluating the independent art change."
           ],
           "first_test": "Small representative metropolis asset set (facade, street prop and palace surface) under the existing warm lighting; compare before/after at identical camera angles and lighting before rebuilding the city. Produce actual importable VSCENE and actual rendered previews.",
-          "scope": "Global artistic rule; specific material families are campaign examples. Do not force desert palette or orange illumination into every scene."
+          "scope": "Global artistic rule; specific material families are campaign examples. Do not force desert palette or orange illumination into every scene.",
+          "pilot": {
+            "control": "Simplified comparison A, not original city asset",
+            "candidate": "B_ilustrado.vscene",
+            "geometry_equal": true,
+            "lighting_equal": true,
+            "triangles": 460,
+            "images": 10,
+            "bytes": 1267979,
+            "sha256": "efbeb8f6419858b8fdd090b1236a309ef490c5e94e4439e33727073f8c5771ab",
+            "checks": "embedded images, GLB structure, finite geometry and UV, navigation, six paired VTK renders",
+            "limitations": "simple silhouette and solid trims; approximate preview lighting, not Godot; Android visual approval and factory CI pending"
+          }
         }
       }
     }
