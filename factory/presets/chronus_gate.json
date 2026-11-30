@@ -440,14 +440,29 @@
         "texture_memory_mib_estimate": 62.67
       },
       "expanded": {
-        "status": "Generator and engine validation initiated",
+        "status": "Deterministic GitHub generation, real Godot import and navigation passed; Android performance and artistic acceptance pending.",
         "dimensions_m": [
           76,
           68
         ],
         "design": "Original central complex plus 10 new connected wings; preserve human scale, increase usable area and route choice rather than scaling furniture. Original scene retained.",
         "output": "SCP_Setor_C_Expandido.vscene",
-        "source": "factory/containment_xl.py"
+        "source": "factory/containment_xl.py",
+        "validation": {
+          "run": 46448899937,
+          "artifact": 15393311662,
+          "bytes": 9964307,
+          "sha256": "457c1e441e0a16cd17e1df2f9d2eac2dd4886137e6fa8bbb2120ec255c41603b",
+          "triangles": 59460,
+          "meshes": 16,
+          "images": 2,
+          "obstacles": 190,
+          "accessors": 537618,
+          "reachable_fraction": 1,
+          "waypoints": 18,
+          "engine_reachable_cells": 15048,
+          "texture_memory_mib_estimate": 86.89
+        }
       }
     }
   },
