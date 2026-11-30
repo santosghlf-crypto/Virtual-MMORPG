@@ -12,6 +12,7 @@ var visual: Node3D
 var ring: MeshInstance3D
 var disc: MeshInstance3D
 var visual_is_model := false
+var visual_is_flat_card := false
 var base_material: StandardMaterial3D
 
 func configure(data: Dictionary, texture: Texture2D, imported_model: Node3D = null) -> void:
@@ -58,8 +59,11 @@ func set_visual(texture: Texture2D, imported_model: Node3D = null) -> void:
 	add_child(visual)
 	sprite = null
 	visual_is_model = imported_model != null
+	visual_is_flat_card = false
 	if visual_is_model:
 		var b := Scenes.bounds(imported_model)
+		# Upright XY illustration GLBs need camera-facing yaw, just like 2D sprites.
+		visual_is_flat_card = b.size.y > 0.01 and b.size.x > 0.01 and b.size.z <= maxf(0.0001,b.size.y * 0.005)
 		var normalizer := Node3D.new()
 		visual.add_child(normalizer)
 		normalizer.add_child(imported_model)
@@ -77,11 +81,25 @@ func set_visual(texture: Texture2D, imported_model: Node3D = null) -> void:
 		sprite.double_sided = true
 		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 		visual.add_child(sprite)
+	set_process(visual_is_flat_card)
 	apply_style()
+	if visual_is_flat_card:
+		update_card_facing(get_viewport().get_camera_3d())
+
+func _process(_delta: float) -> void:
+	update_card_facing(get_viewport().get_camera_3d())
+
+func update_card_facing(camera: Camera3D) -> void:
+	if not visual_is_flat_card or not is_instance_valid(camera) or not is_instance_valid(visual):
+		return
+	var direction := camera.global_basis.z if camera.projection == Camera3D.PROJECTION_ORTHOGONAL else camera.global_position - visual.global_position
+	if Vector2(direction.x,direction.z).length_squared() > 0.000001:
+		visual.global_rotation = Vector3(0,atan2(direction.x,direction.z),0)
 
 func apply_style() -> void:
 	visual.scale = Vector3.ONE * (height/2.05)
-	visual.rotation_degrees.y = heading if visual_is_model else 0.0
+	if not visual_is_flat_card:
+		visual.rotation_degrees.y = heading if visual_is_model else 0.0
 	base_material.albedo_color = Color.html(base_color)
 
 func set_selected(value: bool) -> void:
