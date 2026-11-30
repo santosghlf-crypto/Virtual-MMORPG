@@ -1,9 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "campaign": "Chronus Gate",
   "status": "initial proposed preset; refine with user-approved references",
   "visual": {
-    "style": "semi-realistic stylized cinematic tabletop, cosmic horror, human technology worn by survival",
+    "style": "art-directed 2.5D illustrated tabletop with spatial depth, cosmic horror, worn human technology; painterly or diorama aesthetic, not conventional video-game realism",
     "palette": [
       "#B99A62",
       "#78664D",
@@ -18,8 +18,22 @@
       "identical box tents",
       "cylinders masquerading as rocks",
       "arbitrary floating or isolated portals",
-      "repeated prop symmetry without narrative purpose"
-    ]
+      "repeated prop symmetry without narrative purpose",
+      "V4 dated game-like appearance with noisy flat textures and simple buildings",
+      "foreground architecture obscuring miniatures",
+      "detail that competes with token readability"
+    ],
+    "tabletop": {
+      "priority": "illustration-led composition and miniature readability at actual supported viewpoints",
+      "techniques": [
+        "painterly surface art",
+        "layered scenery",
+        "simplified depth geometry",
+        "cutaway architecture when needed",
+        "painted or baked lighting details"
+      ],
+      "status": "direction approved as 2.5D tabletop; exact rendering style remains to be selected"
+    }
   },
   "environment_profiles": {
     "desert_fugitives": {
@@ -57,8 +71,9 @@
   },
   "delivery": {
     "required_previews": [
+      "actual tabletop camera",
       "top",
-      "isometric",
+      "opposite supported angle",
       "detail"
     ],
     "required_checks": [
@@ -67,7 +82,9 @@
       "normal maps where appropriate",
       "spawn and routes",
       "mobile budgets",
-      "visual comparison to brief"
+      "visual comparison to brief",
+      "token and play-area visibility from supported camera angles",
+      "coherent illustrated tabletop appearance on mobile"
     ],
     "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI"
   }
