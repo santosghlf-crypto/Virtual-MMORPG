@@ -688,7 +688,7 @@
     "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI",
     "default_output": "When user says create a scene/cenário, ALWAYS create actual importable .vscene with GLB, textures, collision, spawn and navigation, with reproducible generator and CI in GitHub phase-2-scenes. Never substitute a generated image. Image only on explicit image/concept request.",
     "multi_map_proposal": {
-      "status": "One-step ZIP/VCAMPAIGN import implemented in source; CI/device verification pending.",
+      "status": "One-step ZIP/VCAMPAIGN importer passed Godot regression tests and Android APK build; actual Android import of full Breach campaign and performance pending.",
       "description": "Group independent map IDs into a named complex/campaign with horizontal scrollable tabs and optional direct links; each map remains separately saved and only active map rendered. Import individual legacy GLB/VSCENE unchanged; a future bounded collection format can bundle multiple maps for one-step import.",
       "requirements": [
         "Create/rename/reorder groups and tabs; move or link existing map without changing its save ID.",
@@ -705,7 +705,13 @@
         "legacy_zip": "sorted .vscene paths",
         "ordered_manifest": "campaign.json, title, ordered map paths and SHA256",
         "limits": "32 maps; 96 MiB compressed, 256 MiB expanded, 24 MiB per map",
-        "factory": "factory/pack_campaign.py"
+        "factory": "factory/pack_campaign.py",
+        "validation": {
+          "run": 46479257155,
+          "artifact": 15407710242,
+          "apk_sha256": "1a4773be0e6b28a38dd02557bbb90986c4207c3a1a0d373df32f05e2f27541e9",
+          "apk_bytes": 27734004
+        }
       }
     }
   }
