@@ -203,3 +203,5 @@ Use validated examples as positive references; record failures and a preventive 
 
 ## First SCP miniature artwork test (2026-11-30)
 - User requested an SCP Foundation character for the tabletop. Chosen initial test: original field/containment agent as an isolated full-body transparent PNG sprite for existing miniature import, elevated three-quarter tabletop perspective, strong black silhouette ink with finer internal strokes, painted muted tactical cloth and readable equipment. No circular portrait frame, ground plane, baked cast shadow or background. This is an art candidate, not a 3D GLB or verified in-app import; user visual approval and rotation/readability check pending. Do not promote specific uniform or pose to global character preset before feedback.
+
+- First generated sprite returned as an RGBA PNG, 1024 x 1536; local Pillow decoding and alpha-channel inspection confirmed transparent background (corner alpha 0, roughly 63% of pixels alpha below 8). Generated image is a usable art candidate, not evidence of in-app rendering. Character fills vertical canvas closely; preserve feet and helmet when preparing future import crops. No APK or scene changes.
