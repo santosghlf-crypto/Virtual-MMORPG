@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "campaign": "Chronus Gate",
-  "status": "initial proposed preset; refine with user-approved references",
+  "status": "V5 desert scene positively received by user on Android; baseline for refinement, not final art approval",
   "visual": {
     "style": "art-directed 2.5D illustrated tabletop with spatial depth, cosmic horror, worn human technology; painterly or diorama aesthetic, not conventional video-game realism",
     "palette": [
@@ -32,7 +32,7 @@
         "cutaway architecture when needed",
         "painted or baked lighting details"
       ],
-      "status": "direction approved as 2.5D tabletop; exact rendering style remains to be selected"
+      "status": "Illustrated 2.5D direction approved; V5 desert appearance positively received"
     }
   },
   "environment_profiles": {
@@ -55,7 +55,24 @@
         "signage"
       ],
       "composition": "clear escape route, asymmetric occupied shelter clusters, believable cover, irregular rocks and dunes outside navigable flat areas",
-      "lighting": "warm desert sunlight and restrained cold technological accents"
+      "lighting": "warm desert sunlight and restrained cold technological accents",
+      "feedback": {
+        "baseline": "Terminal de Cinzas V5",
+        "user": "Ficou bom",
+        "observed_strengths": [
+          "clear miniature silhouettes",
+          "illustrated terrain",
+          "low architecture",
+          "readable play corridor"
+        ],
+        "proposed_refinements_not_yet_approved": [
+          "reduce washed-out highlights after checking Godot rendering",
+          "make terminal recognizable as airport",
+          "vary silhouettes and props",
+          "enrich localized narrative details without obstructing play",
+          "avoid overly uniform bright path"
+        ]
+      }
     }
   },
   "asset_policy": {
