@@ -1,5 +1,5 @@
 {
-  "version": 15,
+  "version": 16,
   "campaign": "Chronus Gate",
   "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
   "visual": {
@@ -176,19 +176,20 @@
         }
       },
       "ink_pass": {
-        "status": "User approved playable CG-53 Tinta B ('Ficou otimo') with preference for black rather than gray contour ink. Mandatory artistic baseline for future scenes; exact black variant not yet tested.",
+        "status": "User selected the original gray ink of CG-53 Tinta B over the neutral-black unlit variant C after comparison ('Deixa cinza msm e add o preset, ficou perfeoto'). B is the approved mandatory artistic baseline for future scenes.",
         "reference": "CG53_Observatorio_Eclipse_Tinta_B.vscene, SHA256 1f7fbaf6d666d8d95e31bbbb056445bd2829a1ce740dbff9da708bf0e59ea2e8",
         "permanent_commands": [
           "Make environments read as hand-inked tabletop illustrations, not simply textured 3D. Use selective bold external silhouettes and thinner internal panel, seam and construction linework.",
-          "Prefer neutral near-black ink, proposed sRGB #080808 to #101010 for main contours, rather than gray or desaturated blue-gray. Verify apparent black under actual Godot lighting; this preference concerns ink, not the overall material palette. Exact swatches are initial technical defaults, not individually user-approved.",
+          "Use the original dark-gray ink appearance of approved CG-53 Tinta B as the default for major contours. Preserve the original light-responsive ink material and contrast; do not force near-black #080808 or unlit material as in experimental C. The ink should integrate naturally with scene lighting and material palette while retaining clearly drawn contours. Match B visually instead of inventing an unverified exact gray swatch.",
           "Use varied line weight: strong outer silhouettes, selected structural edges and thin internal lines. Avoid outlining every triangle, duplicate contours at wall joins and excessive dark bands across walkable spaces.",
           "Use painted contact shadows matched to the true footprint, deliberate highlights, directional material-specific brush marks and subtle hatching. Preserve dynamic scene lighting and miniature readability; do not flatten everything to black.",
           "Prefer baked internal ink detail plus lightweight world-space silhouette geometry or a separately validated mobile-efficient alternative. The CG-53 B edge radius of 0.048 m is a tested starting point for this particular scale, not a universal rule. Check both opposite camera angles, close zoom, overlap, texture resolution and mobile budgets.",
           "Preserve prior Brushstroke, illustration and lighting rules. Compare actual imported VSCENE against the approved CG-53 B baseline; concept art alone does not establish implementation quality."
         ],
         "validation": {
-          "user_approved": "CG-53 B overall ink-pass appearance",
-          "pending": "Black ink variant, measured Android FPS/memory, geometry efficiency and direct multi-face Brushstroke bake."
+          "user_approved": "CG-53 Tinta B gray contours and overall ink-pass appearance; user explicitly selected gray after C comparison.",
+          "comparison": "C near-black unlit ink is a rejected default, preserved only as experiment. V16 supersedes V15 black preference.",
+          "pending": "Measured Android FPS/memory, geometry efficiency and direct multi-face Brushstroke bake."
         }
       }
     }
