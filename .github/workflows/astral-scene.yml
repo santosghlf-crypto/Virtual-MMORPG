@@ -90,18 +90,34 @@ jobs:
   preview:
     needs: build-and-validate
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
+    env:
+      BLENDER_VERSION: '4.5.3'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: CG42-playable-scene
           path: dist/astral
-      - name: Install Blender for CPU render
+      - name: Install system libraries
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender python3-numpy python3-pil
-          blender --background --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
+          sudo apt-get install -y python3-pil libgl1 libegl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+      - name: Download pinned Blender from official release
+        shell: bash
+        run: |
+          set -euo pipefail
+          filename="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          base="https://download.blender.org/release/Blender4.5"
+          curl --fail --location --retry 3 "$base/$filename" -o "$RUNNER_TEMP/$filename"
+          curl --fail --location --retry 3 "$base/blender-${BLENDER_VERSION}.sha256" -o "$RUNNER_TEMP/blender.sha256"
+          (cd "$RUNNER_TEMP"; grep -E "[ *]${filename//./\\.}$" blender.sha256 | sha256sum --check --strict)
+          tar -xJf "$RUNNER_TEMP/$filename" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Verify pinned runtime
+        run: |
+          blender --version
+          blender --background --python-exit-code 1 --python-expr 'import bpy, numpy; assert bpy.app.version == (4, 5, 3); print(numpy.__version__)'
       - name: Render actual exported geometry
         run: blender --background --python-exit-code 1 --python factory/astral_preview.py -- "$PWD/dist/astral"
       - name: Verify rendered views and exact model provenance
