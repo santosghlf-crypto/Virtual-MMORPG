@@ -27,6 +27,7 @@ static func load_index(path: String=ROOT) -> Dictionary:
 	for file in ["groups.json","groups.backup.json"]:
 		var d: Variant = Store.read(path.path_join(file))
 		if valid(d):
+			d["version"] = 1
 			return d
 	return blank()
 
