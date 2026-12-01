@@ -681,6 +681,39 @@
         "original_sha256": "691d537e25dab1a3615af39158c28c2d2708de45114a76707b4710d2467ef04a",
         "delivery_sha256": "0c62a82dac594d4afb160b158c352e25a214a203eed1d38c108eba836c7dbdaf",
         "user_feedback": "Agora melhorou (2026-11-30): positive comparative feedback; no measured FPS or blanket approval of remaining maps."
+      },
+      "architecture_batch_1": {
+        "status": "Architectural plan only, user agreed to first batch after positive Rev2 feedback; no generated files or new visual approval.",
+        "maps": [
+          {
+            "id": "02_Contencao_Leve",
+            "dimensions_proposed": [
+              58,
+              48
+            ],
+            "layout": "L-shaped research spine plus short cross-link; independent chambers, SCP-914 machine with intake/output alcoves, SCP-012 observation and isolated manuscript, SCP-372 observation enclosure, SCP-1162 corner wall opening, archives and surveillance room.",
+            "lighting": "cool clinical ceiling/wall fixtures, localized emergency amber and green screens"
+          },
+          {
+            "id": "03_Corredores_LCZ",
+            "dimensions_proposed": [
+              64,
+              48
+            ],
+            "layout": "Asymmetric network of straight segments, T and corner junctions, storage bays and loading aisle, SCP-970 repeated-looking but navigable hallway, Tesla hallway, double-door HCZ checkpoint and lockroom; distinct alternate route for tabletop.",
+            "lighting": "wall/ceiling practicals, amber storage, controlled cold corridor and localized red alarms"
+          },
+          {
+            "id": "04_Contencao_Pesada",
+            "dimensions_proposed": [
+              72,
+              60
+            ],
+            "layout": "Branching industrial loop with separate high-security chambers, SCP-106 chamber and detached control station, SCP-096 lockroom, SCP-049 medical area, SCP-079 computer rack and console, SCP-008 sealed specimen lab, SCP-035 display/observation room; optional low-railing and platform geometry compatible with flat navigation.",
+            "lighting": "cool industrial fixtures, localized red alarms, subdued ambient, no exterior sun"
+          }
+        ],
+        "review": "Actual GLB overview and each signature room close-up; Godot route/fixture tests and mobile budgets; visual review before next batch. No exact game seed selected; original adaptation. Source reference Regalis11/scpcb Data/rooms.ini, Almanauts room catalog, SCP CB Wiki Rooms and Map Creator; wiki full-page retrieval returned 402, so rely on accessible catalog/search evidence, not claim exact room replication."
       }
     }
   },
