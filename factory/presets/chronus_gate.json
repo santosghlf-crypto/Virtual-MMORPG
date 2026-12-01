@@ -1,0 +1,778 @@
+{
+  "version": 23,
+  "campaign": "Chronus Gate",
+  "status": "User explicitly approved V5 drawing-like tabletop language as the minimum standard for all future scenes; improve without regression.",
+  "visual": {
+    "style": "Illustrated 2.5D tabletop: textures read as drawings or paintings; 3D objects read as sketches with spatial depth. Narrated tabletop RPG immersion, never generic video-game realism.",
+    "palette": [
+      "#B99A62",
+      "#78664D",
+      "#41494D",
+      "#272C35",
+      "#559EAA",
+      "#A95C39"
+    ],
+    "avoid": [
+      "red brick on sci-fi metal",
+      "untextured blockout as final",
+      "identical box tents",
+      "cylinders masquerading as rocks",
+      "arbitrary floating or isolated portals",
+      "repeated prop symmetry without narrative purpose",
+      "V4 dated game-like appearance with noisy flat textures and simple buildings",
+      "foreground architecture obscuring miniatures",
+      "detail that competes with token readability",
+      "wallpaper pasted on primitive blocks",
+      "generic repeating texture as final treatment of important assets",
+      "surface details unrelated to object form"
+    ],
+    "tabletop": {
+      "priority": "illustration-led composition and miniature readability at actual supported viewpoints",
+      "techniques": [
+        "painterly surface art",
+        "layered scenery",
+        "simplified depth geometry",
+        "cutaway architecture when needed",
+        "painted or baked lighting details"
+      ],
+      "status": "User-approved mandatory baseline: V5 visual language or better.",
+      "minimum_standard": {
+        "reference": "Terminal de Cinzas V5, user-tested Android screenshots",
+        "approved": [
+          "drawing-like appearance",
+          "textures that look drawn or painted",
+          "3D objects resembling sketches with depth",
+          "tabletop RPG immersion rather than video-game immersion"
+        ],
+        "autonomy": "Choose and create assets, materials and composition from the narrative brief without requiring repeated technical instructions.",
+        "avoid_regression": "Do not copy the desert layout into unrelated scenes; preserve visual language and improve with feedback."
+      },
+      "authored_illustration": {
+        "reference": "Ordem Paranormal narrated RPG maps; visual principles only, not copied assets",
+        "requirement": "Asset-specific drawings following object surfaces and form, integrated linework, painted shading, purposeful localized details; not wallpaper on blocks.",
+        "avoid": "Generic tiled facade motifs, flat repeated surface patterns, realism for its own sake.",
+        "patch2": {
+          "status": "User approved illustrated B over control A after importing both on Android. This establishes a positive surface-art baseline, not final scene approval. Factory CI integration pending.",
+          "principle": "Draw the object itself, not a wallpaper for a block. Geometry supplies spatial depth; illustration supplies character, material and atmosphere.",
+          "workflow": [
+            "Design expressive silhouette and surface artwork together, based on the object's narrative purpose.",
+            "Create or adapt material families appropriate to the location; important objects get individually authored face/UV artwork.",
+            "Place linework, painted highlights, contact shadows, folds, seams, wear and localized color variations according to the actual form, construction and use.",
+            "Use unique or atlas-mapped illustrations and selective decals; reserve repetitive textures for secondary surfaces where visually appropriate.",
+            "Balance painted shading with scene-specific lighting; avoid double shadows, excessive noise and generic photorealism.",
+            "Inspect close, normal tabletop zoom, overhead and rotated views; maintain miniature readability, navigation and Android budgets."
+          ],
+          "material_families": {
+            "desert": [
+              "painted wind-shaped sand",
+              "compacted paths",
+              "edge dust accumulation"
+            ],
+            "city": [
+              "illustrated technological concrete",
+              "painted weathered metal",
+              "individual facades and integrated signage"
+            ],
+            "palace": [
+              "ceremonial floor illustrations",
+              "subtle noble wall motifs",
+              "stylized gilded ornament",
+              "authored carpets and fabrics"
+            ]
+          },
+          "examples": [
+            "Canvas: painted tension folds, stitching, irregular edges, localized stains and integrated shade.",
+            "Building: distinct facade and roof artwork with details aligned to architectural elements, varied silhouette and purposeful openings.",
+            "A simple well-illustrated object is preferable to a complex model with generic materials."
+          ],
+          "acceptance": [
+            "No major object reads as a generic cube with pasted wallpaper.",
+            "Drawn surface details follow geometry and communicate material and purpose.",
+            "Distinctive focal assets remain coherent across supported views.",
+            "Artwork resembles a narrated tabletop illustration, not a conventional video game.",
+            "V5 visual language remains the minimum; preserve the liked lighting direction while evaluating the independent art change."
+          ],
+          "first_test": "Small representative metropolis asset set (facade, street prop and palace surface) under the existing warm lighting; compare before/after at identical camera angles and lighting before rebuilding the city. Produce actual importable VSCENE and actual rendered previews.",
+          "scope": "Global artistic rule; specific material families are campaign examples. Do not force desert palette or orange illumination into every scene.",
+          "pilot": {
+            "control": "Simplified comparison A, not original city asset",
+            "candidate": "B_ilustrado.vscene",
+            "geometry_equal": true,
+            "lighting_equal": true,
+            "triangles": 460,
+            "images": 10,
+            "bytes": 1267979,
+            "sha256": "efbeb8f6419858b8fdd090b1236a309ef490c5e94e4439e33727073f8c5771ab",
+            "checks": "embedded images, GLB structure, finite geometry and UV, navigation, six paired VTK renders",
+            "limitations": "Simple silhouettes and solid trims remain; preview lighting approximate; positive Android art feedback now established, full performance and factory CI pending.",
+            "android_feedback": {
+              "quote": "Diferença de céu e terra, slk",
+              "evidence": "User screenshots show both A and B loaded in Android, with warm lighting. B has individualized facade and roof illustrations, H2O terminal, marked pavement and ornate carpet.",
+              "conclusion": "The controlled identical-geometry/lighting comparison supports the importance of authored surface illustration; it does not establish that geometry is irrelevant.",
+              "limits": "No measured FPS, complete movement test or identical screenshot camera angle established."
+            }
+          },
+          "expansion": {
+            "status": "User authorized adding the official Patch 2.1 plan; implementation pending.",
+            "baseline": "B_ilustrado.vscene; preserve approved face-specific art and warm lighting.",
+            "phase_2_1": [
+              {
+                "class": "Urban facades",
+                "requirements": [
+                  "Design recognizable distinct building functions and silhouettes; avoid identical rectangular towers.",
+                  "Use individually composed facade and roof art, meaningful windows, doors, seams, signs and localized wear; align them to geometry."
+                ]
+              },
+              {
+                "class": "Street and sidewalks",
+                "requirements": [
+                  "Author coherent world-aligned ground illustrations with material transitions, curb details, traffic marks, restrained dust and wear.",
+                  "Preserve navigable route and miniature contrast; avoid random noise or repetitive stamps."
+                ]
+              },
+              {
+                "class": "Palace and royal chamber",
+                "requirements": [
+                  "Give throne, floor, walls and textiles distinct visual identities, ceremonial motifs, intentional painted shading and expressive forms.",
+                  "Preserve cutaway visibility and narrative audience space; no characters or invented plot twist."
+                ]
+              }
+            ],
+            "phase_2_2": [
+              "Urban props",
+              "Signage",
+              "Gates",
+              "Ornaments",
+              "Barriers",
+              "Furniture"
+            ],
+            "production_approach": "GPT art direction plus selected Blender Studio Brushstroke Tools experimental integration; verify compatible pinned versions, CPU/headless stroke bake/export and mobile import before relying on it. Retain approved Pillow authored-art method as fallback; no mandatory GPU or paid service.",
+            "validation": [
+              "Compare against B at equal camera and lighting where practical.",
+              "Inspect actual overhead, isometric, opposite and close views.",
+              "Check texture mapping, silhouettes, GLB budgets, embedded images and navigable paths.",
+              "Record what was actually tested and obtain user feedback before scaling to whole map."
+            ],
+            "delivery": "Build actual VSCENE and actual previews for production stages; no image-only substitute."
+          }
+        }
+      },
+      "brushstroke_production": {
+        "status": "Actual CPU Brushstroke 1.2.3 SURFACE_FILL generation, planar color projection, embedded GLB and Godot import validated in run 46364700018; multi-surface direct bake still experimental.",
+        "permanent_commands": [
+          "Use GPT as art director and Blender Studio Brushstroke Tools as preferred painted-surface production tool; retain authored original surface drawings, avoid generic wallpaper.",
+          "Reuse official checksum-verified Blender 4.5.3 LTS and Brushstroke Tools 1.2.3. Do not silently switch runtime versions.",
+          "Control stroke scale, direction, color, density and contrast per material; reject coarse random default strokes and avoid noise across the entire floor.",
+          "Use actual generated stroke evidence, not a procedural substitute mislabeled as Brushstroke; distinguish direct stroke generation from reuse of stroke-derived texture and full UV bake.",
+          "Consolidate strokes into lightweight embedded textures where appropriate, preserve physically scaled UVs, verify close views, mobile budget and Godot import. Avoid baked directional lighting in production albedo.",
+          "Attach real VSCENE directly and provide ordinary downloadable links for real previews if inline images fail. Separate technical success, visual inspection, and user approval."
+        ],
+        "validated_pilot": {
+          "run": 46364700018,
+          "artifact": 15352345472,
+          "changed_pixel_fraction": 0.7034,
+          "export_bytes": 1035964,
+          "scope": "One planar projection; not a general multi-face bake."
+        }
+      },
+      "ink_pass": {
+        "status": "FINAL user approval: CG-53 Tinta C black ink, after actual app refresh. V17 supersedes V16 gray preference.",
+        "reference": "CG53_Tinta_Preta.vscene SHA256 4728c5652d259e2849598f6af458fb2d3ded0f36c4ca129ef7a55aa463f95d6b",
+        "permanent_commands": [
+          "Make environments read as hand-inked tabletop illustrations, not simply textured 3D. Use selective bold external silhouettes and thinner internal panel, seam and construction linework.",
+          "Use the approved C neutral near-black #080808 main contours, sRGB converted to linear 0.0024282158683907 with optional KHR_materials_unlit to preserve black under engine lights. Fine inner lines can be softer. Preserve independent scene palette and lighting; do not recolor everything black.",
+          "Use varied line weight: strong outer silhouettes, selected structural edges and thin internal lines. Avoid outlining every triangle, duplicate contours at wall joins and excessive dark bands across walkable spaces.",
+          "Use painted contact shadows matched to the true footprint, deliberate highlights, directional material-specific brush marks and subtle hatching. Preserve dynamic scene lighting and miniature readability; do not flatten everything to black.",
+          "Prefer baked internal ink detail plus lightweight world-space silhouette geometry or a separately validated mobile-efficient alternative. The CG-53 B edge radius of 0.048 m is a tested starting point for this particular scale, not a universal rule. Check both opposite camera angles, close zoom, overlap, texture resolution and mobile budgets.",
+          "Preserve prior Brushstroke, illustration and lighting rules. Compare actual imported VSCENE against the approved CG-53 B baseline; concept art alone does not establish implementation quality."
+        ],
+        "validation": {
+          "user_approved": "C black ink appearance in updated Android app ('Ficou PERFEITO de preto'). Gray preference was based on stale scene; superseded.",
+          "pending": "Measured Android FPS/memory, geometry efficiency, direct multi-face Brushstroke bake."
+        }
+      },
+      "lighting_production": {
+        "status": "Engine local fixture, indoor profile and bounded shadow quality implemented in source; CI and Android visual verification pending.",
+        "permanent_commands": [
+          "Prefer real Godot lights placed at visible fixtures (lamps, emergency beacons, windows, machinery) when feasible within mobile budgets. Maintain painterly artwork and approved black ink; do not let light wash out linework.",
+          "Use coherent direction, softness and contact for shadows. Avoid redundant painted directional shadows conflicting with actual light, harsh pixelated shadow edges, and uniform ambient illumination. Painted contact shading is an optional subtle complement, not a replacement for feasible real lighting.",
+          "Current engine supports one directional light with optional shadows and up to four local OmniLight3D lights without shadows. Use this existing capability honestly; extending supported local shadows or spotlight types requires a bounded optional backward-compatible schema and real tests.",
+          "Prefer selective shadow-casting local lights, adjustable quality and mobile profiling over enabling shadows for all lamps. Keep fixture emissive materials distinct from actual lights; verify actual Godot appearance, token readability and performance.",
+          "Both cool clinical white lighting and warm dramatic lighting are valid. Do not label either reference as a style to avoid or force orange/darkness. Design actual light source placement, contrast, falloff and occlusion according to architecture and narrative.",
+          "For cutaway interiors, do not treat a missing visible roof as outdoor exposure. Test indoor profile with sun energy reduced or disabled, lower controlled ambient fill and ceiling-mounted real local lights. If needed, use shadow-only invisible roof/upper wall meshes (Godot SHADOW_CASTING_SETTING_SHADOWS_ONLY) rather than alpha-transparent roof; preserve unobstructed tabletop camera and collision layout. Roof alone does not block constant ambient light or enable local shadows.",
+          "Prototype matched-camera A/B in actual GL Compatibility renderer, keep black ink/materials and geometry unchanged, measure phone FPS, shadow edges and miniature readability before making runtime setting default. Compatibility renderer does not support PCSS local soft shadows; use supported shadow resolution/filtering and bias options; no guaranteed physically realistic shadows. Consider per-room light groups or active-map tabs to manage cost; do not render all lights at full cost without profiling."
+        ],
+        "validation": "Inspected existing world.gd and XL generator: one directional light with energy .7 and shadows, ambient energy .55, four colored local lights for entire 76x68 m scene, each shadow_enabled=false. Project uses gl_compatibility. Screenshot is user observation, causal attribution is hypothesis; proposed indoor A/B not implemented."
+      },
+      "architecture": {
+        "status": "User confirmed Class-D Rev2 is better ('Agora melhorou'); architecture-first direction positively received, not unconditional final art approval.",
+        "rules": [
+          "Design floor plan from function and source reference before placing furnishings. A cell block must have real individually enclosed cells, narrow corridor, accessible door gaps and distinct bed/toilet/sink; a chamber and control room must be separate.",
+          "Do not reuse a generic six-room spine across a campaign as final art. Compare top and tabletop detail views to reference; number of named rooms and CI pass do not establish recognizable design.",
+          "Prototype one corrected map for approval before rebuilding other nine. Retain original campaign and all saved maps; name new revision distinctly.",
+          "Use the positively received Class-D Rev2 as a functional-architecture reference, not a universal floor plan. For each remaining sector, define a distinct layout, room proportions, characteristic equipment and fixture positions before building. Preserve the V22 visual and navigation review gates."
+        ]
+      }
+    }
+  },
+  "environment_profiles": {
+    "desert_fugitives": {
+      "narrative": "human refugees escaping through a failing intergalactic airport into a harsh desert",
+      "focal_point": "airport exit",
+      "materials": [
+        "wind-scoured sand",
+        "weathered industrial metal",
+        "patched canvas",
+        "scratched equipment",
+        "dust-covered concrete"
+      ],
+      "props": [
+        "luggage",
+        "water supplies",
+        "patched shelters",
+        "salvaged machinery",
+        "cargo containers",
+        "signage"
+      ],
+      "composition": "clear escape route, asymmetric occupied shelter clusters, believable cover, irregular rocks and dunes outside navigable flat areas",
+      "lighting": "warm desert sunlight and restrained cold technological accents",
+      "feedback": {
+        "baseline": "Terminal de Cinzas V5",
+        "user": "Ficou bom",
+        "observed_strengths": [
+          "clear miniature silhouettes",
+          "illustrated terrain",
+          "low architecture",
+          "readable play corridor"
+        ],
+        "proposed_refinements_not_yet_approved": [
+          "reduce washed-out highlights after checking Godot rendering",
+          "make terminal recognizable as airport",
+          "vary silhouettes and props",
+          "enrich localized narrative details without obstructing play",
+          "avoid overly uniform bright path"
+        ]
+      }
+    },
+    "monopolist_metropolis": {
+      "status": "Lighting and illustrated surface direction positively received; controlled expansion plan recorded; complete city revision pending.",
+      "user_brief": {
+        "setting": "Original dune-world central metropolis, technologically advanced, dense, controlled by monopolizers; not an adaptation of the Dune books or the underground setting",
+        "sequence": [
+          "Exterior street and pedestrian approach to the city entrance",
+          "Interior urban street connecting to the palace",
+          "Royal chamber inside palace for dialogue, interaction and a plot twist"
+        ],
+        "characters": "No characters; environment and map structure only",
+        "plot_twist": "Content unspecified; reserve room for revelation without inventing it"
+      },
+      "design_proposal": {
+        "layout": "One continuous flat-floor VSCENE, three sequential zones; if current mobile budgets or token readability prevent quality, evaluate separately connected maps and disclose before changing scope",
+        "visual_progression": [
+          "warm open illustrated desert and controlled checkpoint",
+          "dense cool technological avenue, varied layered buildings and readable sidewalks",
+          "formal palace with open cutaway royal chamber and central audience space"
+        ],
+        "composition": "Architecture on sides, unobstructed route, dense illustrated facades rather than excessive tall geometry; viewable room from opposite tabletop angles",
+        "palette": "Warm ochre outside, muted blue/slate and cyan city, restrained burgundy and gold royal accents; proposed, not user approved",
+        "technical": "Existing VSCENE v1 flat walkable floor; decorative height only outside route, explicit obstacle rectangles, mobile texture/mesh budgets, check continuous path through all three zones and token visibility",
+        "deliverable": "Actual importable scene, not standalone image; render previews and validate"
+      },
+      "prototype": {
+        "dimensions_m": [
+          44,
+          76
+        ],
+        "images": 15,
+        "triangles": 11468,
+        "obstacles": 81,
+        "reachable_fraction": 0.9923076923076923,
+        "route_waypoints_verified": 5,
+        "render_backend": "VTK EGL actual GLB",
+        "limitations": [
+          "simple repeated architecture despite variations",
+          "no Android performance test",
+          "factory CI integration pending"
+        ],
+        "sha256": "2676b228071cfb29d82784e396b013d07a8cbad681848cb182b8c5f8e837ec3a"
+      },
+      "feedback": {
+        "user_approved": "Ficou legal",
+        "requested_improvements": [
+          "immersive lighting and warmer orange atmosphere",
+          "textures should look like actual drawings, not wallpaper on blocks",
+          "reference Ordem Paranormal RPG maps"
+        ],
+        "proposed_lighting": "Warm amber desert sun, controlled cool shadows, localized palace and city light accents, preserve token readability",
+        "implementation_status": "Per-scene lighting implemented in source; compilation and actual Android appearance need verification. The amber profile is an initial test, not an approved artistic result.",
+        "patch2_diagnostic": "Confirmed by user's positive Android A/B comparison; B is approved as surface-art direction.",
+        "lighting_response": "User expressed satisfaction after lighting patch; exact device rendering and performance not independently verified.",
+        "patch2_1": "Plan approved for addition; staged expansion begins with facades, road/sidewalks and palace. No scene rebuild in this documentation change."
+      },
+      "lighting_test": {
+        "background_color": "#24191f",
+        "ambient_color": "#ad9aa2",
+        "ambient_energy": 0.55,
+        "sun_color": "#ffb267",
+        "sun_energy": 1.15,
+        "sun_rotation_degrees": [
+          -35,
+          -50,
+          0
+        ],
+        "shadow_enabled": true,
+        "shadow_max_distance": 64,
+        "local_lights": []
+      }
+    },
+    "aircraft_cruise": {
+      "status": "CG-28 local prototype; user reference approved as target, prototype unapproved",
+      "reference": "User supplied overhead industrial sci-fi map with blocks A–E, branching enclosed connections, distinctive functional rooms, rounded refinery/reactor, perimeter conduits and localized blue/amber/green illumination. Use its visual principles, not direct asset copying.",
+      "requirements": [
+        "Dense functional sectors, differentiated geometry, meaningful object clusters and environmental storytelling rather than repeated seat rows",
+        "Use branching routes and varied room footprints where practical, with miniature readability and roof cutaways",
+        "User permits expanding engine limits if required; prefer current bounds until a measured bottleneck; retain finite safety and performance budgets"
+      ],
+      "prototype": {
+        "name": "CG-28 Cruzeiro Industrial",
+        "bounds_m": [
+          69,
+          44
+        ],
+        "triangles": 14636,
+        "images": 13,
+        "meshes": 21,
+        "obstacles": 190,
+        "bytes": 2182633,
+        "reachable_fraction": 0.9872007313867779,
+        "sector_entry_waypoints": 10,
+        "sha256": "0036af44cf63e50424cd265cd9338099ab459679fa9bcce2f9ca1a3b9e55cf97",
+        "limitations": [
+          "Original Pillow artwork and custom geometry, not Brushstroke Tools",
+          "Straight central corridor and predominantly rectangular rooms still fall short of reference's organic network and richly painted detail",
+          "Local actual GLB renders only; Godot and Android test pending",
+          "No engine caps changed"
+        ]
+      }
+    },
+    "astral_station": {
+      "status": "User approved generated concept as art direction; CG-28 received explicit positive feedback. CG-42 implementation is a new candidate, not yet visually approved.",
+      "visual_reference": "Original generated cutaway station: circular central quantum reactor, curved/chamfered rooms, interconnected routes, warm amber and cool cyan, industrial hull, layered painted surfaces, starfield backdrop, distinctive functional sectors. Reference image is concept art, not the actual 3D render.",
+      "scene": "CG42_Estacao_Astral.vscene",
+      "bounds": [
+        76,
+        68
+      ],
+      "sectors": 13,
+      "technical": {
+        "triangles": 15681,
+        "images": 3,
+        "meshes": 5,
+        "obstacles": 242,
+        "accessors": 134634,
+        "bytes": 1816568,
+        "reachable_grid_fraction": 1,
+        "waypoints": 22
+      },
+      "implementation": "factory/astral_scene.mjs; deterministic custom geometry and original texture atlas, no Brushstroke or generated image projection; independent Godot import and Blender preview workflow.",
+      "floor_hd": {
+        "feedback": "User liked scenarios overall but Android close-up showed pixelated floor stripes and low definition.",
+        "previous_resolution": [
+          1216,
+          1088
+        ],
+        "new_resolution": [
+          3648,
+          3264
+        ],
+        "texels_per_meter": 48,
+        "geometry_unchanged": true,
+        "bytes": 2367711,
+        "estimated_rgba_mipmapped_floor_MiB": 61,
+        "quality_status": "Generator validated; Godot import and mobile memory/visual check pending"
+      },
+      "surface_hd_plus": {
+        "feedback": "User explicitly clarified that quality defects are not restricted to floors; screenshot shows stretched wall panels, repeated crate sides, noisy gold trim, jagged small details and stars.",
+        "rule": "Check all surfaces at close tabletop zoom, including side faces and narrow trim. Use native redrawn atlas artwork, physically scaled UV panels, purpose-specific surfaces and low-noise intentional detail. Filtering alone cannot restore detail.",
+        "atlas": [
+          2304,
+          1536
+        ],
+        "floor": [
+          3648,
+          3264
+        ],
+        "sky": [
+          1024,
+          1024
+        ],
+        "max_architectural_panel_m": 2,
+        "triangles": 20139,
+        "meshes": 5,
+        "obstacles": 242,
+        "bytes": 2991448,
+        "estimated_rgba_with_mipmaps_MiB": 84,
+        "validation": "Generator passed; independent CI and close-up device visual acceptance pending. Same layout, not a complete artistic redesign."
+      }
+    },
+    "eclipse_observatory": {
+      "status": "Locally generated and reviewed playable-format prototype; actual engine import and Android profiling pending.",
+      "design": "New 32 x 28 m orbital observatory with central tilted telescope, biology lab with stylized plants, maintenance workshop, archive, command, low cutaway walls, amber/cyan scene lighting.",
+      "art": "Actual before/after Brushstroke pilot residual attenuated and rotated by material, blended into original object-specific drawings. No new Brushstroke geometry generated per object; no full multi-face bake. Reduced floor stroke intensity after preview exposed pattern noise.",
+      "technical": {
+        "bytes": 2974897,
+        "sha256": "afa9b9ef5263498bff0f1db70d5570a82fe344b9069871bd20b16b4ccc7f8e89",
+        "triangles": 4438,
+        "meshes": 15,
+        "images": 7,
+        "obstacles": 48,
+        "accessors": 37794,
+        "reachable_fraction": 1,
+        "waypoints": 8,
+        "estimated_rgba_mip_mib": 36.67,
+        "texture_floor": [
+          2048,
+          1792
+        ],
+        "texture_material": [
+          768,
+          768
+        ]
+      },
+      "source": "Local CG53_source/build.py and render.py; input artifact 15352345472; source and previews delivered separately; not committed to repo or CI yet."
+    },
+    "containment_sector_c": {
+      "status": "Playable candidate: deterministic GitHub build and real Godot import/navigation passed. Local actual GLB preview inspected; sparse rectangular layout, repetitive props and muted light are still artistic limitations; user approval and Android profiling pending.",
+      "design": "Original underground anomalous containment complex, cold concrete, red alarm lights, green displays, yellow hazard stripes, cutaway walls, black ink, readable connected routes; no characters.",
+      "source": "factory/containment_scene.py",
+      "output": "SCP_Setor_C.vscene",
+      "validation": {
+        "run": 46446940480,
+        "artifact": 15390969565,
+        "bytes": 5258452,
+        "sha256": "87565e7ae4684e9d67c5cab014f01e43dddfcdca1b3b7fa603d78afbd9307fba",
+        "triangles": 21228,
+        "meshes": 15,
+        "images": 2,
+        "obstacles": 81,
+        "accessors": 192018,
+        "reachable_fraction": 1,
+        "waypoints": 8,
+        "engine_reachable_cells": 3131,
+        "texture_memory_mib_estimate": 62.67
+      },
+      "expanded": {
+        "status": "Deterministic GitHub generation, real Godot import and navigation passed; Android performance and artistic acceptance pending.",
+        "dimensions_m": [
+          76,
+          68
+        ],
+        "design": "Original central complex plus 10 new connected wings; preserve human scale, increase usable area and route choice rather than scaling furniture. Original scene retained.",
+        "output": "SCP_Setor_C_Expandido.vscene",
+        "source": "factory/containment_xl.py",
+        "validation": {
+          "run": 46448899937,
+          "artifact": 15393311662,
+          "bytes": 9964307,
+          "sha256": "457c1e441e0a16cd17e1df2f9d2eac2dd4886137e6fa8bbb2120ec255c41603b",
+          "triangles": 59460,
+          "meshes": 16,
+          "images": 2,
+          "obstacles": 190,
+          "accessors": 537618,
+          "reachable_fraction": 1,
+          "waypoints": 18,
+          "engine_reachable_cells": 15048,
+          "texture_memory_mib_estimate": 86.89
+        },
+        "user_feedback": "User said 'Ficou muito foda'; visually approved expanded map, requested more real lighting and less artificial shadows. No measured FPS reported."
+      }
+    },
+    "breach_campaign": {
+      "status": "Deterministic build, all ten actual Godot imports and navigation/lighting/group checks passed; visual rendering and Android performance pending.",
+      "source": "factory/breach_campaign.py",
+      "maps": [
+        {
+          "id": "01_Class_D",
+          "name": "01 | Classe D e SCP-173",
+          "dimensions": [
+            48,
+            40
+          ],
+          "rooms": [
+            "CELAS CLASSE D",
+            "CAMARA SCP-173",
+            "VESTIARIO",
+            "SEGURANCA",
+            "INTRO / ESCRITORIO",
+            "TRIAGEM"
+          ]
+        },
+        {
+          "id": "02_Contencao_Leve",
+          "name": "02 | Contencao leve",
+          "dimensions": [
+            54,
+            44
+          ],
+          "rooms": [
+            "SCP-914",
+            "SCP-012",
+            "SCP-372",
+            "SCP-1162",
+            "ARQUIVO",
+            "VIGILANCIA"
+          ]
+        },
+        {
+          "id": "03_Corredores_LCZ",
+          "name": "03 | Corredores LCZ e armazenamento",
+          "dimensions": [
+            52,
+            42
+          ],
+          "rooms": [
+            "ARMAZENAMENTO 6",
+            "SCP-970",
+            "TESTES",
+            "TESLA",
+            "CHECKPOINT HCZ",
+            "LOCKROOM"
+          ]
+        },
+        {
+          "id": "04_Contencao_Pesada",
+          "name": "04 | Contencao pesada",
+          "dimensions": [
+            58,
+            48
+          ],
+          "rooms": [
+            "SCP-106",
+            "SCP-096",
+            "SCP-049",
+            "SCP-079",
+            "SCP-008",
+            "SCP-035"
+          ]
+        },
+        {
+          "id": "05_Tuneis",
+          "name": "05 | Tuneis e manutencao",
+          "dimensions": [
+            56,
+            44
+          ],
+          "rooms": [
+            "TUNEIS SCP-939",
+            "GERADORES",
+            "PASSARELA GAS",
+            "ELEVADORES",
+            "SERVIDORES",
+            "OFICINA"
+          ]
+        },
+        {
+          "id": "06_Entrada",
+          "name": "06 | Zona de entrada",
+          "dimensions": [
+            52,
+            44
+          ],
+          "rooms": [
+            "ESCRITORIOS",
+            "SCP-294",
+            "INTERCOM",
+            "CENTRAL DE SEGURANCA",
+            "ENFERMARIA",
+            "CHECKPOINT"
+          ]
+        },
+        {
+          "id": "07_Gate_A",
+          "name": "07 | Gate A",
+          "dimensions": [
+            54,
+            44
+          ],
+          "rooms": [
+            "PORTAO A",
+            "TUNEL DE SAIDA",
+            "GUARITA",
+            "AREA DE CARGA",
+            "GERADOR",
+            "ACESSO EZ"
+          ]
+        },
+        {
+          "id": "08_Gate_B",
+          "name": "08 | Gate B",
+          "dimensions": [
+            54,
+            44
+          ],
+          "rooms": [
+            "PORTAO B",
+            "PLATAFORMA EXTERNA",
+            "CONTROLE",
+            "SALA DE EMERGENCIA",
+            "MANUTENCAO",
+            "ACESSO EZ"
+          ]
+        },
+        {
+          "id": "09_Dimensao_106",
+          "name": "09 | Dimensao de SCP-106",
+          "dimensions": [
+            48,
+            44
+          ],
+          "rooms": [
+            "CAMARA CENTRAL",
+            "CORREDOR DE ARCOS",
+            "CELA VAZIA",
+            "SALAO DE PILARES",
+            "PASSAGEM ESCURA",
+            "SAIDA"
+          ]
+        },
+        {
+          "id": "10_Anomalias",
+          "name": "10 | Anomalias e pesquisa",
+          "dimensions": [
+            52,
+            44
+          ],
+          "rooms": [
+            "SCP-860",
+            "SCP-1499",
+            "SCP-714",
+            "SCP-1025",
+            "SCP-1123",
+            "LABORATORIO"
+          ]
+        }
+      ],
+      "delivery": "Separate VSCENE files with manual group setup on current APK; no bundle import claimed.",
+      "validation": {
+        "run": 46471519250,
+        "artifact": 15404240694,
+        "maps": 10,
+        "rooms": 60,
+        "waypoints": 90,
+        "authored_lights": 150,
+        "total_bytes": 60300298,
+        "reachable_fraction_each": 1
+      },
+      "class_d_revision": {
+        "status": "Actual Godot import/navigation passed; local GLB top and cell detail inspected; user aesthetic approval pending",
+        "dimensions": [
+          42,
+          40
+        ],
+        "individual_cells": 10,
+        "run": 46486825334,
+        "artifact": 15408624240,
+        "triangles": 39562,
+        "obstacles": 115,
+        "lights": 26,
+        "waypoints": 27,
+        "reachable_fraction": 0.9977992957746479,
+        "original_sha256": "691d537e25dab1a3615af39158c28c2d2708de45114a76707b4710d2467ef04a",
+        "delivery_sha256": "0c62a82dac594d4afb160b158c352e25a214a203eed1d38c108eba836c7dbdaf",
+        "user_feedback": "Agora melhorou (2026-11-30): positive comparative feedback; no measured FPS or blanket approval of remaining maps."
+      },
+      "architecture_batch_1": {
+        "status": "Architectural plan only, user agreed to first batch after positive Rev2 feedback; no generated files or new visual approval.",
+        "maps": [
+          {
+            "id": "02_Contencao_Leve",
+            "dimensions_proposed": [
+              58,
+              48
+            ],
+            "layout": "L-shaped research spine plus short cross-link; independent chambers, SCP-914 machine with intake/output alcoves, SCP-012 observation and isolated manuscript, SCP-372 observation enclosure, SCP-1162 corner wall opening, archives and surveillance room.",
+            "lighting": "cool clinical ceiling/wall fixtures, localized emergency amber and green screens"
+          },
+          {
+            "id": "03_Corredores_LCZ",
+            "dimensions_proposed": [
+              64,
+              48
+            ],
+            "layout": "Asymmetric network of straight segments, T and corner junctions, storage bays and loading aisle, SCP-970 repeated-looking but navigable hallway, Tesla hallway, double-door HCZ checkpoint and lockroom; distinct alternate route for tabletop.",
+            "lighting": "wall/ceiling practicals, amber storage, controlled cold corridor and localized red alarms"
+          },
+          {
+            "id": "04_Contencao_Pesada",
+            "dimensions_proposed": [
+              72,
+              60
+            ],
+            "layout": "Branching industrial loop with separate high-security chambers, SCP-106 chamber and detached control station, SCP-096 lockroom, SCP-049 medical area, SCP-079 computer rack and console, SCP-008 sealed specimen lab, SCP-035 display/observation room; optional low-railing and platform geometry compatible with flat navigation.",
+            "lighting": "cool industrial fixtures, localized red alarms, subdued ambient, no exterior sun"
+          }
+        ],
+        "review": "Actual GLB overview and each signature room close-up; Godot route/fixture tests and mobile budgets; visual review before next batch. No exact game seed selected; original adaptation. Source reference Regalis11/scpcb Data/rooms.ini, Almanauts room catalog, SCP CB Wiki Rooms and Map Creator; wiki full-page retrieval returned 402, so rely on accessible catalog/search evidence, not claim exact room replication."
+      }
+    }
+  },
+  "asset_policy": {
+    "prefer": "verified appropriate free licensed resources, reuse cached assets",
+    "missing": "create original material or mesh; never substitute unrelated demo textures",
+    "required_checks": [
+      "license and provenance",
+      "texture references resolve",
+      "UV scale",
+      "material coherence",
+      "visual asset review"
+    ]
+  },
+  "delivery": {
+    "required_previews": [
+      "actual tabletop camera",
+      "top",
+      "opposite supported angle",
+      "detail"
+    ],
+    "required_checks": [
+      "GLB integrity",
+      "embedded images",
+      "normal maps where appropriate",
+      "spawn and routes",
+      "mobile budgets",
+      "visual comparison to brief",
+      "token and play-area visibility from supported camera angles",
+      "coherent illustrated tabletop appearance on mobile"
+    ],
+    "status_rule": "unreviewed or partial output must be explicitly labeled; no final approval solely from CI",
+    "default_output": "When user says create a scene/cenário, ALWAYS create actual importable .vscene with GLB, textures, collision, spawn and navigation, with reproducible generator and CI in GitHub phase-2-scenes. Never substitute a generated image. Image only on explicit image/concept request.",
+    "multi_map_proposal": {
+      "status": "One-step ZIP/VCAMPAIGN importer passed Godot regression tests and Android APK build; actual Android import of full Breach campaign and performance pending.",
+      "description": "Group independent map IDs into a named complex/campaign with horizontal scrollable tabs and optional direct links; each map remains separately saved and only active map rendered. Import individual legacy GLB/VSCENE unchanged; a future bounded collection format can bundle multiple maps for one-step import.",
+      "requirements": [
+        "Create/rename/reorder groups and tabs; move or link existing map without changing its save ID.",
+        "Reuse current activate_map save-before-switch guard and per-map save roots; preserve current map on failed load; restore objects, actors, camera and lighting from saved state as supported.",
+        "Shared reusable miniature/model library; explicit selected actor transfer with destination spawn validation, no silent duplicate or delete. Keep actors local unless explicitly transferred.",
+        "Test memory peak during transition because current switch_map constructs incoming GLB before freeing old; no claim of zero overlap or instant load. Support scrollable mobile tabs and offline operation.",
+        "Deliver multi-map campaigns as one verified VCAMPAIGN by default; support prior ordinary ZIP exports. Never extract untrusted paths. Validate archive bounds before decompression, use fresh map IDs, rollback only newly imported maps on failure, preserve per-map saves and group index."
+      ],
+      "bundle": {
+        "format": "virtual-tabletop-campaign",
+        "version": 1,
+        "extension": ".vcampaign",
+        "transport": "ZIP DEFLATE",
+        "legacy_zip": "sorted .vscene paths",
+        "ordered_manifest": "campaign.json, title, ordered map paths and SHA256",
+        "limits": "32 maps; 96 MiB compressed, 256 MiB expanded, 24 MiB per map",
+        "factory": "factory/pack_campaign.py",
+        "validation": {
+          "run": 46479257155,
+          "artifact": 15407710242,
+          "apk_sha256": "1a4773be0e6b28a38dd02557bbb90986c4207c3a1a0d373df32f05e2f27541e9",
+          "apk_bytes": 27734004
+        }
+      }
+    }
+  }
+}

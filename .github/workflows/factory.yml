@@ -1,0 +1,24 @@
+name: Scene Factory
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Chronus Gate batch
+        run: python3 factory/build.py factory/campaigns/chronus_gate.json --out dist/scenes
+      - name: Verify deterministic output
+        run: |
+          python3 factory/build.py factory/campaigns/chronus_gate.json --out /tmp/repeat
+          diff -qr dist/scenes /tmp/repeat
+          test "$(find dist/scenes -name '*.vscene' | wc -l)" -eq 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronus-gate-scenes
+          path: dist/scenes/
+          if-no-files-found: error

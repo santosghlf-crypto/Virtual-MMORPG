@@ -1,0 +1,141 @@
+name: Brushstroke Tools Pilot
+on:
+  push:
+    branches: [phase-2-scenes]
+    paths:
+      - '.github/workflows/brushstroke.yml'
+      - 'factory/brushstroke_pilot.py'
+      - 'factory/brushstroke_validate.gd'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: brushstroke-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  install-and-register:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BLENDER_VERSION: '4.5.3'
+      BRUSHSTROKE_VERSION: '1.2.3'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgl1 libegl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+      - name: Download pinned Blender from official release
+        shell: bash
+        run: |
+          set -euo pipefail
+          filename="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          base="https://download.blender.org/release/Blender4.5"
+          curl --fail --location --retry 3 "$base/$filename" -o "$RUNNER_TEMP/$filename"
+          curl --fail --location --retry 3 "$base/blender-${BLENDER_VERSION}.sha256" -o "$RUNNER_TEMP/blender.sha256"
+          (cd "$RUNNER_TEMP"; grep -E "[ *]${filename//./\\.}$" blender.sha256 | sha256sum --check --strict)
+          tar -xJf "$RUNNER_TEMP/$filename" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Download official pinned Brushstroke extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, urllib.request, urllib.parse, zipfile, tomllib
+          url = "https://extensions.blender.org/api/v1/extensions/"
+          def get(url):
+              return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent":"Blender/4.5.3"}), timeout=90)
+          with get(url) as response:
+              index = json.load(response)
+              base = response.geturl()
+          candidates = [x for x in index["data"] if x.get("id") == "brushstroke_tools" and x.get("version") == os.environ["BRUSHSTROKE_VERSION"]]
+          if not candidates:
+              raise RuntimeError("Pinned extension version not in official repository index; update pin deliberately.")
+          entry = candidates[0]
+          archive = urllib.parse.urljoin(base, entry["archive_url"])
+          assert urllib.parse.urlsplit(archive).scheme == "https"
+          assert urllib.parse.urlsplit(archive).hostname == "extensions.blender.org"
+          with get(archive) as response:
+              data = response.read(64 * 1024 * 1024 + 1)
+          assert len(data) <= 64 * 1024 * 1024
+          assert entry["archive_hash"] == "sha256:" + hashlib.sha256(data).hexdigest()
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "brushstroke_tools.zip"
+          out.write_bytes(data)
+          with zipfile.ZipFile(out) as z:
+              manifest = tomllib.loads(z.read("blender_manifest.toml").decode())
+          assert manifest["id"] == "brushstroke_tools"
+          assert manifest["version"] == os.environ["BRUSHSTROKE_VERSION"]
+          print("Verified extension:", manifest["id"], manifest["version"], entry["archive_hash"])
+          PY
+      - name: Install extension without graphical interface
+        run: |
+          blender --version
+          blender --command extension install-file -r user_default -e "$RUNNER_TEMP/brushstroke_tools.zip"
+      - name: Verify add-on registered in a fresh background session
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/brushstroke
+          cat > "$RUNNER_TEMP/verify_brushstroke.py" <<'PY'
+          import bpy, addon_utils, importlib, json, os, pathlib, tomllib
+          matches = [m for m in bpy.context.preferences.addons.keys() if m.endswith(".brushstroke_tools")]
+          assert len(matches) == 1, f"Expected one enabled Brushstroke extension; found {matches}"
+          name = matches[0]
+          assert addon_utils.check(name) == (True, True), f"Not registered: {name}"
+          module = importlib.import_module(name)
+          manifest = tomllib.loads(pathlib.Path(module.__file__).with_name("blender_manifest.toml").read_text())
+          assert manifest["version"] == os.environ["BRUSHSTROKE_VERSION"]
+          operators = sorted(f"{ns}.{op}" for ns in dir(bpy.ops) if "brushstroke" in ns.lower() for op in dir(getattr(bpy.ops, ns)) if not op.startswith("_"))
+          assert operators, "No Brushstroke operators registered"
+          report = {"blender": bpy.app.version_string, "extension": name, "version": manifest["version"], "background": bpy.app.background, "registered_operators": operators, "scope": "installation and registration only; no stroke generation or bake"}
+          assert report["background"]
+          pathlib.Path("dist/brushstroke/report.json").write_text(json.dumps(report, indent=2))
+          print(json.dumps(report, indent=2))
+          PY
+          blender --background --python-exit-code 1 --python "$RUNNER_TEMP/verify_brushstroke.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brushstroke-install-report
+          path: dist/brushstroke/report.json
+          if-no-files-found: error
+      - name: Generate actual Brushstroke surface and export projected texture
+        run: blender --background --python-exit-code 1 --python factory/brushstroke_pilot.py -- "$PWD/dist/brushstroke"
+      - name: Verify embedded painted texture
+        run: |
+          python3 - <<'PY'
+          import json, struct, pathlib, hashlib
+          p=pathlib.Path('dist/brushstroke')
+          r=json.loads((p/'production_report.json').read_text())
+          b=(p/'painted.glb').read_bytes()
+          assert r['status']=='blender_pass' and hashlib.sha256(b).hexdigest()==r['glb_sha256']
+          assert len(b)<=8*1024*1024
+          assert struct.unpack_from('<III',b)==(0x46546c67,2,len(b))
+          n=struct.unpack_from('<I',b,12)[0]
+          d=json.loads(b[20:20+n])
+          assert d.get('images') and all('bufferView' in im and 'uri' not in im for im in d['images'])
+          assert d.get('textures') and d['meshes']
+          print('BRUSHSTROKE_GLB: PASS')
+          PY
+      - name: Install matching Godot runtime
+        env:
+          GODOT_VERSION: 4.6-stable
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          sudo install -m 0755 "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+      - name: Verify Godot import of painted GLB
+        run: |
+          set -euo pipefail
+          touch dist/.gdignore
+          godot --headless --editor --path . --import
+          timeout 90s godot --headless --path . --script res://factory/brushstroke_validate.gd -- "$PWD/dist/brushstroke/painted.glb" 2>&1 | tee dist/brushstroke/godot.log
+          grep -q 'BRUSHSTROKE_IMPORT: PASS' dist/brushstroke/godot.log
+          ! grep -q 'SCRIPT ERROR' dist/brushstroke/godot.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: brushstroke-production-pilot
+          path: dist/brushstroke/
+          if-no-files-found: warn

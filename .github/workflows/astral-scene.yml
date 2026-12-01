@@ -1,0 +1,132 @@
+name: CG-42 Astral Station
+on:
+  push:
+    branches: [phase-2-scenes]
+    paths:
+      - 'factory/astral_scene.mjs'
+      - 'factory/astral_validate.gd'
+      - 'factory/astral_preview.py'
+      - 'factory/quality_gate.py'
+      - 'factory/test_quality_gate.py'
+      - 'factory/quality/astral.json'
+      - 'factory/generated/CG42_Estacao_Astral.vscene'
+      - '.github/workflows/astral-scene.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate and verify deterministic scene
+        run: |
+          mkdir -p dist/astral
+          touch dist/.gdignore
+          node factory/astral_scene.mjs dist/astral
+          cmp dist/astral/CG42_Estacao_Astral.vscene factory/generated/CG42_Estacao_Astral.vscene
+          node factory/astral_scene.mjs "$RUNNER_TEMP/repeat"
+          diff -qr dist/astral "$RUNNER_TEMP/repeat"
+      - name: Validate all embedded PNGs and GLB structure
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil
+          python3 - <<'PY'
+          import base64, io, json, struct, pathlib, hashlib
+          from PIL import Image
+          p=pathlib.Path('dist/astral')
+          manifest=json.loads((p/'CG42_Estacao_Astral.vscene').read_text())
+          b=(p/'CG42_Estacao_Astral.glb').read_bytes()
+          assert b==base64.b64decode(manifest['glb'],validate=True)
+          magic,v,n=struct.unpack_from('<III',b)
+          assert (magic,v,n)==(0x46546c67,2,len(b))
+          size,t=struct.unpack_from('<II',b,12)
+          assert t==0x4e4f534a
+          d=json.loads(b[20:20+size]); length,t=struct.unpack_from('<II',b,20+size)
+          assert t==0x004e4942 and length==len(b)-28-size
+          bin=b[28+size:]
+          assert len(d['images'])<=16 and len(d['nodes'])<=512 and len(d['meshes'])<=256
+          assert sum(a['count'] for a in d['accessors'])<=1200000
+          for im in d['images']:
+              assert 'uri' not in im
+              v=d['bufferViews'][im['bufferView']]
+              data=bin[v['byteOffset']:v['byteOffset']+v['byteLength']]
+              with Image.open(io.BytesIO(data)) as img:
+                  img.load()
+                  print(im['name'],img.size,img.mode)
+          for v in d['bufferViews']:
+              assert v.get('byteOffset',0)+v['byteLength']<=len(bin)
+          print('GLB and all embedded images PASS')
+          (p/'SHA256.txt').write_text(hashlib.sha256((p/'CG42_Estacao_Astral.vscene').read_bytes()).hexdigest()+'  CG42_Estacao_Astral.vscene\n')
+          PY
+      - name: Install matching Godot runtime
+        env:
+          GODOT_VERSION: 4.6-stable
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          sudo install -m 0755 "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+      - name: Test real Godot import and stage navigation
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --import
+          timeout 120s godot --headless --path . --script res://factory/astral_validate.gd -- "$PWD/dist/astral" 2>&1 | tee dist/astral/godot.log
+          grep -q 'CG42_IMPORT: PASS' dist/astral/godot.log
+          ! grep -q 'SCRIPT ERROR' dist/astral/godot.log
+      - name: Enforce scene quality budget and regression checks
+        run: |
+          python3 factory/quality_gate.py dist/astral --policy factory/quality/astral.json
+          python3 factory/test_quality_gate.py dist/astral factory/quality/astral.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CG42-playable-scene
+          path: dist/astral/
+          if-no-files-found: error
+  preview:
+    needs: build-and-validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BLENDER_VERSION: '4.5.3'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CG42-playable-scene
+          path: dist/astral
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil libgl1 libegl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+      - name: Download pinned Blender from official release
+        shell: bash
+        run: |
+          set -euo pipefail
+          filename="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          base="https://download.blender.org/release/Blender4.5"
+          curl --fail --location --retry 3 "$base/$filename" -o "$RUNNER_TEMP/$filename"
+          curl --fail --location --retry 3 "$base/blender-${BLENDER_VERSION}.sha256" -o "$RUNNER_TEMP/blender.sha256"
+          (cd "$RUNNER_TEMP"; grep -E "[ *]${filename//./\\.}$" blender.sha256 | sha256sum --check --strict)
+          tar -xJf "$RUNNER_TEMP/$filename" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Verify pinned runtime
+        run: |
+          blender --version
+          blender --background --python-exit-code 1 --python-expr 'import bpy, numpy; assert bpy.app.version == (4, 5, 3); print(numpy.__version__)'
+      - name: Render actual exported geometry
+        run: blender --background --python-exit-code 1 --python factory/astral_preview.py -- "$PWD/dist/astral"
+      - name: Verify rendered views and exact model provenance
+        run: python3 factory/quality_gate.py dist/astral --policy factory/quality/astral.json --previews
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CG42-actual-model-previews
+          path: |
+            dist/astral/preview_*.png
+            dist/astral/render_provenance.json
+            dist/astral/quality_visual_evidence.json
+          if-no-files-found: error
