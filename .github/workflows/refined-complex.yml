@@ -1,0 +1,51 @@
+name: Refined C-07 Complex
+on:
+  push:
+    branches: ['qa/staged-scene-factory-*', phase-2-scenes]
+    paths: ['factory/staged/refined/**','factory/staged/*_refined.json','factory/staged/create_refined_blueprints.py','.github/workflows/refined-complex.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install render and software display utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-pil python3-numpy python3-scipy fonts-dejavu-core xvfb xauth libgl1-mesa-dri
+      - name: Install project Godot 4.6
+        run: |
+          set -euo pipefail
+          v=4.6-stable
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$v/Godot_v${v}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          sudo install -m 0755 "$RUNNER_TEMP/godot/Godot_v${v}_linux.x86_64" /usr/local/bin/godot
+      - name: Retrieve verified Studio B art artifact (no GPU/API dependencies)
+        uses: actions/download-artifact@v4
+        with:
+          name: Studio-Art-C07-Comparison
+          run-id: 51685955406
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/studio-art
+      - name: Produce and validate all refined rooms and real Godot renders
+        run: |
+          set -euo pipefail
+          mapfile -t paths < <(find "$RUNNER_TEMP/studio-art" -type f -name C07_Atelie_Comparacao.vscene)
+          [[ ${#paths[@]} == 1 ]]
+          factory/staged/refined/run_refined.sh "$(dirname "${paths[0]}")" "$RUNNER_TEMP/refined"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SCP-Complexo-C07-Refinado
+          path: |
+            ${{ runner.temp }}/refined/*.vcampaign
+            ${{ runner.temp }}/refined/refined_verified.json
+            ${{ runner.temp }}/refined/approved_atlases/atlas_provenance.json
+            ${{ runner.temp }}/refined/*/godot_*.png
+            ${{ runner.temp }}/refined/*/godot*.log
+            ${{ runner.temp }}/refined/*/quality_report.json
+            ${{ runner.temp }}/refined/campaign46.log
+          if-no-files-found: error

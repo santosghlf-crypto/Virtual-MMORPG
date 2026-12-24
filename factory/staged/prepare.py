@@ -2,13 +2,17 @@
 import argparse, json, math, random, re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-KINDS={"bench":(3.0,1.25),"microscope":(2.0,1.3),"cabinet":(1.25,1.5),"sample_rack":(1.8,1.0),"decon":(2.5,2.2),"locker":(1.5,.85),"containment":(3.8,3.8),"console":(2.8,1.25),"island":(2.8,1.5),"archive":(2.0,.9),"desk":(2.2,1.35),"rack":(1.25,1.3),"cart":(1.1,.8),"server":(1.5,1.2),"briefing":(3.8,2.2),"generator":(3.1,2.2)}
+KINDS={"bench":(3.0,1.25),"microscope":(2.0,1.3),"cabinet":(1.25,1.5),"sample_rack":(1.8,1.0),"decon":(2.5,2.2),"locker":(1.5,.85),"containment":(3.8,3.8),"console":(2.8,1.25),"island":(2.8,1.5),"archive":(2.0,.9),"desk":(2.2,1.35),"rack":(1.25,1.3),"cart":(1.1,.8),"server":(1.5,1.2),"briefing":(3.8,2.2),"generator":(3.1,2.2),"waiting_seat":(2.2,.75),"sink":(2.0,.95),"shelf":(2.2,.9),"stretcher":(2.15,1.0),"crate":(1.25,.95),"chair":(.72,.72),"waste":(.5,.5),"tool_rack":(1.5,.7),"rail":(2.4,.28)}
 INK=(22,28,32)
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 def font(n):return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',n)
 def rgb(c):return tuple(int(c[i:i+2],16) for i in (1,3,5))
 def shade(c,v):return tuple(max(0,min(255,i+v)) for i in c)
+def footprint(p):
+    w,d=KINDS[p['kind']];rot=p.get('rotation',0)
+    require(rot in (0,90,180,270),'prop rotation must be a right angle')
+    return (d,w) if rot in (90,270) else (w,d)
 def compile_blueprint(b):
     require(b.get('version')==1,'unsupported blueprint')
     require(b.get('art','classic') in ('classic','inked','studio'),'unsupported art profile')
@@ -39,11 +43,13 @@ def compile_blueprint(b):
     for p in b['props']:
         require(p['kind'] in KINDS and point(p['at']),'unknown prop or bad position')
         require(p.get('variant','classic') in ('classic','studio') and (p.get('variant')!='studio' or (b.get('art')=='studio' and p['kind'] in ('bench','console','locker'))),'invalid studio variant')
-        x,z=p['at'];w,d=KINDS[p['kind']];rect=[x-w/2,z-d/2,w,d]
+        x,z=p['at'];w,d=footprint(p);rect=[x-w/2,z-d/2,w,d]
         require(abs(x)+w/2<hx and abs(z)+d/2<hz,'prop outside bounds')
-        require(not any(rect[0]<q[0]+q[2] and q[0]<rect[0]+w and rect[1]<q[1]+q[3] and q[1]<rect[1]+d for q in obs),'prop intersects wall/prop: '+p['kind'])
+        require(not any(rect[0]<q[0]+q[2] and q[0]<rect[0]+w and rect[1]<q[1]+q[3] and q[1]<rect[1]+d for q in obs),'prop intersects wall/prop: '+p['kind']+' '+str(p['at']))
         obs.append(rect)
     require(len(obs)<=256,'collision budget')
+    for m in b.get('marks',[]):
+        require(point(m['at']) and len(m['size'])==2 and all(0<v<=20 for v in m['size']) and abs(m['at'][0])+m['size'][0]/2<=hx and abs(m['at'][1])+m['size'][1]/2<=hz and re.fullmatch('#[0-9a-fA-F]{6}',m['color']),'invalid floor marking')
     require(len(b['lights'])<=48 and all(point(l['at']) and 0<l['energy']<=4 and .5<=l['range']<=24 and re.fullmatch('#[0-9a-fA-F]{6}',l['color']) for l in b['lights']),'lighting')
     def free(p):
         x,z=p
@@ -56,7 +62,7 @@ def compile_blueprint(b):
             n=(x+dx,z+dz)
             if n not in seen and free(tuple(v/4 for v in n)):seen.add(n);q.append(n)
     waypoints=[{'id':r['id'],'p':r['waypoint'],'reached':key(r['waypoint']) in seen} for r in b['rooms']]
-    require(all(w['reached'] for w in waypoints),'unreachable room')
+    require(all(w['reached'] for w in waypoints),'unreachable room: '+str([w for w in waypoints if not w['reached']]))
     return {**b,'segments':segments,'doorframes':doors,'obstacles':obs,'waypoints':waypoints,'reachable_cells':len(seen)}
 def draw_floor(b,out):
     W,D=b['size'];s=min(84,2048/max(W,D)); rng=random.Random(b['seed']);im=Image.new('RGB',(round(W*s),round(D*s)),(47,58,62));d=ImageDraw.Draw(im)
@@ -77,7 +83,13 @@ def draw_floor(b,out):
         for j in range(3):
             d.line([pt(x+.36,z+.35+j*.1),pt(X-.36,z+.35+j*.1)],fill=shade(c,-13-j*4),width=2)
     for p in b['props']:
-        x,z=p['at']; w,dep=KINDS[p['kind']]
+        x,z=p['at']; w,dep=footprint(p)
+        if b.get('refined'):
+            # Draw subtle local wear and grounding paint rather than duplicating dynamic shadows.
+            c=(77,92,89);d.rounded_rectangle((*pt(x-w/2-.06,z-dep/2-.06),*pt(x+w/2+.06,z+dep/2+.06)),radius=3,outline=c,width=3)
+            if p['kind'] in ('rack','shelf','crate','tool_rack'):
+                for i in range(2):
+                    xx=x-w/2-.14+i*(w+.28);d.line([pt(xx,z-dep/2-.11),pt(xx,z+dep/2+.11)],fill=(155,132,79),width=3)
         if p['kind']=='containment':
             c=(175,149,75); d.ellipse((*pt(x-2.25,z-2.25),*pt(x+2.25,z+2.25)),outline=c,width=5)
             for j in range(8):
@@ -92,6 +104,14 @@ def draw_floor(b,out):
             d.line([pt(a,z+.2),pt(a,Z-.2)],fill=(163,143,79),width=4)
             for k in range(math.floor((Z-z)/1.2)):
                 c=z+.4+k*1.2;d.rectangle((*pt(a-.06,c),*pt(a+.06,c+.35)),fill=(54,63,61))
+    if b.get('refined'):
+        for mark in b.get('marks',[]):
+            x,z=mark['at'];w,h=mark['size'];c=rgb(mark['color']);a=pt(x-w/2,z-h/2);q=pt(x+w/2,z+h/2)
+            d.rounded_rectangle((*a,*q),radius=5,outline=c,width=4)
+            if mark.get('label'):d.text(pt(x-w/2+.14,z-h/2+.12),mark['label'],font=font(max(14,round(s*.27))),fill=c,stroke_width=1,stroke_fill=(63,76,74))
+            if mark.get('hatch'):
+                for i in range(1,int(w/.45)):
+                    xx=x-w/2+i*.45;d.line([pt(xx,z+h/2-.16),pt(xx+.12,z+h/2-.04)],fill=c,width=3)
     for door in b['doorframes']:
         ctr,w,at=door['center'],door['width'],door['at']; axis=door['axis']
         for k in range(int(w/.16)):

@@ -6,8 +6,11 @@ from mathutils import Vector
 out=Path(sys.argv[sys.argv.index('--')+1]).resolve(); b=json.loads((out/'compiled.json').read_text()); inked=b.get('art') in ('inked','studio')
 def art(new,old):return new if inked else old
 bpy.ops.wm.read_factory_settings(use_empty=True)
-scene=bpy.context.scene; batches=defaultdict(lambda:[[],[],[]]); W,D=b['size']
-def V(x,y,z):return (x,-z,y)
+scene=bpy.context.scene; batches=defaultdict(lambda:[[],[],[]]); W,D=b['size'];refined=b.get('refined',False);rotation=None
+def V(x,y,z):
+    if rotation:
+        px,pz,theta=rotation;dx=x-px;dz=z-pz;x,z=px+dx*math.cos(theta)-dz*math.sin(theta),pz+dx*math.sin(theta)+dz*math.cos(theta)
+    return (x,-z,y)
 def face(mat,pts,uv=None):
     v,f,t=batches[mat];i=len(v);v.extend(V(*p) for p in pts);f.append(tuple(range(i,i+len(pts))));t.append(uv or [(0,1),(0,0),(1,0),(1,1)][:len(pts)])
 def atlas_uv(mat,face,uv):
@@ -31,6 +34,25 @@ def outlined(mat,x,z,w,d,y,h,top=None,line=.034):
         for xx in (x-w/2,x+w/2):
             box('ink',xx,z,line,d+line,y+h-line/2,line)
             for zz in (z-d/2,z+d/2):box('ink',xx,zz,line,line,y,h)
+
+def chamfered(mat,x,z,w,d,y,h,top=None,bevel=.09):
+    # Distinct flat face artwork remains correctly oriented; narrow chamfers are dark solid trim.
+    a,c=x-w/2,z-d/2;e,g=x+w/2,z+d/2;v=min(bevel,w/5,d/5);u=y+h
+    ring=[(a+v,c),(a,c+v),(a,g-v),(a+v,g),(e-v,g),(e,g-v),(e,c+v),(e-v,c)]
+    face(top or mat,[(X,u,Z) for X,Z in ring],atlas_uv(top or mat,4,[((X-a)/w,1-(Z-c)/d) for X,Z in ring]))
+    face('cap',[(X,y,Z) for X,Z in ring[::-1]],[((X-a)/w,(Z-c)/d) for X,Z in ring[::-1]])
+    sides=[None,2,None,0,None,3,None,1]
+    for i,(X,Z) in enumerate(ring):
+        P,Q=ring[(i+1)%8];index=sides[i];surface='cap' if index is None else mat
+        face(surface,[(X,y,Z),(P,y,Q),(P,u,Q),(X,u,Z)],atlas_uv(surface,index or 0,[(0,0),(1,0),(1,1),(0,1)]))
+def sloped_top(mat,x,z,w,d,y,front=.08,back=.18):
+    a,c=x-w/2,z-d/2;e,g=x+w/2,z+d/2
+    face(mat,[(a,y+back,c),(a,y+front,g),(e,y+front,g),(e,y+back,c)],atlas_uv(mat,4,[(0,1),(0,0),(1,0),(1,1)]))
+    face('cap',[(a,y,g),(e,y,g),(e,y+front,g),(a,y+front,g)],[(0,0),(1,0),(1,1),(0,1)])
+    face('cap',[(e,y,c),(a,y,c),(a,y+back,c),(e,y+back,c)],[(0,0),(1,0),(1,1),(0,1)])
+    face('cap',[(a,y,c),(a,y,g),(a,y+front,g),(a,y+back,c)])
+    face('cap',[(e,y,g),(e,y,c),(e,y+back,c),(e,y+front,g)])
+
 def cylinder(mat,x,z,r,y,h,n=16,r_top=None,top=None):
     rt=r if r_top is None else r_top
     for i in range(n):
@@ -56,20 +78,38 @@ for door in b['doorframes']:
         box('lamp_green',x,z,.20 if along else .52,.52 if along else .20,1.36,.06)
 # Furniture is built by role from the shared prop grammar; footprints match the blueprint.
 for p in b['props']:
-    x,z=p['at'];k=p['kind'];studio=p.get('variant')=='studio'
+    x,z=p['at'];k=p['kind'];studio=p.get('variant')=='studio';rotation=(x,z,math.radians(p.get('rotation',0))) if p.get('rotation',0) else None
     def base(w,d,control=False):
         panel=art('console_panel' if control else 'bench_panel','cabinet');surface=art('console_top' if control else 'worktop','counter')
         if studio:
             panel='studio_console' if control else 'studio_bench';surface=panel
-        outlined(panel,x,z,w,d,.08,.74,'cap');box('counter' if studio else surface,x,z,w+.06,d+.06,.82,.09,surface if studio else None)
+        if refined and k=='bench':
+            # Twin pedestal drawers, open knee-space, slim back rail, physical handles.
+            for dx in (-w*.32,w*.32):
+                chamfered(panel,x+dx,z,w*.31,d*.84,.08,.70,'cap',.045)
+                for H in (.30,.52,.72):box('ink',x+dx,z+d*.43,w*.16,.04,H,.032)
+                for dz in (-d*.35,d*.35):box('cap',x+dx,z+dz,w*.25,.11,0,.09)
+            box('cap',x,z-d*.40,w*.67,.09,.53,.25)
+            chamfered('counter',x,z,w,d,.78,.13,surface,.055)
+        elif refined and k=='console':
+            chamfered(panel,x,z,w*.89,d*.88,.08,.68,'cap',.10)
+            box('ink',x,z,w*.75,d*.79,.02,.08)
+            sloped_top(surface,x,z,w,d,.79,.10,.18)
+            for dx in (-w*.37,w*.37):box('cap',x+dx,z+d*.43,.11,.04,.19,.48)
+        else:
+            outlined(panel,x,z,w,d,.08,.74,'cap');box('counter' if studio else surface,x,z,w+.06,d+.06,.82,.09,surface if studio else None)
         # Chamfered-looking edging and toe-kick under the illustrated front panel.
-        box('ink',x,z,w-.06,d-.04,.025,.115)
-        if inked:
+        if not (refined and k=='bench'):box('ink',x,z,w-.06,d-.04,.025,.115)
+        if inked and not (refined and k=='bench'):
             for zz in (z-d/2,z+d/2):box('cap',x,zz,w,.035,.77,.055)
     def monitor(dx=0,dz=0):
         cylinder('armor',x+dx,z+dz,.15,.91,.24,n=12)
         outlined('armor',x+dx,z+dz-.05,.68,.16,1.13,.46,'cap',.025)
         box('screen',x+dx,z+dz+.04,.60,.025,1.18,.35)
+        if refined:
+            box('ink',x+dx,z+dz-.17,.038,.12,.94,.15)
+            box('ink',x+dx,z+dz-.25,.038,.17,.92,.025)
+            box('lamp_green',x+dx+.24,z+dz+.057,.032,.03,1.19,.025)
     if k=='bench':
         base(3,1.25)
         for dx in (-.95,-.63,-.31):
@@ -87,7 +127,13 @@ for p in b['props']:
     elif k=='cabinet':
         outlined(art('bench_panel','cabinet'),x,z,1.25,1.5,0,1.6,'cap');box('hazard',x,z+.76,1.12,.025,1.34,.16)
     elif k=='locker':
-        for dx in (-.37,.37):outlined('studio_locker' if studio else art('locker_panel','armor'),x+dx,z,.73,.85,0,1.55,'studio_locker' if studio else 'cap');box('cap',x+dx+.2,z+.43,.06,.04,.75,.38)
+        for dx in (-.37,.37):
+            mat='studio_locker' if studio else art('locker_panel','armor')
+            if refined:
+                chamfered(mat,x+dx,z,.73,.85,.07,1.48,mat if studio else 'cap',.045);box('ink',x+dx,z,.68,.75,.01,.11)
+                for H in (1.08,1.15,1.22):box('cap',x+dx,z+.428,.41,.028,H,.024)
+                box('ink',x+dx+.20,z+.44,.10,.04,.71,.38);box('counter',x+dx+.20,z+.469,.045,.035,.76,.28)
+            else:outlined(mat,x+dx,z,.73,.85,0,1.55,mat if studio else 'cap');box('cap',x+dx+.2,z+.43,.06,.04,.75,.38)
     elif k=='console':
         base(2.8,1.25,True);monitor(-.72,-.27);monitor(0,-.27);monitor(.72,-.27)
         for i in range(7):box('lamp_green' if i%3 else 'lamp_amber',x-.8+i*.24,z+.25,.10,.14,.915,.045)
@@ -143,18 +189,75 @@ for p in b['props']:
             cylinder('armor',x+1.0,z+dz,.25,.30,1.28,n=12,r_top=.20);cylinder('lamp_amber',x+1.0,z+dz,.23,1.56,.05,n=12)
         cylinder('ink',x-.54,z,.50,1.35,.13,n=16);cylinder('containment_top' if inked else 'hazard',x-.54,z,.43,1.48,.08,n=16)
         for dx in (-.94,-.50,-.06):box('lamp_amber',x+dx,z+.85,.14,.08,.89,.13)
+    elif k=='waiting_seat':
+        for dx in (-.92,.92):
+            for dz in (-.23,.23):box('cap',x+dx,z+dz,.085,.085,0,.42)
+        for dx in (-.68,0,.68):
+            chamfered('armor',x+dx,z,.62,.58,.42,.13,'cap',.07);chamfered('armor',x+dx,z-.26,.62,.17,.55,.40,'cap',.055)
+        for dx in (-1.02,1.02):box('ink',x+dx,z,.07,.59,.50,.14)
+    elif k=='chair':
+        cylinder('ink',x,z,.22,0,.12,n=12)
+        for dx,dz in [(-.26,-.24),(.26,-.24),(-.26,.24),(.26,.24)]:box('cap',x+dx,z+dz,.065,.065,.02,.36)
+        chamfered('armor',x,z,.57,.52,.38,.13,'cap',.05);chamfered('armor',x,z-.25,.54,.12,.50,.43,'cap',.055)
+    elif k=='sink':
+        chamfered('cabinet',x,z,1.9,.87,.07,.75,'counter',.06)
+        chamfered('counter',x,z,2.0,.95,.82,.12,'counter',.07)
+        for dx in (-.49,.49):
+            chamfered('cap',x+dx,z,.65,.57,.94,.035,'ink',.065)
+            cylinder('counter',x+dx,z-.24,.045,.95,.31,n=10);box('counter',x+dx,z-.10,.075,.28,1.23,.06)
+            cylinder('ink',x+dx,z,.06,.984,.015,n=12)
+        box('paper',x+.79,z+.14,.22,.25,.945,.05)
+    elif k=='shelf':
+        for dx in (-1.03,1.03):
+            for dz in (-.39,.39):box('cap',x+dx,z+dz,.085,.085,.04,1.65)
+        for H in (.16,.80,1.49):
+            chamfered('armor',x,z,2.20,.90,H,.075,'cap',.035)
+            for dx in (-.69,0,.69):
+                if (int((x+z)*10)+round(H*10)+int(dx*5))%3:
+                    chamfered('cabinet',x+dx,z,.52,.60,H+.09,.36 if H<1 else .26,'paper',.035)
+                    box('cap',x+dx,z+.31,.26,.018,H+.24,.055)
+                else:
+                    for X in (-.16,.16):cylinder('sample',x+dx+X,z,.13,H+.08,.24,n=10);cylinder('cap',x+dx+X,z,.14,H+.32,.04,n=10)
+    elif k=='crate':
+        chamfered('cabinet',x,z,1.25,.95,0,.58,'hazard',.05)
+        for dx in (-.42,.42):box('armor',x+dx,z,.08,.95,.56,.075)
+        box('paper',x,z+.48,.58,.022,.20,.18)
+        box('ink',x,z+.495,.24,.018,.31,.035)
+    elif k=='stretcher':
+        for dx in (-.83,.83):
+            for dz in (-.36,.36):cylinder('ink',x+dx,z+dz,.085,.015,.21,n=10);box('cap',x+dx,z+dz,.085,.085,.19,.50)
+        chamfered('armor',x,z,2.15,.94,.65,.12,'cap',.065);chamfered('paper',x,z,1.99,.87,.77,.14,'counter',.09)
+        chamfered('paper',x-.70,z,.44,.68,.91,.10,'paper',.08)
+        for dz in (-.44,.44):box('cap',x+.24,z+dz,1.1,.065,.93,.12)
+    elif k=='waste':
+        cylinder('armor',x,z,.24,.02,.51,n=12,r_top=.25);cylinder('cap',x,z,.25,.53,.035,n=12);box('hazard',x,z+.245,.28,.021,.24,.12)
+    elif k=='tool_rack':
+        chamfered('armor',x,z,1.5,.7,.04,.73,'counter',.045)
+        box('cap',x,z-.29,1.47,.13,.78,.9)
+        for j in range(7):
+            xx=x-.60+j*.20;box('ink',xx,z-.20,.045,.055,1.03,.30+(j%3)*.07)
+            cylinder('hazard',xx,z-.15,.044,1.01,.08,n=8)
+        for dx in (-.43,0,.43):box('counter',x+dx,z+.06,.25,.32,.79,.035)
+    elif k=='rail':
+        for dx in (-1.05,0,1.05):box('cap',x+dx,z,.16,.19,0,.87)
+        box('hazard',x,z,2.40,.15,.70,.16)
+        box('ink',x,z,2.40,.10,.40,.09)
     elif k=='containment':
         cylinder('armor',x,z,1.90,0,.22,n=12,top='hazard');cylinder('ink',x,z,1.54,.22,.10,n=16);cylinder('cap',x,z,1.30,.32,.20,n=16)
         for dx,dz in [(-1.22,-1.22),(1.22,-1.22),(-1.22,1.22),(1.22,1.22)]:
             cylinder('armor',x+dx,z+dz,.15,.22,1.8,n=10);cylinder('lamp_blue',x+dx,z+dz,.18,1.88,.12,n=10)
         cylinder('ink',x,z,.66,.52,.18,n=20);cylinder('sample',x,z,.5,.70,1.0,n=20,r_top=.43,top='sample');cylinder('cap',x,z,.52,1.70,.18,n=20)
         cylinder('lamp_blue',x,z,.34,1.88,.06,n=20);cylinder('armor',x,z,1.14,2.05,.16,n=16,r_top=.93,top=art('containment_top','hazard'))
+        if refined:
+            for a in (0,math.pi/2,math.pi,3*math.pi/2):
+                dx,dz=1.2*math.cos(a),1.2*math.sin(a);box('cap',x+dx,z+dz,.26,.22,.30,.28);cylinder('ink',x+dx,z+dz,.095,.57,.20,n=8)
         for i in range(8):
             a=i*math.pi/4;cylinder('lamp_amber',x+1.7*math.cos(a),z+1.7*math.sin(a),.09,.23,.08,n=8)
+rotation=None
 # Hidden roof implied, emitters placed at the visible thin overhead fixtures; no poles.
 lights=[]
 for l in b['lights']:
-    x,z=l['at'];box('armor',x,z,1.15,.25,2.55,.12);box('lamp_blue' if l['color']=='#9acfff' else 'lamp_amber' if l['color']=='#e9b474' else 'lamp_white',x,z,1.04,.19,2.51,.045)
+    x,z=l['at'];box('counter' if refined else 'armor',x,z,.82 if refined else 1.15,.19 if refined else .25,2.55,.10 if refined else .12);box('lamp_blue' if l['color']=='#9acfff' else 'lamp_amber' if l['color']=='#e9b474' else 'lamp_white',x,z,.79 if refined else 1.04,.15 if refined else .19,2.51,.045)
     lights.append({'position':[x,2.49,z],'color':l['color'],'energy':l['energy'],'range':l['range'],'kind':'omni','rotation':[-90,0,0],'angle':65,'shadow':True,'attenuation':1.1})
 materials={}
 colors={'ink':(.025,.035,.042),'cap':(.16,.20,.21),'sample':(.14,.59,.50),'lamp_green':(.20,.90,.52),'lamp_blue':(.35,.68,1),'lamp_amber':(1,.57,.12),'lamp_white':(.8,.95,1),'paper':(.66,.57,.42),'grate':(.22,.28,.30)}
@@ -172,7 +275,7 @@ for name,(verts,faces,uvs) in batches.items():
     ob=bpy.data.objects.new(name,mesh);scene.collection.objects.link(ob);mesh.materials.append(m)
 # Export geometry prior to adding preview cameras/lights (runtime builds real lights from metadata).
 path=out/(b['slug']+'.glb');assert 'FINISHED' in bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',export_cameras=False,export_lights=False,export_yup=True,export_image_format='AUTO')
-raw=path.read_bytes();m={'format':'virtual-tabletop','version':1,'name':b['name'],'bounds':[W/2,D/2],'spawn':b['spawn'],'boxes':[],'obstacles':b['obstacles'],'lighting':{'background_color':'#11191f','ambient_color':'#c4d5d9','ambient_energy':.65,'sun_energy':0,'indoor':True,'quality':'balanced','local_lights':lights},'glb':base64.b64encode(raw).decode()}
+raw=path.read_bytes();m={'format':'virtual-tabletop','version':1,'name':b['name'],'bounds':[W/2,D/2],'spawn':b['spawn'],'boxes':[],'obstacles':b['obstacles'],'lighting':{'background_color':'#11191f','ambient_color':'#c4d5d9','ambient_energy':.53 if refined else .65,'sun_energy':0,'indoor':True,'quality':'balanced','local_lights':lights},'glb':base64.b64encode(raw).decode()}
 scene_path=out/(b['slug']+'.vscene');scene_path.write_text(json.dumps(m,ensure_ascii=False,separators=(',',':')))
 # Round-trip actual exported GLB before rendering, to ensure preview is of delivered asset.
 for ob in list(scene.objects):bpy.data.objects.remove(ob,do_unlink=True)

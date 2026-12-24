@@ -19,6 +19,16 @@ class BlueprintTests(unittest.TestCase):
         self.assertTrue(all(w['reached'] for w in r['waypoints']))
         b['art']='classic'
         with self.assertRaisesRegex(ValueError,'variant'):compile_blueprint(b)
+    def test_refined_sectors(self):
+        expected={'entrance':40,'lab_inked':37,'heavy':48}
+        for sector,count in expected.items():
+            p=Path(__file__).with_name(sector+'_refined.json');b=json.loads(p.read_text());r=compile_blueprint(b)
+            self.assertEqual(len(r['props']),count);self.assertTrue(all(w['reached'] for w in r['waypoints']))
+            self.assertTrue(any(x.get('rotation')==90 for x in r['props']))
+            self.assertTrue(any(x.get('variant')=='studio' for x in r['props']))
+    def test_invalid_rotation(self):
+        b=copy.deepcopy(BASE);b['props'][0]['rotation']=45
+        with self.assertRaisesRegex(ValueError,'right angle'):compile_blueprint(b)
     def test_invalid_art_profile(self):
         b=copy.deepcopy(BASE);b['art']='not-a-profile'
         with self.assertRaisesRegex(ValueError,'profile'):compile_blueprint(b)

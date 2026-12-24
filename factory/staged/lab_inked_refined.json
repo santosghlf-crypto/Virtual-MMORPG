@@ -1,0 +1,564 @@
+{
+  "version": 1,
+  "name": "02 | Laboratório C-07",
+  "slug": "02_Laboratorio_C07_Refinado",
+  "seed": 822,
+  "brief": "Ala de análise de amostras: entrada por descontaminação, laboratório de pesquisa, observação e câmara selada. A geometria conta a história; nenhuma criatura ou revelação narrativa é imposta. Revisao por clusters funcionais, arte Studio B e geometrias de mobilia detalhadas.",
+  "size": [
+    24,
+    20
+  ],
+  "spawn": [
+    0,
+    8
+  ],
+  "rooms": [
+    {
+      "id": "lab",
+      "label": "ANALISE C-07",
+      "rect": [
+        -11.6,
+        -9.6,
+        -2,
+        3
+      ],
+      "color": "#788782",
+      "waypoint": [
+        -6,
+        -1
+      ]
+    },
+    {
+      "id": "decon",
+      "label": "DESCONTAMINACAO",
+      "rect": [
+        -11.6,
+        3,
+        -2,
+        9.6
+      ],
+      "color": "#7d8880",
+      "waypoint": [
+        -6,
+        6
+      ]
+    },
+    {
+      "id": "corridor",
+      "label": "ACESSO CONTROLADO",
+      "rect": [
+        -2,
+        -9.6,
+        2,
+        9.6
+      ],
+      "color": "#4e6064",
+      "waypoint": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment",
+      "label": "AMOSTRA 07",
+      "rect": [
+        2,
+        -9.6,
+        11.6,
+        0
+      ],
+      "color": "#5e6d73",
+      "waypoint": [
+        6,
+        -2
+      ]
+    },
+    {
+      "id": "control",
+      "label": "OBSERVACAO",
+      "rect": [
+        2,
+        0,
+        11.6,
+        9.6
+      ],
+      "color": "#69766e",
+      "waypoint": [
+        6,
+        4
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -9.7,
+      "from": -11.8,
+      "to": 11.8,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 9.7,
+      "from": -11.8,
+      "to": 11.8,
+      "doors": [
+        [
+          0,
+          2.8
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -11.7,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 11.7,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": -2,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": [
+        [
+          -2.7,
+          2.6
+        ],
+        [
+          6,
+          2.6
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": 2,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": [
+        [
+          -2.5,
+          2.6
+        ],
+        [
+          5,
+          2.6
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 3,
+      "from": -11.7,
+      "to": -2,
+      "doors": [
+        [
+          -6.7,
+          2.4
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 0,
+      "from": 2,
+      "to": 11.7,
+      "doors": [
+        [
+          8.5,
+          2.4
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "bench",
+      "at": [
+        -8.9,
+        -7.8
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "microscope",
+      "at": [
+        -5.1,
+        -7.8
+      ]
+    },
+    {
+      "kind": "sink",
+      "at": [
+        -10.2,
+        -4.6
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -10.5,
+        -2.2
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "island",
+      "at": [
+        -7.1,
+        -3.9
+      ]
+    },
+    {
+      "kind": "chair",
+      "at": [
+        -7.1,
+        -2.7
+      ]
+    },
+    {
+      "kind": "cart",
+      "at": [
+        -4.1,
+        -3.7
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "sample_rack",
+      "at": [
+        -4.0,
+        -0.6
+      ]
+    },
+    {
+      "kind": "bench",
+      "at": [
+        -8.8,
+        1.2
+      ],
+      "rotation": 180,
+      "variant": "studio"
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        -10.8,
+        0.1
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "waste",
+      "at": [
+        -6.9,
+        0.9
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -3.3,
+        1.9
+      ]
+    },
+    {
+      "kind": "decon",
+      "at": [
+        -9.0,
+        6.1
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -10.6,
+        8.8
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -8.8,
+        8.8
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "sink",
+      "at": [
+        -4.1,
+        8.8
+      ]
+    },
+    {
+      "kind": "stretcher",
+      "at": [
+        -4.3,
+        4.8
+      ]
+    },
+    {
+      "kind": "waste",
+      "at": [
+        -6.0,
+        8.8
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -10.7,
+        3.9
+      ]
+    },
+    {
+      "kind": "containment",
+      "at": [
+        7,
+        -6
+      ]
+    },
+    {
+      "kind": "server",
+      "at": [
+        10.4,
+        -8.4
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "console",
+      "at": [
+        3.5,
+        -5.7
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "chair",
+      "at": [
+        4.7,
+        -5.7
+      ]
+    },
+    {
+      "kind": "cabinet",
+      "at": [
+        10.0,
+        -2.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "cart",
+      "at": [
+        7.2,
+        -2.2
+      ]
+    },
+    {
+      "kind": "rail",
+      "at": [
+        5.4,
+        -3.6
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        3.35,
+        -8.4
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        6.5,
+        1.8
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "console",
+      "at": [
+        9.5,
+        1.8
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "chair",
+      "at": [
+        6.5,
+        3.0
+      ]
+    },
+    {
+      "kind": "chair",
+      "at": [
+        9.5,
+        3.0
+      ]
+    },
+    {
+      "kind": "desk",
+      "at": [
+        8.5,
+        7.3
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "waiting_seat",
+      "at": [
+        3.3,
+        7.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "locker",
+      "at": [
+        10.2,
+        8.4
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "server",
+      "at": [
+        10.5,
+        5.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "waste",
+      "at": [
+        3.3,
+        2.0
+      ]
+    },
+    {
+      "kind": "archive",
+      "at": [
+        5.8,
+        8.8
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -7.8,
+        -4.4
+      ],
+      "color": "#e0f2f2",
+      "energy": 2.05,
+      "range": 10
+    },
+    {
+      "at": [
+        -7.3,
+        6.5
+      ],
+      "color": "#d1eece",
+      "energy": 1.75,
+      "range": 8
+    },
+    {
+      "at": [
+        0,
+        5.5
+      ],
+      "color": "#c2d9e9",
+      "energy": 1.6,
+      "range": 9
+    },
+    {
+      "at": [
+        0,
+        -5.5
+      ],
+      "color": "#e9b474",
+      "energy": 1.44,
+      "range": 9
+    },
+    {
+      "at": [
+        7,
+        -5.7
+      ],
+      "color": "#9acfff",
+      "energy": 2.13,
+      "range": 10
+    },
+    {
+      "at": [
+        7,
+        4.8
+      ],
+      "color": "#d4f2d0",
+      "energy": 1.82,
+      "range": 9
+    }
+  ],
+  "art": "studio",
+  "refined": true,
+  "marks": [
+    {
+      "at": [
+        -7.0,
+        -4.2
+      ],
+      "size": [
+        5.6,
+        4.6
+      ],
+      "label": "ANALISE",
+      "color": "#b9a36c",
+      "hatch": true
+    },
+    {
+      "at": [
+        7,
+        -6
+      ],
+      "size": [
+        4.8,
+        4.8
+      ],
+      "label": "AREA CONTROLADA",
+      "color": "#b9a36c",
+      "hatch": true
+    },
+    {
+      "at": [
+        7.8,
+        2.3
+      ],
+      "size": [
+        6.0,
+        3.3
+      ],
+      "label": "OBSERVACAO",
+      "color": "#b9a36c",
+      "hatch": false
+    }
+  ]
+}

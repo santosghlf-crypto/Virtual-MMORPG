@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "art": "studio",
+  "name": "03 | Contenção pesada",
+  "slug": "03_Contencao_Pesada_Refinado",
+  "seed": 824,
+  "brief": "Ala pesada de contenção experimental, manutenção, sala de observação e energia. Entrada sul pelo C-07, conexão visual por corredores e portas. Revisao por clusters funcionais, arte Studio B e geometrias de mobilia detalhadas.",
+  "size": [
+    34,
+    28
+  ],
+  "spawn": [
+    -2,
+    12
+  ],
+  "rooms": [
+    {
+      "id": "corridor",
+      "label": "ACESSO RESTRITO",
+      "rect": [
+        -4,
+        -13.5,
+        0,
+        13.5
+      ],
+      "color": "#4e626b",
+      "waypoint": [
+        -2,
+        0
+      ]
+    },
+    {
+      "id": "energia",
+      "label": "ENERGIA / HVAC",
+      "rect": [
+        -16.5,
+        -13.5,
+        -4,
+        -5
+      ],
+      "color": "#7a6a60",
+      "waypoint": [
+        -11.5,
+        -8
+      ]
+    },
+    {
+      "id": "manutencao",
+      "label": "MANUTENCAO",
+      "rect": [
+        -16.5,
+        -5,
+        -4,
+        4
+      ],
+      "color": "#777a69",
+      "waypoint": [
+        -11.7,
+        0.6
+      ]
+    },
+    {
+      "id": "triagem",
+      "label": "SUPRIMENTOS",
+      "rect": [
+        -16.5,
+        4,
+        -4,
+        13.5
+      ],
+      "color": "#6e8277",
+      "waypoint": [
+        -9,
+        9.25
+      ]
+    },
+    {
+      "id": "containment",
+      "label": "CAMARA DE CONTENCAO",
+      "rect": [
+        0,
+        -13.5,
+        16.5,
+        5
+      ],
+      "color": "#526b78",
+      "waypoint": [
+        5,
+        -2
+      ]
+    },
+    {
+      "id": "control",
+      "label": "OBSERVACAO / COMANDO",
+      "rect": [
+        0,
+        5,
+        16.5,
+        13.5
+      ],
+      "color": "#687c76",
+      "waypoint": [
+        8,
+        9
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -13.7,
+      "from": -16.7,
+      "to": 16.7,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 13.7,
+      "from": -16.7,
+      "to": 16.7,
+      "doors": [
+        [
+          -2,
+          2.8
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -16.7,
+      "from": -13.7,
+      "to": 13.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 16.7,
+      "from": -13.7,
+      "to": 13.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": -4,
+      "from": -13.7,
+      "to": 13.7,
+      "doors": [
+        [
+          -9,
+          2.7
+        ],
+        [
+          0,
+          2.7
+        ],
+        [
+          9,
+          2.7
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": 0,
+      "from": -13.7,
+      "to": 13.7,
+      "doors": [
+        [
+          -8,
+          3
+        ],
+        [
+          9,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": -5,
+      "from": -16.7,
+      "to": -4,
+      "doors": [
+        [
+          -10.5,
+          2.5
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 4,
+      "from": -16.7,
+      "to": -4,
+      "doors": [
+        [
+          -10.5,
+          2.5
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 5,
+      "from": 0,
+      "to": 16.7,
+      "doors": [
+        [
+          10,
+          3
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "generator",
+      "at": [
+        -13.9,
+        -10.4
+      ]
+    },
+    {
+      "kind": "generator",
+      "at": [
+        -8.4,
+        -10.4
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        -6.0,
+        -6.3
+      ],
+      "rotation": 180,
+      "variant": "studio"
+    },
+    {
+      "kind": "server",
+      "at": [
+        -15.5,
+        -6.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "tool_rack",
+      "at": [
+        -10.1,
+        -6.3
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -12.0,
+        -6.2
+      ]
+    },
+    {
+      "kind": "bench",
+      "at": [
+        -14.7,
+        -2.2
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "tool_rack",
+      "at": [
+        -14.9,
+        1.4
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "sink",
+      "at": [
+        -12.5,
+        2.6
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        -6.0,
+        -2.4
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -7.6,
+        -2.4
+      ]
+    },
+    {
+      "kind": "cart",
+      "at": [
+        -10.8,
+        -0.4
+      ]
+    },
+    {
+      "kind": "waste",
+      "at": [
+        -6.0,
+        2.7
+      ]
+    },
+    {
+      "kind": "island",
+      "at": [
+        -8.7,
+        2.1
+      ]
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        -14.8,
+        6.3
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        -14.8,
+        9.4
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        -14.8,
+        12.0
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "rack",
+      "at": [
+        -11.8,
+        11.5
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -11.8,
+        6.2
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -10.2,
+        6.2
+      ]
+    },
+    {
+      "kind": "decon",
+      "at": [
+        -6.2,
+        11.1
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -6.2,
+        5.3
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "cart",
+      "at": [
+        -10.1,
+        8.3
+      ]
+    },
+    {
+      "kind": "containment",
+      "at": [
+        7.0,
+        -8.7
+      ]
+    },
+    {
+      "kind": "containment",
+      "at": [
+        12.0,
+        -3.0
+      ]
+    },
+    {
+      "kind": "generator",
+      "at": [
+        14.3,
+        -11
+      ]
+    },
+    {
+      "kind": "server",
+      "at": [
+        3.0,
+        -11.5
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        2.0,
+        -5.3
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "chair",
+      "at": [
+        3.2,
+        -5.3
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        15.3,
+        0.7
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "cart",
+      "at": [
+        8.0,
+        -2.9
+      ]
+    },
+    {
+      "kind": "cart",
+      "at": [
+        12.9,
+        1.0
+      ]
+    },
+    {
+      "kind": "rail",
+      "at": [
+        7.0,
+        -5.7
+      ]
+    },
+    {
+      "kind": "rail",
+      "at": [
+        12.0,
+        0.1
+      ]
+    },
+    {
+      "kind": "cabinet",
+      "at": [
+        15.0,
+        3.2
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "rack",
+      "at": [
+        2.0,
+        2.9
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        3.5,
+        6.5
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "console",
+      "at": [
+        7.3,
+        6.5
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "console",
+      "at": [
+        11.1,
+        6.5
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "chair",
+      "at": [
+        3.5,
+        7.7
+      ]
+    },
+    {
+      "kind": "chair",
+      "at": [
+        7.3,
+        7.7
+      ]
+    },
+    {
+      "kind": "chair",
+      "at": [
+        11.1,
+        7.7
+      ]
+    },
+    {
+      "kind": "briefing",
+      "at": [
+        8.2,
+        11.4
+      ]
+    },
+    {
+      "kind": "server",
+      "at": [
+        15.0,
+        9.1
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "server",
+      "at": [
+        15.0,
+        11.1
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "waiting_seat",
+      "at": [
+        2.0,
+        11.1
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "locker",
+      "at": [
+        4.5,
+        12.1
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "waste",
+      "at": [
+        13.9,
+        12.4
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -2,
+        9
+      ],
+      "color": "#b6e1ef",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        -2,
+        -2
+      ],
+      "color": "#ecb275",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        -2,
+        -10
+      ],
+      "color": "#d4c898",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        -10,
+        -9
+      ],
+      "color": "#edb68a",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        -10,
+        0
+      ],
+      "color": "#d1e3b8",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        -10,
+        9
+      ],
+      "color": "#b0e4d2",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        7,
+        -8
+      ],
+      "color": "#8bc7ff",
+      "energy": 2.05,
+      "range": 12
+    },
+    {
+      "at": [
+        12,
+        -3
+      ],
+      "color": "#bfe7de",
+      "energy": 1.82,
+      "range": 10
+    },
+    {
+      "at": [
+        8,
+        9
+      ],
+      "color": "#c8eacb",
+      "energy": 1.67,
+      "range": 10
+    }
+  ],
+  "refined": true,
+  "marks": [
+    {
+      "at": [
+        -11,
+        -10
+      ],
+      "size": [
+        9.6,
+        4.4
+      ],
+      "label": "ENERGIA",
+      "color": "#b9a36c",
+      "hatch": true
+    },
+    {
+      "at": [
+        7,
+        -8.7
+      ],
+      "size": [
+        5.0,
+        5.0
+      ],
+      "label": "POD 01",
+      "color": "#b9a36c",
+      "hatch": true
+    },
+    {
+      "at": [
+        12,
+        -3
+      ],
+      "size": [
+        5.0,
+        5.0
+      ],
+      "label": "POD 02",
+      "color": "#b9a36c",
+      "hatch": true
+    },
+    {
+      "at": [
+        -11,
+        9
+      ],
+      "size": [
+        7.2,
+        7.6
+      ],
+      "label": "LOGISTICA",
+      "color": "#b9a36c",
+      "hatch": false
+    }
+  ]
+}

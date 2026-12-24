@@ -1,0 +1,676 @@
+{
+  "version": 1,
+  "art": "studio",
+  "name": "01 | Entrada e segurança",
+  "slug": "01_Entrada_Seguranca_Refinado",
+  "seed": 823,
+  "brief": "Acesso principal, triagem, segurança e recepção. Corredor transversal e conexão norte para o laboratório C-07. Revisao por clusters funcionais, arte Studio B e geometrias de mobilia detalhadas.",
+  "size": [
+    32,
+    26
+  ],
+  "spawn": [
+    0,
+    11
+  ],
+  "rooms": [
+    {
+      "id": "corredor",
+      "label": "EIXO DE CIRCULACAO",
+      "rect": [
+        -15.5,
+        0,
+        15.5,
+        4
+      ],
+      "color": "#53656a",
+      "waypoint": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "entrada",
+      "label": "ENTRADA / C-07",
+      "rect": [
+        -2.6,
+        4,
+        2.6,
+        12.6
+      ],
+      "color": "#596d73",
+      "waypoint": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "triagem",
+      "label": "TRIAGEM E DECON",
+      "rect": [
+        -15.5,
+        4,
+        -2.6,
+        12.6
+      ],
+      "color": "#858c7a",
+      "waypoint": [
+        -8,
+        8
+      ]
+    },
+    {
+      "id": "recepcao",
+      "label": "RECEPCAO",
+      "rect": [
+        2.6,
+        4,
+        15.5,
+        12.6
+      ],
+      "color": "#7e8270",
+      "waypoint": [
+        9,
+        8
+      ]
+    },
+    {
+      "id": "seguranca",
+      "label": "CENTRAL SEGURANCA",
+      "rect": [
+        -15.5,
+        -12.5,
+        -5,
+        0
+      ],
+      "color": "#657b72",
+      "waypoint": [
+        -10,
+        -4
+      ]
+    },
+    {
+      "id": "briefing",
+      "label": "BRIEFING / LAB C-07",
+      "rect": [
+        -5,
+        -12.5,
+        5,
+        0
+      ],
+      "color": "#727f78",
+      "waypoint": [
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "arquivo",
+      "label": "ARQUIVO / SUPRIMENTO",
+      "rect": [
+        5,
+        -12.5,
+        15.5,
+        0
+      ],
+      "color": "#827668",
+      "waypoint": [
+        7,
+        -5
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -12.7,
+      "from": -15.7,
+      "to": 15.7,
+      "doors": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 12.7,
+      "from": -15.7,
+      "to": 15.7,
+      "doors": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -15.7,
+      "from": -12.7,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 15.7,
+      "from": -12.7,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 0,
+      "from": -15.7,
+      "to": 15.7,
+      "doors": [
+        [
+          -10,
+          3
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          10,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 4,
+      "from": -15.7,
+      "to": -2.6,
+      "doors": [
+        [
+          -9,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 4,
+      "from": 2.6,
+      "to": 15.7,
+      "doors": [
+        [
+          9,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -2.6,
+      "from": 4,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 2.6,
+      "from": 4,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": -5,
+      "from": -12.7,
+      "to": 0,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 5,
+      "from": -12.7,
+      "to": 0,
+      "doors": []
+    }
+  ],
+  "props": [
+    {
+      "kind": "console",
+      "at": [
+        -12.9,
+        -10.3
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "console",
+      "at": [
+        -8.9,
+        -10.3
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "chair",
+      "at": [
+        -12.9,
+        -8.95
+      ]
+    },
+    {
+      "kind": "chair",
+      "at": [
+        -8.9,
+        -8.95
+      ]
+    },
+    {
+      "kind": "server",
+      "at": [
+        -14.3,
+        -6.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "server",
+      "at": [
+        -14.3,
+        -4.6
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "desk",
+      "at": [
+        -7.3,
+        -5.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -14.5,
+        -1.2
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "waste",
+      "at": [
+        -6.1,
+        -1.2
+      ]
+    },
+    {
+      "kind": "briefing",
+      "at": [
+        0,
+        -8
+      ]
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        -3.8,
+        -10.7
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        3.8,
+        -10.7
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "console",
+      "at": [
+        0,
+        -2.0
+      ],
+      "rotation": 180,
+      "variant": "studio"
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -3.6,
+        -1.0
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        13.9,
+        -10.4
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        13.9,
+        -7.0
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "shelf",
+      "at": [
+        13.9,
+        -3.6
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "archive",
+      "at": [
+        7.2,
+        -10.7
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        9.7,
+        -8.9
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        9.7,
+        -5.7
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        10.0,
+        -2.1
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        12.0,
+        -2.1
+      ]
+    },
+    {
+      "kind": "cart",
+      "at": [
+        7.4,
+        -2.0
+      ]
+    },
+    {
+      "kind": "decon",
+      "at": [
+        -9.0,
+        6.4
+      ]
+    },
+    {
+      "kind": "sink",
+      "at": [
+        -13.7,
+        6.3
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -13.9,
+        9.3
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -13.9,
+        11.4
+      ],
+      "rotation": 90,
+      "variant": "studio"
+    },
+    {
+      "kind": "stretcher",
+      "at": [
+        -5.1,
+        10.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "bench",
+      "at": [
+        -10.0,
+        11.3
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "waste",
+      "at": [
+        -12.1,
+        10.1
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -5.0,
+        5.4
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        9.0,
+        6.0
+      ],
+      "rotation": 180,
+      "variant": "studio"
+    },
+    {
+      "kind": "chair",
+      "at": [
+        9.0,
+        7.2
+      ]
+    },
+    {
+      "kind": "desk",
+      "at": [
+        13.2,
+        6.3
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "waiting_seat",
+      "at": [
+        13.9,
+        8.9
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "waiting_seat",
+      "at": [
+        13.9,
+        11.25
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "waiting_seat",
+      "at": [
+        5.0,
+        11.4
+      ]
+    },
+    {
+      "kind": "waiting_seat",
+      "at": [
+        5.1,
+        8.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "waste",
+      "at": [
+        3.4,
+        11.6
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        10.2,
+        11.4
+      ],
+      "variant": "studio"
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        0,
+        9
+      ],
+      "color": "#b7d9ef",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        -9,
+        8
+      ],
+      "color": "#dcead4",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        9,
+        8
+      ],
+      "color": "#ffe0ad",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        -9,
+        2
+      ],
+      "color": "#dce9e9",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        9,
+        2
+      ],
+      "color": "#dce9e9",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        -10,
+        -6
+      ],
+      "color": "#a6e4dc",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        0,
+        -7
+      ],
+      "color": "#efdfbc",
+      "energy": 1.67,
+      "range": 10
+    },
+    {
+      "at": [
+        10,
+        -6
+      ],
+      "color": "#f1ce96",
+      "energy": 1.67,
+      "range": 10
+    }
+  ],
+  "refined": true,
+  "marks": [
+    {
+      "at": [
+        -9,
+        -6
+      ],
+      "size": [
+        6.4,
+        5.2
+      ],
+      "label": "OPERADORES",
+      "color": "#b9a36c",
+      "hatch": true
+    },
+    {
+      "at": [
+        9.5,
+        -7
+      ],
+      "size": [
+        7.8,
+        6
+      ],
+      "label": "ESTOQUE",
+      "color": "#b9a36c",
+      "hatch": false
+    },
+    {
+      "at": [
+        9,
+        7.8
+      ],
+      "size": [
+        5.8,
+        5.2
+      ],
+      "label": "ATENDIMENTO",
+      "color": "#b9a36c",
+      "hatch": false
+    },
+    {
+      "at": [
+        -9,
+        8
+      ],
+      "size": [
+        6.2,
+        5.6
+      ],
+      "label": "TRIAGEM",
+      "color": "#b9a36c",
+      "hatch": true
+    }
+  ]
+}
