@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "name": "Ateliê C-07 | Comparação A/B",
+  "slug": "C07_Atelie_Comparacao",
+  "art": "studio",
+  "seed": 963,
+  "brief": "Comparar três móveis completos em duas áreas simétricas, mesma planta e iluminação; esquerda padrão anterior, direita ilustração Inkscape + Brushstroke nas faces do corpo principal.",
+  "size": [
+    20,
+    12
+  ],
+  "spawn": [
+    0,
+    4.5
+  ],
+  "rooms": [
+    {
+      "id": "atual",
+      "label": "A / PADRAO ATUAL",
+      "rect": [
+        -9.6,
+        -5.6,
+        -1,
+        5.6
+      ],
+      "color": "#6a7f78",
+      "waypoint": [
+        -2,
+        4
+      ]
+    },
+    {
+      "id": "studio",
+      "label": "B / INK + BRUSHSTROKE",
+      "rect": [
+        1,
+        -5.6,
+        9.6,
+        5.6
+      ],
+      "color": "#6a7f78",
+      "waypoint": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "corridor",
+      "label": "COMPARE E GIRE",
+      "rect": [
+        -1,
+        -5.6,
+        1,
+        5.6
+      ],
+      "color": "#556a70",
+      "waypoint": [
+        0,
+        0
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -5.7,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 5.7,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": [
+        [
+          0,
+          2.5
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -9.7,
+      "from": -5.7,
+      "to": 5.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 9.7,
+      "from": -5.7,
+      "to": 5.7,
+      "doors": []
+    }
+  ],
+  "props": [
+    {
+      "kind": "bench",
+      "at": [
+        -5,
+        -3
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        -5,
+        0
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -5,
+        3
+      ]
+    },
+    {
+      "kind": "bench",
+      "at": [
+        5,
+        -3
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "console",
+      "at": [
+        5,
+        0
+      ],
+      "variant": "studio"
+    },
+    {
+      "kind": "locker",
+      "at": [
+        5,
+        3
+      ],
+      "variant": "studio"
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -6.7,
+        -3
+      ],
+      "color": "#e3e6d5",
+      "energy": 2.2,
+      "range": 7
+    },
+    {
+      "at": [
+        3.3,
+        -3
+      ],
+      "color": "#e3e6d5",
+      "energy": 2.2,
+      "range": 7
+    },
+    {
+      "at": [
+        -6.7,
+        0
+      ],
+      "color": "#e3e6d5",
+      "energy": 2.2,
+      "range": 7
+    },
+    {
+      "at": [
+        3.3,
+        0
+      ],
+      "color": "#e3e6d5",
+      "energy": 2.2,
+      "range": 7
+    },
+    {
+      "at": [
+        -6.7,
+        3
+      ],
+      "color": "#e3e6d5",
+      "energy": 2.2,
+      "range": 7
+    },
+    {
+      "at": [
+        3.3,
+        3
+      ],
+      "color": "#e3e6d5",
+      "energy": 2.2,
+      "range": 7
+    }
+  ]
+}

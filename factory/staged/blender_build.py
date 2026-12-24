@@ -3,23 +3,27 @@ import bpy,sys,json,math,base64,hashlib,struct
 from pathlib import Path
 from collections import defaultdict
 from mathutils import Vector
-out=Path(sys.argv[sys.argv.index('--')+1]).resolve(); b=json.loads((out/'compiled.json').read_text()); inked=b.get('art')=='inked'
+out=Path(sys.argv[sys.argv.index('--')+1]).resolve(); b=json.loads((out/'compiled.json').read_text()); inked=b.get('art') in ('inked','studio')
 def art(new,old):return new if inked else old
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene; batches=defaultdict(lambda:[[],[],[]]); W,D=b['size']
 def V(x,y,z):return (x,-z,y)
 def face(mat,pts,uv=None):
     v,f,t=batches[mat];i=len(v);v.extend(V(*p) for p in pts);f.append(tuple(range(i,i+len(pts))));t.append(uv or [(0,1),(0,0),(1,0),(1,1)][:len(pts)])
+def atlas_uv(mat,face,uv):
+    if not mat.startswith('studio_'):return uv
+    # Map local upright UVs to the six-face 3x2 vector/brush atlas with texel guard.
+    return [((face%3+(3+u*378)/384)/3,(1-face//3+(3+v*378)/384)/2) for u,v in uv]
 def box(mat,x,z,w,d,y,h,top=None):
     a,c=x-w/2,z-d/2;e,g=x+w/2,z+d/2;u=y+h
-    face(top or mat,[(a,u,c),(a,u,g),(e,u,g),(e,u,c)])
+    face(top or mat,[(a,u,c),(a,u,g),(e,u,g),(e,u,c)],atlas_uv(top or mat,4,[(0,1),(0,0),(1,0),(1,1)]))
     # Each illustrated face reads upright when viewed from outside; normals point out.
     side=[(0,0),(1,0),(1,1),(0,1)]
-    face(mat,[(e,y,c),(a,y,c),(a,u,c),(e,u,c)],side)
-    face(mat,[(a,y,g),(e,y,g),(e,u,g),(a,u,g)],side)
-    face(mat,[(a,y,c),(a,y,g),(a,u,g),(a,u,c)],side)
-    face(mat,[(e,y,g),(e,y,c),(e,u,c),(e,u,g)],side)
-    face(mat,[(a,y,c),(e,y,c),(e,y,g),(a,y,g)])
+    face(mat,[(e,y,c),(a,y,c),(a,u,c),(e,u,c)],atlas_uv(mat,1,side))
+    face(mat,[(a,y,g),(e,y,g),(e,u,g),(a,u,g)],atlas_uv(mat,0,side))
+    face(mat,[(a,y,c),(a,y,g),(a,u,g),(a,u,c)],atlas_uv(mat,2,side))
+    face(mat,[(e,y,g),(e,y,c),(e,u,c),(e,u,g)],atlas_uv(mat,3,side))
+    face(mat,[(a,y,c),(e,y,c),(e,y,g),(a,y,g)],atlas_uv(mat,5,[(0,0),(1,0),(1,1),(0,1)]))
 def outlined(mat,x,z,w,d,y,h,top=None,line=.034):
     box(mat,x,z,w,d,y,h,top)
     if line:
@@ -52,10 +56,12 @@ for door in b['doorframes']:
         box('lamp_green',x,z,.20 if along else .52,.52 if along else .20,1.36,.06)
 # Furniture is built by role from the shared prop grammar; footprints match the blueprint.
 for p in b['props']:
-    x,z=p['at'];k=p['kind']
+    x,z=p['at'];k=p['kind'];studio=p.get('variant')=='studio'
     def base(w,d,control=False):
         panel=art('console_panel' if control else 'bench_panel','cabinet');surface=art('console_top' if control else 'worktop','counter')
-        outlined(panel,x,z,w,d,.08,.74,'cap');box(surface,x,z,w+.06,d+.06,.82,.09)
+        if studio:
+            panel='studio_console' if control else 'studio_bench';surface=panel
+        outlined(panel,x,z,w,d,.08,.74,'cap');box('counter' if studio else surface,x,z,w+.06,d+.06,.82,.09,surface if studio else None)
         # Chamfered-looking edging and toe-kick under the illustrated front panel.
         box('ink',x,z,w-.06,d-.04,.025,.115)
         if inked:
@@ -81,7 +87,7 @@ for p in b['props']:
     elif k=='cabinet':
         outlined(art('bench_panel','cabinet'),x,z,1.25,1.5,0,1.6,'cap');box('hazard',x,z+.76,1.12,.025,1.34,.16)
     elif k=='locker':
-        for dx in (-.37,.37):outlined(art('locker_panel','armor'),x+dx,z,.73,.85,0,1.55,'cap');box('cap',x+dx+.2,z+.43,.06,.04,.75,.38)
+        for dx in (-.37,.37):outlined('studio_locker' if studio else art('locker_panel','armor'),x+dx,z,.73,.85,0,1.55,'studio_locker' if studio else 'cap');box('cap',x+dx+.2,z+.43,.06,.04,.75,.38)
     elif k=='console':
         base(2.8,1.25,True);monitor(-.72,-.27);monitor(0,-.27);monitor(.72,-.27)
         for i in range(7):box('lamp_green' if i%3 else 'lamp_amber',x-.8+i*.24,z+.25,.10,.14,.915,.045)
@@ -171,7 +177,7 @@ scene_path=out/(b['slug']+'.vscene');scene_path.write_text(json.dumps(m,ensure_a
 # Round-trip actual exported GLB before rendering, to ensure preview is of delivered asset.
 for ob in list(scene.objects):bpy.data.objects.remove(ob,do_unlink=True)
 assert 'FINISHED' in bpy.ops.import_scene.gltf(filepath=str(path))
-scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=32;scene.cycles.use_denoising=False
+scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=20 if b.get('art')=='studio' else 32;scene.cycles.use_denoising=False
 scene.render.resolution_x=1000;scene.render.resolution_y=850;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.render.threads_mode='FIXED';scene.render.threads=3
 scene.world=bpy.data.worlds.new('Preview ambient');scene.world.use_nodes=True;bg=scene.world.node_tree.nodes['Background'];bg.inputs[0].default_value=(.62,.75,.80,1);bg.inputs[1].default_value=.48
 scene.view_settings.view_transform='Standard';scene.view_settings.look='None';scene.view_settings.exposure=-.2
@@ -180,7 +186,8 @@ for i,l in enumerate(lights):
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));scene.collection.objects.link(cam);scene.camera=cam;cam.data.type='ORTHO';cam.data.clip_end=150
 views={}
 span=max(W,D);focus=next((p['at'] for p in b['props'] if p['kind']=='containment'),next((p['at'] for p in b['props'] if p['kind']=='briefing'),[0,0]));fx,fz=focus
-for name,pos,target,scale in [('top',(0,0,span*2),(0,0,0),span*1.13),('iso',(span*.92,-span*1.29,span*1.42),(0,0,0),span*1.30),('opposite',(-span*.92,span*1.29,span*1.42),(0,0,0),span*1.30),('detail',(fx+9,-fz-9,19),(fx,-fz,0),14)]:
+shots=[('top',(0,0,span*2),(0,0,0),span*1.13),('iso',(span*.92,-span*1.29,span*1.42),(0,0,0),span*1.30),('opposite',(-span*.92,span*1.29,span*1.42),(0,0,0),span*1.30),('detail',(fx+9,-fz-9,19),(fx,-fz,0),14)]
+for name,pos,target,scale in shots:
     cam.location=pos;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
     target_file=out/('preview_'+name+'.png');scene.render.filepath=str(target_file);bpy.ops.render.render(write_still=True);views[name]=hashlib.sha256(target_file.read_bytes()).hexdigest()
 (out/'render_provenance.json').write_text(json.dumps({'glb_sha256':hashlib.sha256(raw).hexdigest(),'views':views,'renderer':bpy.app.version_string,'note':'actual reimported GLB; approximate indoor preview lights, not Godot Android'},indent=2))

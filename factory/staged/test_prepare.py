@@ -12,6 +12,13 @@ class BlueprintTests(unittest.TestCase):
                 self.assertTrue(all(w['reached'] for w in r['waypoints']))
                 self.assertLessEqual(len(r['obstacles']),256)
                 self.assertEqual(r['art'],'inked')
+    def test_studio_comparison(self):
+        p=Path(__file__).with_name('studio')/'compare.json';b=json.loads(p.read_text());r=compile_blueprint(b)
+        self.assertEqual(sum(x.get('variant')=='studio' for x in r['props']),3)
+        self.assertEqual(len(r['props']),6)
+        self.assertTrue(all(w['reached'] for w in r['waypoints']))
+        b['art']='classic'
+        with self.assertRaisesRegex(ValueError,'variant'):compile_blueprint(b)
     def test_invalid_art_profile(self):
         b=copy.deepcopy(BASE);b['art']='not-a-profile'
         with self.assertRaisesRegex(ValueError,'profile'):compile_blueprint(b)

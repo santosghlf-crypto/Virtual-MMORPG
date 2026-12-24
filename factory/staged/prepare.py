@@ -11,7 +11,7 @@ def rgb(c):return tuple(int(c[i:i+2],16) for i in (1,3,5))
 def shade(c,v):return tuple(max(0,min(255,i+v)) for i in c)
 def compile_blueprint(b):
     require(b.get('version')==1,'unsupported blueprint')
-    require(b.get('art','classic') in ('classic','inked'),'unsupported art profile')
+    require(b.get('art','classic') in ('classic','inked','studio'),'unsupported art profile')
     require(re.fullmatch(r'[A-Za-z0-9_-]+',b['slug']),'invalid slug')
     W,D=b['size']; require(all(isinstance(v,(int,float)) and math.isfinite(v) and 6<=v<=80 for v in (W,D)),'invalid bounds')
     hx,hz=W/2,D/2;obs=[];segments=[];doors=[]
@@ -38,6 +38,7 @@ def compile_blueprint(b):
         wall(cursor,e)
     for p in b['props']:
         require(p['kind'] in KINDS and point(p['at']),'unknown prop or bad position')
+        require(p.get('variant','classic') in ('classic','studio') and (p.get('variant')!='studio' or (b.get('art')=='studio' and p['kind'] in ('bench','console','locker'))),'invalid studio variant')
         x,z=p['at'];w,d=KINDS[p['kind']];rect=[x-w/2,z-d/2,w,d]
         require(abs(x)+w/2<hx and abs(z)+d/2<hz,'prop outside bounds')
         require(not any(rect[0]<q[0]+q[2] and q[0]<rect[0]+w and rect[1]<q[1]+q[3] and q[1]<rect[1]+d for q in obs),'prop intersects wall/prop: '+p['kind'])
@@ -192,7 +193,7 @@ def paint_inked_material(name,c,seed,out):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('blueprint',type=Path);ap.add_argument('out',type=Path);args=ap.parse_args();b=compile_blueprint(json.loads(args.blueprint.read_text()));args.out.mkdir(parents=True,exist_ok=True);draw_floor(b,args.out)
     for i,(name,c) in enumerate({'wall':(148,157,153),'cabinet':(123,146,139),'armor':(70,83,88),'screen':(31,56,51),'counter':(174,183,171),'hazard':(196,162,68)}.items()):paint_material(name,c,b['seed']+i,args.out)
-    if b.get('art')=='inked':
+    if b.get('art') in ('inked','studio'):
         palette={'bench_panel':(126,148,138),'worktop':(163,178,162),'console_panel':(69,93,86),'console_top':(91,126,111),'containment_top':(74,99,103),'locker_panel':(75,94,97),'machine_panel':(102,98,79),'paper':(184,177,143)}
         for i,(n,c) in enumerate(palette.items()):paint_inked_material(n,c,b['seed']+90+i,args.out)
     (args.out/'compiled.json').write_text(json.dumps(b,ensure_ascii=False,indent=2));print('BLUEPRINT PASS:',len(b['segments']),'wall sections;',b['reachable_cells'],'reachable cells')
