@@ -2,7 +2,7 @@
 import argparse, json, math, random, re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-KINDS={"bench":(3.0,1.25),"microscope":(2.0,1.3),"cabinet":(1.25,1.5),"sample_rack":(1.8,1.0),"decon":(2.5,2.2),"locker":(1.5,.85),"containment":(3.8,3.8),"console":(2.8,1.25),"island":(2.8,1.5),"archive":(2.0,.9),"desk":(2.2,1.35),"rack":(1.25,1.3),"cart":(1.1,.8),"server":(1.5,1.2),"briefing":(3.8,2.2),"generator":(3.1,2.2),"waiting_seat":(2.2,.75),"sink":(2.0,.95),"shelf":(2.2,.9),"stretcher":(2.15,1.0),"crate":(1.25,.95),"chair":(.72,.72),"waste":(.5,.5),"tool_rack":(1.5,.7),"rail":(2.4,.28)}
+KINDS={"bench":(3.0,1.25),"microscope":(2.0,1.3),"cabinet":(1.25,1.5),"sample_rack":(1.8,1.0),"decon":(2.5,2.2),"locker":(1.5,.85),"containment":(3.8,3.8),"console":(2.8,1.25),"island":(2.8,1.5),"archive":(2.0,.9),"desk":(2.2,1.35),"rack":(1.25,1.3),"cart":(1.1,.8),"server":(1.5,1.2),"briefing":(3.8,2.2),"generator":(3.1,2.2),"waiting_seat":(2.2,.75),"sink":(2.0,.95),"shelf":(2.2,.9),"stretcher":(2.15,1.0),"crate":(1.25,.95),"chair":(.72,.72),"waste":(.5,.5),"tool_rack":(1.5,.7),"rail":(2.4,.28),"dune_stall":(4.0,3.0),"dune_crate":(1.5,1.2),"dune_cargo":(3.1,1.8),"dune_rock":(2.3,1.9),"dune_water":(3.2,2.5),"dune_skiff":(6.2,3.0),"dune_pillar":(1.4,1.4),"dune_console":(2.4,1.3),"dune_bench":(2.7,1.0),"dune_throne":(3.4,2.4),"dune_statue":(1.7,1.7),"dune_basin":(4.0,3.4),"dune_relic":(2.1,1.8),"dune_rack":(2.6,1.0),"dune_wind":(2.5,2.5)}
 INK=(22,28,32)
 def require(ok,msg):
     if not ok: raise ValueError(msg)
@@ -15,7 +15,7 @@ def footprint(p):
     return (d,w) if rot in (90,270) else (w,d)
 def compile_blueprint(b):
     require(b.get('version')==1,'unsupported blueprint')
-    require(b.get('art','classic') in ('classic','inked','studio'),'unsupported art profile')
+    require(b.get('art','classic') in ('classic','inked','studio','desert_studio'),'unsupported art profile')
     require(re.fullmatch(r'[A-Za-z0-9_-]+',b['slug']),'invalid slug')
     W,D=b['size']; require(all(isinstance(v,(int,float)) and math.isfinite(v) and 6<=v<=80 for v in (W,D)),'invalid bounds')
     hx,hz=W/2,D/2;obs=[];segments=[];doors=[]

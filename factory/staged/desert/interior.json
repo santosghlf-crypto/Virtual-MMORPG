@@ -1,0 +1,500 @@
+{
+  "version": 1,
+  "art": "desert_studio",
+  "name": "02 | Câmara das Águas",
+  "slug": "02_Camara_das_Aguas",
+  "seed": 4163,
+  "indoor": true,
+  "size": [
+    36,
+    26
+  ],
+  "spawn": [
+    0,
+    10
+  ],
+  "brief": "Interior da fortaleza. Vestíbulo axial, duas galerias de negociação, cisterna cerimonial no centro e sala do conselho ao norte. Iluminacao quente e tecnologia mineral azul-esverdeada. Sem criaturas ou personagens.",
+  "rooms": [
+    {
+      "id": "vestibule",
+      "label": "GALERIA DE ENTRADA",
+      "rect": [
+        -17.5,
+        6,
+        17.5,
+        12.5
+      ],
+      "color": "#96714d",
+      "waypoint": [
+        0,
+        9
+      ]
+    },
+    {
+      "id": "west",
+      "label": "GALERIA OESTE",
+      "rect": [
+        -17.5,
+        -8,
+        -6,
+        6
+      ],
+      "color": "#a48963",
+      "waypoint": [
+        -10,
+        2
+      ]
+    },
+    {
+      "id": "reservoir",
+      "label": "CISTERNA CERIMONIAL",
+      "rect": [
+        -6,
+        -8,
+        6,
+        6
+      ],
+      "color": "#92785c",
+      "waypoint": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "east",
+      "label": "GALERIA LESTE",
+      "rect": [
+        6,
+        -8,
+        17.5,
+        6
+      ],
+      "color": "#a48963",
+      "waypoint": [
+        10,
+        2
+      ]
+    },
+    {
+      "id": "council",
+      "label": "SALA DO CONSELHO",
+      "rect": [
+        -17.5,
+        -12.5,
+        17.5,
+        -8
+      ],
+      "color": "#7c5e44",
+      "waypoint": [
+        0,
+        -9.6
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -12.7,
+      "from": -17.7,
+      "to": 17.7,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 12.7,
+      "from": -17.7,
+      "to": 17.7,
+      "doors": [
+        [
+          0,
+          5
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -17.7,
+      "from": -12.7,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 17.7,
+      "from": -12.7,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": -6,
+      "from": -8,
+      "to": 6,
+      "doors": [
+        [
+          -4,
+          3.0
+        ],
+        [
+          3.5,
+          3.0
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": 6,
+      "from": -8,
+      "to": 6,
+      "doors": [
+        [
+          -4,
+          3.0
+        ],
+        [
+          3.5,
+          3.0
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": -8,
+      "from": -17.7,
+      "to": 17.7,
+      "doors": [
+        [
+          -11,
+          3.0
+        ],
+        [
+          0,
+          4.5
+        ],
+        [
+          11,
+          3.0
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 6,
+      "from": -17.7,
+      "to": -6,
+      "doors": [
+        [
+          -11,
+          3.0
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 6,
+      "from": 6,
+      "to": 17.7,
+      "doors": [
+        [
+          11,
+          3.0
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "dune_pillar",
+      "at": [
+        -4.3,
+        9.1
+      ]
+    },
+    {
+      "kind": "dune_pillar",
+      "at": [
+        4.3,
+        9.1
+      ]
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        -11.2,
+        9.7
+      ]
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        11.2,
+        9.7
+      ]
+    },
+    {
+      "kind": "dune_statue",
+      "at": [
+        -15.1,
+        9.6
+      ]
+    },
+    {
+      "kind": "dune_statue",
+      "at": [
+        15.1,
+        9.6
+      ]
+    },
+    {
+      "kind": "dune_basin",
+      "at": [
+        0,
+        -1.7
+      ]
+    },
+    {
+      "kind": "dune_pillar",
+      "at": [
+        -4.0,
+        -5.8
+      ]
+    },
+    {
+      "kind": "dune_pillar",
+      "at": [
+        4.0,
+        -5.8
+      ]
+    },
+    {
+      "kind": "dune_pillar",
+      "at": [
+        -4.0,
+        3.1
+      ]
+    },
+    {
+      "kind": "dune_pillar",
+      "at": [
+        4.0,
+        3.1
+      ]
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        -12,
+        -5.8
+      ]
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        -12,
+        -1
+      ]
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        -12,
+        4.4
+      ]
+    },
+    {
+      "kind": "dune_crate",
+      "at": [
+        -15.5,
+        -7.0
+      ]
+    },
+    {
+      "kind": "dune_relic",
+      "at": [
+        -15,
+        -3.5
+      ]
+    },
+    {
+      "kind": "dune_console",
+      "at": [
+        -9.2,
+        -4.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "dune_rack",
+      "at": [
+        -15,
+        3.4
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "dune_water",
+      "at": [
+        12,
+        -5.0
+      ]
+    },
+    {
+      "kind": "dune_console",
+      "at": [
+        15,
+        -2.5
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        11,
+        4.7
+      ]
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        8.9,
+        -5.5
+      ]
+    },
+    {
+      "kind": "dune_rack",
+      "at": [
+        15.6,
+        -6.2
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "dune_relic",
+      "at": [
+        9,
+        -1.5
+      ]
+    },
+    {
+      "kind": "dune_crate",
+      "at": [
+        15,
+        4.1
+      ]
+    },
+    {
+      "kind": "dune_throne",
+      "at": [
+        0,
+        -11.2
+      ]
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        -12,
+        -10.6
+      ]
+    },
+    {
+      "kind": "dune_bench",
+      "at": [
+        12,
+        -10.6
+      ]
+    },
+    {
+      "kind": "dune_statue",
+      "at": [
+        -5.2,
+        -10.9
+      ]
+    },
+    {
+      "kind": "dune_statue",
+      "at": [
+        5.2,
+        -10.9
+      ]
+    },
+    {
+      "kind": "dune_console",
+      "at": [
+        -8.1,
+        -11.0
+      ]
+    },
+    {
+      "kind": "dune_console",
+      "at": [
+        8.1,
+        -11.0
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        0,
+        8
+      ],
+      "color": "#ffca85",
+      "energy": 2.1,
+      "range": 10
+    },
+    {
+      "at": [
+        -11,
+        0
+      ],
+      "color": "#f7bd86",
+      "energy": 1.8,
+      "range": 9
+    },
+    {
+      "at": [
+        11,
+        0
+      ],
+      "color": "#b9dacc",
+      "energy": 1.7,
+      "range": 9
+    },
+    {
+      "at": [
+        0,
+        -1.7
+      ],
+      "color": "#8fe3d9",
+      "energy": 2.6,
+      "range": 11
+    },
+    {
+      "at": [
+        -9,
+        -10.1
+      ],
+      "color": "#f1b374",
+      "energy": 2.0,
+      "range": 8
+    },
+    {
+      "at": [
+        9,
+        -10.1
+      ],
+      "color": "#f1b374",
+      "energy": 2.0,
+      "range": 8
+    },
+    {
+      "at": [
+        0,
+        -10.0
+      ],
+      "color": "#ffdc99",
+      "energy": 1.7,
+      "range": 8
+    }
+  ]
+}

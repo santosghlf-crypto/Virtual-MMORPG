@@ -26,7 +26,7 @@ func run() -> void:
 		fail("switch map failed")
 		return
 	var spawn := Vector2(compiled["spawn"][0],compiled["spawn"][1])
-	if stage.stage_sun.visible or stage.stage_local_lights.get_child_count()!=compiled["lights"].size() or not stage.airport.can_walk(spawn):
+	if stage.stage_sun.visible==bool(compiled.get("indoor",true)) or stage.stage_local_lights.get_child_count()!=compiled["lights"].size() or not stage.airport.can_walk(spawn):
 		fail("indoor lighting/spawn failed")
 		return
 	var start := Vector2i(spawn*4)

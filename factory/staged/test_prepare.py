@@ -26,6 +26,13 @@ class BlueprintTests(unittest.TestCase):
             self.assertEqual(len(r['props']),count);self.assertTrue(all(w['reached'] for w in r['waypoints']))
             self.assertTrue(any(x.get('rotation')==90 for x in r['props']))
             self.assertTrue(any(x.get('variant')=='studio' for x in r['props']))
+    def test_desert_blueprints(self):
+        for sector,indoor,count in [('exterior',False,31),('interior',True,32)]:
+            with self.subTest(sector=sector):
+                b=json.loads((Path(__file__).with_name('desert')/(sector+'.json')).read_text());r=compile_blueprint(b)
+                self.assertEqual(r['indoor'],indoor);self.assertEqual(len(r['props']),count)
+                self.assertEqual(len(r['waypoints']),5);self.assertTrue(all(w['reached'] for w in r['waypoints']))
+                self.assertLessEqual(len(r['obstacles']),256)
     def test_invalid_rotation(self):
         b=copy.deepcopy(BASE);b['props'][0]['rotation']=45
         with self.assertRaisesRegex(ValueError,'right angle'):compile_blueprint(b)
