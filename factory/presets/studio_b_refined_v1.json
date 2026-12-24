@@ -1,0 +1,126 @@
+{
+  "id": "studio_b_refined_v1",
+  "version": 1,
+  "status": "user-approved production baseline",
+  "approved_date": "2026-12-24",
+  "scope": "all future Virtual Tabletop scenes; campaign-specific palette and narrative remain separate",
+  "reference": {
+    "campaign": "SCP | Complexo C-07 Refinado",
+    "commit": "54ed32fca7cd275a0ef2f0a067a76838ab3a8ade",
+    "vcampaign_sha256": "8c838da82d71448fc7b6b00630e87cfe644e16dc597c59ade618a0376fb57fd6",
+    "approval": "Gabriel explicitly requested the final refined campaign's pattern as permanent standard.",
+    "reference_evidence": "Actual Godot 4.6 GL Compatibility captures (desktop software renderer); do not infer Android FPS."
+  },
+  "visual_identity": {
+    "product": "illustrated 2.5D narrated tabletop, not generic videogame realism",
+    "surface_art": [
+      "asset-specific authored drawings",
+      "dark ink contours",
+      "localized pigment and hatch",
+      "visible but restrained Brushstroke residual",
+      "face-aligned details and labels",
+      "matte materials, controlled highlights"
+    ],
+    "geometry": [
+      "recognizable role before decoration",
+      "distinct silhouettes, chamfers, inset surfaces, legs and physical functional details",
+      "use simple geometry where appropriate and illustrated surfaces for detail",
+      "avoid generic repeated primitive blocks"
+    ],
+    "palette": "choose per environment and narrative; preserve readable contrast, not a universal SCP palette",
+    "lighting": [
+      "local physical fixtures where suitable",
+      "respect interior vs exterior sun",
+      "control highlight intensity and maintain miniature visibility",
+      "no universal color temperature, no mandatory photorealism",
+      "if shadows are serrated, profile supported mobile renderer settings before promising a fix"
+    ]
+  },
+  "composition": {
+    "architecture_first": true,
+    "functional_clusters": true,
+    "orient_furniture_to_use": true,
+    "room_identity_without_labels": true,
+    "fill_by_function_not_density": true,
+    "clear_token_routes": true,
+    "no_arbitrary_clutter": true,
+    "protect_viewpoints": [
+      "top",
+      "isometric",
+      "opposite",
+      "detail"
+    ],
+    "narrative_rules": [
+      "preserve requested story and focal points",
+      "do not invent characters or story twists",
+      "repeat materials for compatibility not repeated layout"
+    ]
+  },
+  "production": {
+    "authored_blueprint": true,
+    "art_pipeline": [
+      "Inkscape asset-specific SVG artwork",
+      "Blender Studio Brushstroke Tools verified CPU projection per cuboid face",
+      "composite restrained measured pigment residual to albedo",
+      "Blender GLB with embedded atlases and geometry",
+      "VSCENE manifest with collisions and runtime light metadata",
+      "VCAMPAIGN for ordered tabs",
+      "Godot actual import, navigation and renderer capture"
+    ],
+    "surface_scope": "six-face cuboid approach is qualified for bench, console, locker hulls; validate new asset classes/organic meshes with appropriate UV technique; never claim all shapes tested",
+    "renderer": "Godot 4.6 GL Compatibility; no live Brushstroke geometry on Android",
+    "tab_policy": "split large environments into functional stage tabs when useful; preserve independent saves; no automatic travel unless separately implemented",
+    "free_tooling": true,
+    "reuse_existing_approved_art": "prefer exact approved atlas pixels where semantic role matches; do not paste unrelated labels/textures"
+  },
+  "technical_gates": {
+    "vscene_version": 1,
+    "max_scene_bytes": 25165824,
+    "max_glb_bytes": 16777216,
+    "max_embedded_images": 16,
+    "max_texture_dimension_px": 4096,
+    "max_estimated_decoded_texture_mib": 48,
+    "max_triangles_per_stage": 100000,
+    "max_collision_rectangles": 256,
+    "max_nodes": 512,
+    "max_meshes": 256,
+    "max_half_extent_m": 40,
+    "max_campaign_maps": 32,
+    "minimum_reachable_fraction_of_prior_revision": 0.8,
+    "all_required_waypoints_reachable": true,
+    "all_collision_centers_blocked": true,
+    "independent_map_data_preserved": true,
+    "quality_note": "These are current package/factory bounds and a conservative texture-memory gate; passing does not prove Android performance. Change engine constraints only with tests."
+  },
+  "acceptance": {
+    "required": [
+      "exact VSCENE/VCAMPAIGN file, not standalone image",
+      "embedded image decode and provenance",
+      "no external URI or executable scene script",
+      "validate Godot 4.6 import and navigation",
+      "for campaign test ordered tabs and legacy group preservation",
+      "real previews tied to actual GLB hash",
+      "actual Godot Compatibility render capture when feasible",
+      "manual visual inspection before delivery",
+      "distinguish user feedback from device performance"
+    ],
+    "manual_questions": [
+      "Can you recognize each space without labels?",
+      "Do the objects look illustrated rather than like generic textured blocks?",
+      "Do object placement and orientation make functional sense?",
+      "Are token routes and camera views readable?",
+      "Do materials and light have coherent narrative identity?"
+    ],
+    "android_performance": "measure on actual target device, never claim based on CI or software rendering"
+  },
+  "reference_metrics": {
+    "maps": 3,
+    "area_m2": 2264,
+    "props": 125,
+    "required_waypoints": 18,
+    "obstacle_rectangles": 176,
+    "authored_lights": 23,
+    "package_bytes": 10392938,
+    "note": "Reference counts, not required quantities for future worlds."
+  }
+}
