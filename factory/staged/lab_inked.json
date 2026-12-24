@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "name": "02 | Laboratório C-07",
+  "slug": "02_Laboratorio_C07",
+  "seed": 822,
+  "brief": "Ala de análise de amostras: entrada por descontaminação, laboratório de pesquisa, observação e câmara selada. A geometria conta a história; nenhuma criatura ou revelação narrativa é imposta.",
+  "size": [
+    24,
+    20
+  ],
+  "spawn": [
+    0,
+    8
+  ],
+  "rooms": [
+    {
+      "id": "lab",
+      "label": "ANALISE C-07",
+      "rect": [
+        -11.6,
+        -9.6,
+        -2,
+        3
+      ],
+      "color": "#788782",
+      "waypoint": [
+        -5,
+        -1
+      ]
+    },
+    {
+      "id": "decon",
+      "label": "DESCONTAMINACAO",
+      "rect": [
+        -11.6,
+        3,
+        -2,
+        9.6
+      ],
+      "color": "#7d8880",
+      "waypoint": [
+        -6,
+        6
+      ]
+    },
+    {
+      "id": "corridor",
+      "label": "ACESSO CONTROLADO",
+      "rect": [
+        -2,
+        -9.6,
+        2,
+        9.6
+      ],
+      "color": "#4e6064",
+      "waypoint": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment",
+      "label": "AMOSTRA 07",
+      "rect": [
+        2,
+        -9.6,
+        11.6,
+        0
+      ],
+      "color": "#5e6d73",
+      "waypoint": [
+        6,
+        -2
+      ]
+    },
+    {
+      "id": "control",
+      "label": "OBSERVACAO",
+      "rect": [
+        2,
+        0,
+        11.6,
+        9.6
+      ],
+      "color": "#69766e",
+      "waypoint": [
+        6,
+        4
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -9.7,
+      "from": -11.8,
+      "to": 11.8,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 9.7,
+      "from": -11.8,
+      "to": 11.8,
+      "doors": [
+        [
+          0,
+          2.8
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -11.7,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 11.7,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": -2,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": [
+        [
+          -2.7,
+          2.6
+        ],
+        [
+          6,
+          2.6
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": 2,
+      "from": -9.7,
+      "to": 9.7,
+      "doors": [
+        [
+          -2.5,
+          2.6
+        ],
+        [
+          5,
+          2.6
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 3,
+      "from": -11.7,
+      "to": -2,
+      "doors": [
+        [
+          -6.7,
+          2.4
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 0,
+      "from": 2,
+      "to": 11.7,
+      "doors": [
+        [
+          8.5,
+          2.4
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "bench",
+      "at": [
+        -8.9,
+        -7.4
+      ]
+    },
+    {
+      "kind": "bench",
+      "at": [
+        -8.9,
+        0.2
+      ]
+    },
+    {
+      "kind": "microscope",
+      "at": [
+        -4.8,
+        -7.1
+      ]
+    },
+    {
+      "kind": "cabinet",
+      "at": [
+        -10.2,
+        -3.4
+      ]
+    },
+    {
+      "kind": "sample_rack",
+      "at": [
+        -4.1,
+        0.4
+      ]
+    },
+    {
+      "kind": "decon",
+      "at": [
+        -9,
+        6.1
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -4.2,
+        8.5
+      ]
+    },
+    {
+      "kind": "containment",
+      "at": [
+        7,
+        -6
+      ]
+    },
+    {
+      "kind": "cabinet",
+      "at": [
+        10.3,
+        -3.4
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        6.7,
+        1.9
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        9.5,
+        7.5
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        3.6,
+        7.8
+      ]
+    },
+    {
+      "kind": "island",
+      "at": [
+        -7.2,
+        -3.4
+      ]
+    },
+    {
+      "kind": "archive",
+      "at": [
+        -9.8,
+        8.5
+      ]
+    },
+    {
+      "kind": "desk",
+      "at": [
+        8.4,
+        4.8
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        10.35,
+        -8.2
+      ]
+    },
+    {
+      "kind": "cart",
+      "at": [
+        3.8,
+        -6.3
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -7.8,
+        -4.4
+      ],
+      "color": "#e0f2f2",
+      "energy": 2.7,
+      "range": 10
+    },
+    {
+      "at": [
+        -7.3,
+        6.5
+      ],
+      "color": "#d1eece",
+      "energy": 2.3,
+      "range": 8
+    },
+    {
+      "at": [
+        0,
+        5.5
+      ],
+      "color": "#c2d9e9",
+      "energy": 2.1,
+      "range": 9
+    },
+    {
+      "at": [
+        0,
+        -5.5
+      ],
+      "color": "#e9b474",
+      "energy": 1.9,
+      "range": 9
+    },
+    {
+      "at": [
+        7,
+        -5.7
+      ],
+      "color": "#9acfff",
+      "energy": 2.8,
+      "range": 10
+    },
+    {
+      "at": [
+        7,
+        4.8
+      ],
+      "color": "#d4f2d0",
+      "energy": 2.4,
+      "range": 9
+    }
+  ],
+  "art": "inked"
+}

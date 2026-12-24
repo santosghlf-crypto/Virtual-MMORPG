@@ -3,7 +3,8 @@ import bpy,sys,json,math,base64,hashlib,struct
 from pathlib import Path
 from collections import defaultdict
 from mathutils import Vector
-out=Path(sys.argv[sys.argv.index('--')+1]).resolve(); b=json.loads((out/'compiled.json').read_text())
+out=Path(sys.argv[sys.argv.index('--')+1]).resolve(); b=json.loads((out/'compiled.json').read_text()); inked=b.get('art')=='inked'
+def art(new,old):return new if inked else old
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene; batches=defaultdict(lambda:[[],[],[]]); W,D=b['size']
 def V(x,y,z):return (x,-z,y)
@@ -12,11 +13,13 @@ def face(mat,pts,uv=None):
 def box(mat,x,z,w,d,y,h,top=None):
     a,c=x-w/2,z-d/2;e,g=x+w/2,z+d/2;u=y+h
     face(top or mat,[(a,u,c),(a,u,g),(e,u,g),(e,u,c)])
-    face(mat,[(a,y,c),(e,y,c),(e,u,c),(a,u,c)])
-    face(mat,[(e,y,g),(a,y,g),(a,u,g),(e,u,g)])
-    face(mat,[(a,y,g),(a,y,c),(a,u,c),(a,u,g)])
-    face(mat,[(e,y,c),(e,y,g),(e,u,g),(e,u,c)])
-    face(mat,[(a,y,g),(e,y,g),(e,y,c),(a,y,c)])
+    # Each illustrated face reads upright when viewed from outside; normals point out.
+    side=[(0,0),(1,0),(1,1),(0,1)]
+    face(mat,[(e,y,c),(a,y,c),(a,u,c),(e,u,c)],side)
+    face(mat,[(a,y,g),(e,y,g),(e,u,g),(a,u,g)],side)
+    face(mat,[(a,y,c),(a,y,g),(a,u,g),(a,u,c)],side)
+    face(mat,[(e,y,g),(e,y,c),(e,u,c),(e,u,g)],side)
+    face(mat,[(a,y,c),(e,y,c),(e,y,g),(a,y,g)])
 def outlined(mat,x,z,w,d,y,h,top=None,line=.034):
     box(mat,x,z,w,d,y,h,top)
     if line:
@@ -50,8 +53,13 @@ for door in b['doorframes']:
 # Furniture is built by role from the shared prop grammar; footprints match the blueprint.
 for p in b['props']:
     x,z=p['at'];k=p['kind']
-    def base(w,d):
-        outlined('cabinet',x,z,w,d,.08,.74,'counter');box('counter',x,z,w+.06,d+.06,.82,.09)
+    def base(w,d,control=False):
+        panel=art('console_panel' if control else 'bench_panel','cabinet');surface=art('console_top' if control else 'worktop','counter')
+        outlined(panel,x,z,w,d,.08,.74,'cap');box(surface,x,z,w+.06,d+.06,.82,.09)
+        # Chamfered-looking edging and toe-kick under the illustrated front panel.
+        box('ink',x,z,w-.06,d-.04,.025,.115)
+        if inked:
+            for zz in (z-d/2,z+d/2):box('cap',x,zz,w,.035,.77,.055)
     def monitor(dx=0,dz=0):
         cylinder('armor',x+dx,z+dz,.15,.91,.24,n=12)
         outlined('armor',x+dx,z+dz-.05,.68,.16,1.13,.46,'cap',.025)
@@ -71,11 +79,11 @@ for p in b['props']:
             for j in (-1,1):
                 X=x-.56+i*.28;Z=z+j*.18;cylinder('sample',X,Z,.085,1.0,.23,n=10);cylinder('cap',X,Z,.10,1.23,.055,n=10)
     elif k=='cabinet':
-        outlined('cabinet',x,z,1.25,1.5,0,1.6,'cap');box('hazard',x,z+.76,1.12,.025,1.34,.16)
+        outlined(art('bench_panel','cabinet'),x,z,1.25,1.5,0,1.6,'cap');box('hazard',x,z+.76,1.12,.025,1.34,.16)
     elif k=='locker':
-        for dx in (-.37,.37):outlined('armor',x+dx,z,.73,.85,0,1.55,'cap');box('cap',x+dx+.2,z+.43,.06,.04,.75,.38)
+        for dx in (-.37,.37):outlined(art('locker_panel','armor'),x+dx,z,.73,.85,0,1.55,'cap');box('cap',x+dx+.2,z+.43,.06,.04,.75,.38)
     elif k=='console':
-        base(2.8,1.25);monitor(-.72,-.27);monitor(0,-.27);monitor(.72,-.27)
+        base(2.8,1.25,True);monitor(-.72,-.27);monitor(0,-.27);monitor(.72,-.27)
         for i in range(7):box('lamp_green' if i%3 else 'lamp_amber',x-.8+i*.24,z+.25,.10,.14,.915,.045)
     elif k=='decon':
         outlined('armor',x,z,2.3,2.0,0,.16,'grate');
@@ -90,31 +98,51 @@ for p in b['props']:
         outlined('armor',x+.45,z-.22,.92,.57,.91,.22,'cap');box('screen',x+.45,z-.22,.80,.46,1.14,.025)
         for dx in (-.31,0,.31):cylinder('sample',x+.44+dx,z+.36,.085,.92,.27,n=12);cylinder('cap',x+.44+dx,z+.36,.10,1.19,.04,n=12)
     elif k=='archive':
-        outlined('cabinet',x,z,2.0,.9,0,1.4,'cap');box('paper',x,z+.46,1.5,.035,1.14,.16)
+        outlined(art('bench_panel','cabinet'),x,z,2.0,.9,0,1.4,'cap');box('paper',x,z+.46,1.5,.035,1.14,.16)
         for i in range(5):box('ink',x-.60+i*.3,z+.482,.15,.014,1.18,.025)
     elif k=='desk':
         # Open-legged observation desk, with a chair tucked inside the footprint.
         for dx in (-.90,.90):
             for dz in (-.45,.45):box('ink',x+dx,z+dz,.10,.10,0,.78)
-        outlined('counter',x,z,2.2,1.35,.78,.13,'counter');monitor(-.55,-.35);box('paper',x+.46,z+.24,.55,.38,.92,.018)
+        outlined('counter',x,z,2.2,1.35,.78,.13,art('worktop','counter'));monitor(-.55,-.35);box('paper',x+.46,z+.24,.55,.38,.92,.018)
         cylinder('armor',x+.4,z+.41,.22,0,.42,n=12);outlined('armor',x+.4,z+.41,.51,.43,.42,.12);outlined('armor',x+.4,z+.61,.51,.12,.54,.40)
     elif k=='rack':
         for dx in (-.54,.54):
             for dz in (-.54,.54):box('ink',x+dx,z+dz,.09,.09,0,1.72)
         for y in (.18,.85,1.52):
             outlined('armor',x,z,1.22,1.22,y,.09,'cap')
-            for dx in (-.3,.3):outlined('cabinet',x+dx,z,.42,.77,y+.1,.40,'hazard',.023)
+            for dx in (-.3,.3):outlined(art('bench_panel','cabinet'),x+dx,z,.42,.77,y+.1,.40,'hazard',.023)
     elif k=='cart':
         for dx in (-.42,.42):
             for dz in (-.26,.26):cylinder('ink',x+dx,z+dz,.10,0,.13,n=10);box('armor',x+dx,z+dz,.11,.11,.13,.68)
         outlined('counter',x,z,1.1,.8,.25,.07);outlined('counter',x,z,1.1,.8,.80,.08)
         for dx in (-.30,.0,.30):cylinder('sample',x+dx,z,.10,.88,.28,n=10);cylinder('cap',x+dx,z,.11,1.16,.04,n=10)
+    elif k=='server':
+        outlined(art('machine_panel','armor'),x,z,1.50,1.20,0,1.85,'cap',.045)
+        box('screen',x,z+.61,1.24,.025,1.24,.48)
+        for j in range(5):
+            box('ink',x,z+.625,1.24,.035,.24+j*.17,.076);box('lamp_green',x+.48,z+.65,.09,.04,.25+j*.17,.045)
+    elif k=='briefing':
+        # Rounded conference table, chairs within the declared envelope, paper and map screen.
+        for dx in (-1.18,1.18):box('cap',x+dx,z,.20,1.02,0,.76)
+        outlined('counter',x,z,3.05,1.15,.76,.13,art('worktop','counter'),.045)
+        box('paper',x-.66,z,.70,.42,.90,.018);box('paper',x+.61,z,.65,.39,.90,.018)
+        for dx in (-1.0,0,1.0):
+            for sign in (-1,1):
+                zz=z+sign*.88;cylinder('ink',x+dx,zz,.12,0,.36,n=10);outlined('armor',x+dx,zz,.48,.35,.36,.12);box('cap',x+dx,zz+sign*.13,.48,.10,.48,.28)
+    elif k=='generator':
+        outlined(art('machine_panel','armor'),x,z,3.1,2.2,0,.30,'hazard',.04)
+        outlined(art('machine_panel','armor'),x-.54,z,1.85,1.64,.30,1.05,'cap',.04)
+        for dz in (-.63,.63):
+            cylinder('armor',x+1.0,z+dz,.25,.30,1.28,n=12,r_top=.20);cylinder('lamp_amber',x+1.0,z+dz,.23,1.56,.05,n=12)
+        cylinder('ink',x-.54,z,.50,1.35,.13,n=16);cylinder('containment_top' if inked else 'hazard',x-.54,z,.43,1.48,.08,n=16)
+        for dx in (-.94,-.50,-.06):box('lamp_amber',x+dx,z+.85,.14,.08,.89,.13)
     elif k=='containment':
         cylinder('armor',x,z,1.90,0,.22,n=12,top='hazard');cylinder('ink',x,z,1.54,.22,.10,n=16);cylinder('cap',x,z,1.30,.32,.20,n=16)
         for dx,dz in [(-1.22,-1.22),(1.22,-1.22),(-1.22,1.22),(1.22,1.22)]:
             cylinder('armor',x+dx,z+dz,.15,.22,1.8,n=10);cylinder('lamp_blue',x+dx,z+dz,.18,1.88,.12,n=10)
         cylinder('ink',x,z,.66,.52,.18,n=20);cylinder('sample',x,z,.5,.70,1.0,n=20,r_top=.43,top='sample');cylinder('cap',x,z,.52,1.70,.18,n=20)
-        cylinder('lamp_blue',x,z,.34,1.88,.06,n=20);cylinder('armor',x,z,1.14,2.05,.16,n=16,r_top=.93,top='hazard')
+        cylinder('lamp_blue',x,z,.34,1.88,.06,n=20);cylinder('armor',x,z,1.14,2.05,.16,n=16,r_top=.93,top=art('containment_top','hazard'))
         for i in range(8):
             a=i*math.pi/4;cylinder('lamp_amber',x+1.7*math.cos(a),z+1.7*math.sin(a),.09,.23,.08,n=8)
 # Hidden roof implied, emitters placed at the visible thin overhead fixtures; no poles.
@@ -125,7 +153,7 @@ for l in b['lights']:
 materials={}
 colors={'ink':(.025,.035,.042),'cap':(.16,.20,.21),'sample':(.14,.59,.50),'lamp_green':(.20,.90,.52),'lamp_blue':(.35,.68,1),'lamp_amber':(1,.57,.12),'lamp_white':(.8,.95,1),'paper':(.66,.57,.42),'grate':(.22,.28,.30)}
 for name,(verts,faces,uvs) in batches.items():
-    m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;bs=nt.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=.88
+    m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;bs=nt.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=.96 if inked else .88;bs.inputs['Specular IOR Level'].default_value=.12 if inked else .5
     texpath=out/(name+'.png')
     if texpath.exists():
         tex=nt.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(texpath),check_existing=True);tex.image.pack();nt.links.new(tex.outputs['Color'],bs.inputs['Base Color'])
@@ -143,15 +171,16 @@ scene_path=out/(b['slug']+'.vscene');scene_path.write_text(json.dumps(m,ensure_a
 # Round-trip actual exported GLB before rendering, to ensure preview is of delivered asset.
 for ob in list(scene.objects):bpy.data.objects.remove(ob,do_unlink=True)
 assert 'FINISHED' in bpy.ops.import_scene.gltf(filepath=str(path))
-scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=48;scene.cycles.use_denoising=False
-scene.render.resolution_x=1000;scene.render.resolution_y=850;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.render.threads_mode='FIXED';scene.render.threads=4
+scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=32;scene.cycles.use_denoising=False
+scene.render.resolution_x=1000;scene.render.resolution_y=850;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.render.threads_mode='FIXED';scene.render.threads=3
 scene.world=bpy.data.worlds.new('Preview ambient');scene.world.use_nodes=True;bg=scene.world.node_tree.nodes['Background'];bg.inputs[0].default_value=(.62,.75,.80,1);bg.inputs[1].default_value=.48
 scene.view_settings.view_transform='Standard';scene.view_settings.look='None';scene.view_settings.exposure=-.2
 for i,l in enumerate(lights):
-    data=bpy.data.lights.new('Fixture '+str(i),'AREA');data.shape='DISK';data.size=1.1;data.energy=82*l['energy'];hex=l['color'];data.color=tuple(int(hex[j:j+2],16)/255 for j in (1,3,5));ob=bpy.data.objects.new(data.name,data);scene.collection.objects.link(ob);x,y,z=l['position'];ob.location=V(x,y,z)
+    data=bpy.data.lights.new('Fixture '+str(i),'AREA');data.shape='DISK';data.size=1.1;data.energy=(67 if inked else 82)*l['energy'];hex=l['color'];data.color=tuple(int(hex[j:j+2],16)/255 for j in (1,3,5));ob=bpy.data.objects.new(data.name,data);scene.collection.objects.link(ob);x,y,z=l['position'];ob.location=V(x,y,z)
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));scene.collection.objects.link(cam);scene.camera=cam;cam.data.type='ORTHO';cam.data.clip_end=150
 views={}
-for name,pos,target,scale in [('top',(0,0,48),(0,0,0),27),('iso',(22,-31,34),(0,0,0),31),('opposite',(-22,31,34),(0,0,0),31),('detail',(14,9,19),(5.5,4,0),14)]:
+span=max(W,D);focus=next((p['at'] for p in b['props'] if p['kind']=='containment'),next((p['at'] for p in b['props'] if p['kind']=='briefing'),[0,0]));fx,fz=focus
+for name,pos,target,scale in [('top',(0,0,span*2),(0,0,0),span*1.13),('iso',(span*.92,-span*1.29,span*1.42),(0,0,0),span*1.30),('opposite',(-span*.92,span*1.29,span*1.42),(0,0,0),span*1.30),('detail',(fx+9,-fz-9,19),(fx,-fz,0),14)]:
     cam.location=pos;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
     target_file=out/('preview_'+name+'.png');scene.render.filepath=str(target_file);bpy.ops.render.render(write_still=True);views[name]=hashlib.sha256(target_file.read_bytes()).hexdigest()
 (out/'render_provenance.json').write_text(json.dumps({'glb_sha256':hashlib.sha256(raw).hexdigest(),'views':views,'renderer':bpy.app.version_string,'note':'actual reimported GLB; approximate indoor preview lights, not Godot Android'},indent=2))

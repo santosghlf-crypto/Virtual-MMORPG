@@ -5,6 +5,16 @@ BASE=json.loads(Path(__file__).with_name('lab.json').read_text())
 class BlueprintTests(unittest.TestCase):
     def test_pilot(self):
         result=compile_blueprint(BASE);self.assertTrue(all(x['reached'] for x in result['waypoints']));self.assertGreater(result['reachable_cells'],3000)
+    def test_three_campaign_sectors(self):
+        for filename in ('entrance.json','lab_inked.json','heavy.json'):
+            with self.subTest(sector=filename):
+                blueprint=json.loads(Path(__file__).with_name(filename).read_text());r=compile_blueprint(blueprint)
+                self.assertTrue(all(w['reached'] for w in r['waypoints']))
+                self.assertLessEqual(len(r['obstacles']),256)
+                self.assertEqual(r['art'],'inked')
+    def test_invalid_art_profile(self):
+        b=copy.deepcopy(BASE);b['art']='not-a-profile'
+        with self.assertRaisesRegex(ValueError,'profile'):compile_blueprint(b)
     def test_invalid_door(self):
         b=copy.deepcopy(BASE);b['walls'][4]['doors'][0][1]=.1
         with self.assertRaisesRegex(ValueError,'door'):compile_blueprint(b)

@@ -1,0 +1,437 @@
+{
+  "version": 1,
+  "art": "inked",
+  "name": "01 | Entrada e segurança",
+  "slug": "01_Entrada_Seguranca",
+  "seed": 823,
+  "brief": "Acesso principal, triagem, segurança e recepção. Corredor transversal e conexão norte para o laboratório C-07.",
+  "size": [
+    32,
+    26
+  ],
+  "spawn": [
+    0,
+    11
+  ],
+  "rooms": [
+    {
+      "id": "corredor",
+      "label": "EIXO DE CIRCULACAO",
+      "rect": [
+        -15.5,
+        0,
+        15.5,
+        4
+      ],
+      "color": "#53656a",
+      "waypoint": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "entrada",
+      "label": "ENTRADA / C-07",
+      "rect": [
+        -2.6,
+        4,
+        2.6,
+        12.6
+      ],
+      "color": "#596d73",
+      "waypoint": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "triagem",
+      "label": "TRIAGEM E DECON",
+      "rect": [
+        -15.5,
+        4,
+        -2.6,
+        12.6
+      ],
+      "color": "#858c7a",
+      "waypoint": [
+        -8,
+        8
+      ]
+    },
+    {
+      "id": "recepcao",
+      "label": "RECEPCAO",
+      "rect": [
+        2.6,
+        4,
+        15.5,
+        12.6
+      ],
+      "color": "#7e8270",
+      "waypoint": [
+        9,
+        8
+      ]
+    },
+    {
+      "id": "seguranca",
+      "label": "CENTRAL SEGURANCA",
+      "rect": [
+        -15.5,
+        -12.5,
+        -5,
+        0
+      ],
+      "color": "#657b72",
+      "waypoint": [
+        -10,
+        -4
+      ]
+    },
+    {
+      "id": "briefing",
+      "label": "BRIEFING / LAB C-07",
+      "rect": [
+        -5,
+        -12.5,
+        5,
+        0
+      ],
+      "color": "#727f78",
+      "waypoint": [
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "arquivo",
+      "label": "ARQUIVO / SUPRIMENTO",
+      "rect": [
+        5,
+        -12.5,
+        15.5,
+        0
+      ],
+      "color": "#827668",
+      "waypoint": [
+        10,
+        -5
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -12.7,
+      "from": -15.7,
+      "to": 15.7,
+      "doors": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 12.7,
+      "from": -15.7,
+      "to": 15.7,
+      "doors": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -15.7,
+      "from": -12.7,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 15.7,
+      "from": -12.7,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 0,
+      "from": -15.7,
+      "to": 15.7,
+      "doors": [
+        [
+          -10,
+          3
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          10,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 4,
+      "from": -15.7,
+      "to": -2.6,
+      "doors": [
+        [
+          -9,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 4,
+      "from": 2.6,
+      "to": 15.7,
+      "doors": [
+        [
+          9,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -2.6,
+      "from": 4,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 2.6,
+      "from": 4,
+      "to": 12.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": -5,
+      "from": -12.7,
+      "to": 0,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 5,
+      "from": -12.7,
+      "to": 0,
+      "doors": []
+    }
+  ],
+  "props": [
+    {
+      "kind": "decon",
+      "at": [
+        -11,
+        7
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -5,
+        11
+      ]
+    },
+    {
+      "kind": "bench",
+      "at": [
+        -12,
+        11
+      ]
+    },
+    {
+      "kind": "desk",
+      "at": [
+        7,
+        6
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        12,
+        11
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        14,
+        7.5
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        -12,
+        -9
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        -8,
+        -2
+      ]
+    },
+    {
+      "kind": "server",
+      "at": [
+        -14,
+        -3
+      ]
+    },
+    {
+      "kind": "desk",
+      "at": [
+        -8,
+        -8
+      ]
+    },
+    {
+      "kind": "briefing",
+      "at": [
+        0,
+        -8
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        3.5,
+        -2
+      ]
+    },
+    {
+      "kind": "locker",
+      "at": [
+        -3.5,
+        -2
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        13.7,
+        -10.5
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        13.7,
+        -7.5
+      ]
+    },
+    {
+      "kind": "archive",
+      "at": [
+        7.5,
+        -10
+      ]
+    },
+    {
+      "kind": "archive",
+      "at": [
+        7.5,
+        -2
+      ]
+    },
+    {
+      "kind": "cart",
+      "at": [
+        12,
+        -3
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        0,
+        9
+      ],
+      "color": "#b7d9ef",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        -9,
+        8
+      ],
+      "color": "#dcead4",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        9,
+        8
+      ],
+      "color": "#ffe0ad",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        -9,
+        2
+      ],
+      "color": "#dce9e9",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        9,
+        2
+      ],
+      "color": "#dce9e9",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        -10,
+        -6
+      ],
+      "color": "#a6e4dc",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        0,
+        -7
+      ],
+      "color": "#efdfbc",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        10,
+        -6
+      ],
+      "color": "#f1ce96",
+      "energy": 2.2,
+      "range": 10
+    }
+  ]
+}

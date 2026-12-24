@@ -2,7 +2,7 @@
 import argparse, json, math, random, re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-KINDS={"bench":(3.0,1.25),"microscope":(2.0,1.3),"cabinet":(1.25,1.5),"sample_rack":(1.8,1.0),"decon":(2.5,2.2),"locker":(1.5,.85),"containment":(3.8,3.8),"console":(2.8,1.25),"island":(2.8,1.5),"archive":(2.0,.9),"desk":(2.2,1.35),"rack":(1.25,1.3),"cart":(1.1,.8)}
+KINDS={"bench":(3.0,1.25),"microscope":(2.0,1.3),"cabinet":(1.25,1.5),"sample_rack":(1.8,1.0),"decon":(2.5,2.2),"locker":(1.5,.85),"containment":(3.8,3.8),"console":(2.8,1.25),"island":(2.8,1.5),"archive":(2.0,.9),"desk":(2.2,1.35),"rack":(1.25,1.3),"cart":(1.1,.8),"server":(1.5,1.2),"briefing":(3.8,2.2),"generator":(3.1,2.2)}
 INK=(22,28,32)
 def require(ok,msg):
     if not ok: raise ValueError(msg)
@@ -11,6 +11,7 @@ def rgb(c):return tuple(int(c[i:i+2],16) for i in (1,3,5))
 def shade(c,v):return tuple(max(0,min(255,i+v)) for i in c)
 def compile_blueprint(b):
     require(b.get('version')==1,'unsupported blueprint')
+    require(b.get('art','classic') in ('classic','inked'),'unsupported art profile')
     require(re.fullmatch(r'[A-Za-z0-9_-]+',b['slug']),'invalid slug')
     W,D=b['size']; require(all(isinstance(v,(int,float)) and math.isfinite(v) and 6<=v<=80 for v in (W,D)),'invalid bounds')
     hx,hz=W/2,D/2;obs=[];segments=[];doors=[]
@@ -125,8 +126,74 @@ def paint_material(name,c,seed,out):
     if name not in ('screen','hazard'):
         for x,y in ((25,25),(487,25),(25,487),(487,487)):d.ellipse((x-6,y-6,x+6,y+6),fill=INK,outline=shade(c,42),width=2)
     im.save(out/(name+'.png'))
+def paint_inked_material(name,c,seed,out):
+    """Original illustration: broad pigment shapes, dry-brush edges, hand-drawn hatching,
+    form-specific panel drawings. No repeating photo noise or baked directional lighting."""
+    rng=random.Random(seed);im=Image.new('RGB',(512,512),c);d=ImageDraw.Draw(im)
+    def brush(x,y,length,width,color):
+        # Irregular, tapered flat-color brush mark; retains deliberately drawn silhouettes.
+        d.polygon([(x,y),(x+length*.32,y-rng.randint(1,5)),(x+length,y+rng.randint(-5,4)),(x+length*.88,y+width*.65),(x+length*.1,y+width)],fill=color)
+    for j in range(100):
+        x,y=rng.randrange(8,500),rng.randrange(8,500);brush(x,y,rng.randint(30,130),rng.randint(4,16),shade(c,rng.choice([-22,-15,-10,12,20])))
+    # Edge ink wash and broken strokes (local material cues, not cast shadows).
+    d.polygon([(0,0),(512,0),(508,24),(229,18),(0,30)],fill=shade(c,33));d.polygon([(0,475),(248,483),(512,468),(512,512),(0,512)],fill=shade(c,-37))
+    for j in range(55):
+        x,y=rng.randint(15,480),rng.choice([rng.randint(18,68),rng.randint(418,482)])
+        d.line([(x,y),(x+16,y-9),(x+24,y-8)],fill=shade(c,-55),width=rng.choice([1,2,3]))
+    d.rounded_rectangle((8,8,504,504),radius=13,outline=INK,width=8)
+    d.line((24,27,486,24),fill=shade(c,55),width=4);d.line((21,480,490,486),fill=shade(c,-62),width=4)
+    def label(box,text,fg=(220,220,185),bg=(38,50,52),n=29):
+        d.rounded_rectangle(box,radius=7,fill=bg,outline=INK,width=4);d.text((box[0]+12,box[1]+8),text,font=font(n),fill=fg)
+    def panel(box,fill):
+        d.rounded_rectangle(box,radius=10,fill=fill,outline=INK,width=5)
+        x,y,X,Y=box;d.line((x+7,y+8,X-8,y+6),fill=shade(fill,33),width=4)
+    if name=='bench_panel':
+        label((35,42,280,95),'RESEARCH / 07',n=23)
+        for i,y in enumerate((126,255,384)):
+            panel((35,y,477,y+93),shade(c,-9-i*3));d.rounded_rectangle((180,y+20,332,y+37),radius=7,fill=INK);d.line((191,y+24,321,y+24),fill=shade(c,42),width=2)
+        d.polygon([(47,121),(70,121),(51,470),(34,471)],fill=shade(c,28))
+    elif name=='worktop':
+        panel((35,39,478,473),shade(c,8));d.rectangle((57,62,457,95),fill=(83,118,116),outline=INK,width=3)
+        # Hand-drawn sample grid and measurement dashes form part of the surface design.
+        for x in range(80,425,48):d.line((x,112,x,145),fill=(78,105,97),width=3)
+        for j in range(5):d.line((65,380+j*15,220+rng.randrange(18),379+j*15),fill=shade(c,-46),width=3)
+        d.text((311,412),'C-07',font=font(35),fill=shade(c,-46))
+    elif name=='console_panel':
+        panel((43,60,468,455),shade(c,-15));label((73,81,318,137),'OBSERVACAO',n=24)
+        for i in range(5):
+            y=181+i*43;d.rounded_rectangle((70,y,442,y+19),radius=6,fill=(25,37,40),outline=INK,width=2);d.line((75,y+2,435,y+2),fill=shade(c,22),width=2)
+        for x in (87,120,153):d.ellipse((x,417,x+16,433),fill=(123,198,141),outline=INK,width=3)
+    elif name=='console_top':
+        panel((36,40,478,468),(48,66,69));d.rounded_rectangle((52,52,460,233),radius=9,fill=(17,30,32),outline=INK,width=5)
+        for x in range(77,450,42):d.line((x,75,x,212),fill=(45,85,79),width=2)
+        d.line([(70,166),(120,166),(160,112),(200,193),(240,135),(280,166),(330,94),(365,167),(448,166)],fill=(137,223,173),width=5)
+        for i in range(7):
+            x=58+i*56;panel((x,292,x+40,330),(115,150,137));d.rectangle((x+8,298,x+31,307),fill=(180,232,177))
+        d.text((66,391),'SITE // C-07',font=font(29),fill=(172,205,183))
+    elif name=='containment_top':
+        d.ellipse((26,26,486,486),fill=(74,91,95),outline=INK,width=9);d.ellipse((46,46,466,466),outline=(187,148,72),width=14);d.ellipse((123,123,389,389),fill=(39,69,73),outline=INK,width=8)
+        for i in range(12):
+            a=i*math.pi/6; x=256+184*math.cos(a);y=256+184*math.sin(a); d.line((x,y,256+208*math.cos(a),256+208*math.sin(a)),fill=(225,191,117),width=7)
+        d.text((146,228),'C-07',font=font(78),fill=(174,215,195),stroke_width=3,stroke_fill=INK)
+    elif name=='locker_panel':
+        panel((38,36,474,475),shade(c,-12));label((63,60,250,115),'AUTHORIZED',n=20)
+        for i in range(4):d.rounded_rectangle((90,149+i*29,430,162+i*29),radius=6,fill=INK)
+        d.rounded_rectangle((380,272,419,401),radius=7,fill=(29,40,40),outline=INK,width=4);d.line((389,286,389,384),fill=shade(c,50),width=4)
+    elif name=='machine_panel':
+        panel((48,48,464,464),shade(c,-18));label((65,62,380,116),'POWER / CONTAIN',n=24)
+        for i in range(6):
+            x=76+i*68;d.rectangle((x,157,x+34,385),fill=(34,44,48),outline=INK,width=3);d.line((x+5,165,x+5,379),fill=shade(c,42),width=3)
+        for x in (90,422):d.ellipse((x-12,416,x+12,440),fill=(198,156,79),outline=INK,width=3)
+    elif name=='paper':
+        d.rectangle((40,38,472,474),fill=(189,184,149),outline=INK,width=3);d.text((65,63),'RELATORIO 07',font=font(32),fill=(64,70,60));d.line((64,116,448,116),fill=(112,78,56),width=5)
+        for j in range(9):d.line((64,150+j*27,440-rng.randrange(55),151+j*27),fill=(96,100,83),width=3)
+    for x,y in ((25,25),(487,25),(25,487),(487,487)):d.ellipse((x-7,y-7,x+7,y+7),fill=INK,outline=shade(c,40),width=2);d.line((x-3,y+2,x+3,y-2),fill=shade(c,38),width=2)
+    im.save(out/(name+'.png'))
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('blueprint',type=Path);ap.add_argument('out',type=Path);args=ap.parse_args();b=compile_blueprint(json.loads(args.blueprint.read_text()));args.out.mkdir(parents=True,exist_ok=True);draw_floor(b,args.out)
     for i,(name,c) in enumerate({'wall':(148,157,153),'cabinet':(123,146,139),'armor':(70,83,88),'screen':(31,56,51),'counter':(174,183,171),'hazard':(196,162,68)}.items()):paint_material(name,c,b['seed']+i,args.out)
+    if b.get('art')=='inked':
+        palette={'bench_panel':(126,148,138),'worktop':(163,178,162),'console_panel':(69,93,86),'console_top':(91,126,111),'containment_top':(74,99,103),'locker_panel':(75,94,97),'machine_panel':(102,98,79),'paper':(184,177,143)}
+        for i,(n,c) in enumerate(palette.items()):paint_inked_material(n,c,b['seed']+90+i,args.out)
     (args.out/'compiled.json').write_text(json.dumps(b,ensure_ascii=False,indent=2));print('BLUEPRINT PASS:',len(b['segments']),'wall sections;',b['reachable_cells'],'reachable cells')
 if __name__=='__main__':main()

@@ -1,0 +1,433 @@
+{
+  "version": 1,
+  "art": "inked",
+  "name": "03 | Contenção pesada",
+  "slug": "03_Contencao_Pesada",
+  "seed": 824,
+  "brief": "Ala pesada de contenção experimental, manutenção, sala de observação e energia. Entrada sul pelo C-07, conexão visual por corredores e portas.",
+  "size": [
+    34,
+    28
+  ],
+  "spawn": [
+    -2,
+    12
+  ],
+  "rooms": [
+    {
+      "id": "corridor",
+      "label": "ACESSO RESTRITO",
+      "rect": [
+        -4,
+        -13.5,
+        0,
+        13.5
+      ],
+      "color": "#4e626b",
+      "waypoint": [
+        -2,
+        0
+      ]
+    },
+    {
+      "id": "energia",
+      "label": "ENERGIA / HVAC",
+      "rect": [
+        -16.5,
+        -13.5,
+        -4,
+        -5
+      ],
+      "color": "#7a6a60",
+      "waypoint": [
+        -10,
+        -9
+      ]
+    },
+    {
+      "id": "manutencao",
+      "label": "MANUTENCAO",
+      "rect": [
+        -16.5,
+        -5,
+        -4,
+        4
+      ],
+      "color": "#777a69",
+      "waypoint": [
+        -10,
+        0
+      ]
+    },
+    {
+      "id": "triagem",
+      "label": "SUPRIMENTOS",
+      "rect": [
+        -16.5,
+        4,
+        -4,
+        13.5
+      ],
+      "color": "#6e8277",
+      "waypoint": [
+        -10,
+        9
+      ]
+    },
+    {
+      "id": "containment",
+      "label": "CAMARA DE CONTENCAO",
+      "rect": [
+        0,
+        -13.5,
+        16.5,
+        5
+      ],
+      "color": "#526b78",
+      "waypoint": [
+        5,
+        -2
+      ]
+    },
+    {
+      "id": "control",
+      "label": "OBSERVACAO / COMANDO",
+      "rect": [
+        0,
+        5,
+        16.5,
+        13.5
+      ],
+      "color": "#687c76",
+      "waypoint": [
+        8,
+        9
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -13.7,
+      "from": -16.7,
+      "to": 16.7,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 13.7,
+      "from": -16.7,
+      "to": 16.7,
+      "doors": [
+        [
+          -2,
+          2.8
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -16.7,
+      "from": -13.7,
+      "to": 13.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 16.7,
+      "from": -13.7,
+      "to": 13.7,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": -4,
+      "from": -13.7,
+      "to": 13.7,
+      "doors": [
+        [
+          -9,
+          2.7
+        ],
+        [
+          0,
+          2.7
+        ],
+        [
+          9,
+          2.7
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": 0,
+      "from": -13.7,
+      "to": 13.7,
+      "doors": [
+        [
+          -8,
+          3
+        ],
+        [
+          9,
+          3
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": -5,
+      "from": -16.7,
+      "to": -4,
+      "doors": [
+        [
+          -10.5,
+          2.5
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 4,
+      "from": -16.7,
+      "to": -4,
+      "doors": [
+        [
+          -10.5,
+          2.5
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 5,
+      "from": 0,
+      "to": 16.7,
+      "doors": [
+        [
+          10,
+          3
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "generator",
+      "at": [
+        -14,
+        -10
+      ]
+    },
+    {
+      "kind": "generator",
+      "at": [
+        -7,
+        -10
+      ]
+    },
+    {
+      "kind": "server",
+      "at": [
+        -14,
+        -6.4
+      ]
+    },
+    {
+      "kind": "bench",
+      "at": [
+        -13,
+        -2
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        -6,
+        -2.5
+      ]
+    },
+    {
+      "kind": "cart",
+      "at": [
+        -7,
+        2
+      ]
+    },
+    {
+      "kind": "archive",
+      "at": [
+        -13,
+        6
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        -14,
+        11
+      ]
+    },
+    {
+      "kind": "rack",
+      "at": [
+        -11.5,
+        11
+      ]
+    },
+    {
+      "kind": "decon",
+      "at": [
+        -6.5,
+        11
+      ]
+    },
+    {
+      "kind": "containment",
+      "at": [
+        7,
+        -8.3
+      ]
+    },
+    {
+      "kind": "containment",
+      "at": [
+        12,
+        -3
+      ]
+    },
+    {
+      "kind": "generator",
+      "at": [
+        14,
+        -11
+      ]
+    },
+    {
+      "kind": "cart",
+      "at": [
+        3,
+        -3.5
+      ]
+    },
+    {
+      "kind": "cabinet",
+      "at": [
+        14,
+        2.8
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        4,
+        7
+      ]
+    },
+    {
+      "kind": "console",
+      "at": [
+        12,
+        7
+      ]
+    },
+    {
+      "kind": "briefing",
+      "at": [
+        8,
+        11.3
+      ]
+    },
+    {
+      "kind": "server",
+      "at": [
+        15,
+        11.6
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -2,
+        9
+      ],
+      "color": "#b6e1ef",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        -2,
+        -2
+      ],
+      "color": "#ecb275",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        -2,
+        -10
+      ],
+      "color": "#d4c898",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        -10,
+        -9
+      ],
+      "color": "#edb68a",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        -10,
+        0
+      ],
+      "color": "#d1e3b8",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        -10,
+        9
+      ],
+      "color": "#b0e4d2",
+      "energy": 2.2,
+      "range": 10
+    },
+    {
+      "at": [
+        7,
+        -8
+      ],
+      "color": "#8bc7ff",
+      "energy": 2.7,
+      "range": 12
+    },
+    {
+      "at": [
+        12,
+        -3
+      ],
+      "color": "#bfe7de",
+      "energy": 2.4,
+      "range": 10
+    },
+    {
+      "at": [
+        8,
+        9
+      ],
+      "color": "#c8eacb",
+      "energy": 2.2,
+      "range": 10
+    }
+  ]
+}
