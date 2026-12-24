@@ -1,0 +1,92 @@
+name: SCP Containment Expanded
+on:
+  push:
+    branches: [phase-2-scenes]
+    paths:
+      - 'factory/containment_xl*'
+      - '.github/workflows/containment-xl.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: brushstroke-production-pilot
+          run-id: 46364700018
+          github-token: ${{ github.token }}
+          path: dist/pilot
+      - name: Generate original playable scene
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil python3-numpy fonts-dejavu-core
+          mkdir -p dist/containment
+          touch dist/.gdignore
+          python3 factory/containment_xl.py dist/containment dist/pilot
+          python3 factory/containment_xl.py "$RUNNER_TEMP/repeat" dist/pilot
+          diff -qr dist/containment "$RUNNER_TEMP/repeat"
+      - name: Install matching Godot runtime
+        env:
+          GODOT_VERSION: 4.6-stable
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          sudo install -m 0755 "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+      - name: Test real Godot import and stage navigation
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --import
+          timeout 120s godot --headless --path . --script res://factory/containment_xl_validate.gd -- "$PWD/dist/containment" 2>&1 | tee dist/containment/godot.log
+          grep -q 'SCP_C_IMPORT: PASS' dist/containment/godot.log
+          ! grep -q 'SCRIPT ERROR' dist/containment/godot.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SCP-Setor-C-XL-playable
+          path: dist/containment/
+          if-no-files-found: error
+  preview:
+    needs: build-and-validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BLENDER_VERSION: '4.5.3'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SCP-Setor-C-XL-playable
+          path: dist/containment
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil libgl1 libegl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+      - name: Download pinned Blender from official release
+        shell: bash
+        run: |
+          set -euo pipefail
+          filename="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          base="https://download.blender.org/release/Blender4.5"
+          curl --fail --location --retry 3 "$base/$filename" -o "$RUNNER_TEMP/$filename"
+          curl --fail --location --retry 3 "$base/blender-${BLENDER_VERSION}.sha256" -o "$RUNNER_TEMP/blender.sha256"
+          (cd "$RUNNER_TEMP"; grep -E "[ *]${filename//./\\.}$" blender.sha256 | sha256sum --check --strict)
+          tar -xJf "$RUNNER_TEMP/$filename" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Verify pinned runtime
+        run: |
+          blender --version
+          blender --background --python-exit-code 1 --python-expr 'import bpy, numpy; assert bpy.app.version == (4, 5, 3); print(numpy.__version__)'
+      - name: Render actual scene
+        run: blender --background --python-exit-code 1 --python factory/containment_xl_preview.py -- "$PWD/dist/containment"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SCP-Setor-C-XL-previews
+          path: |
+            dist/containment/preview_*.png
+            dist/containment/render_provenance.json
+          if-no-files-found: error
