@@ -1,0 +1,37 @@
+name: Staged Scene Factory
+on:
+  push:
+    branches: [phase-2-scenes, 'qa/staged-scene-factory-*']
+    paths: ['factory/staged/**', '.github/workflows/staged-scene.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install free local render and artwork tooling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-pil fonts-dejavu-core
+      - name: Install project Godot version
+        run: |
+          set -euo pipefail
+          version=4.6-stable
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$version/Godot_v${version}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          sudo install -m 0755 "$RUNNER_TEMP/godot/Godot_v${version}_linux.x86_64" /usr/local/bin/godot
+      - name: Generate, render, import and verify C-07
+        run: factory/staged/run.sh factory/staged/lab.json "$RUNNER_TEMP/C07"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SCP-Laboratorio-C07
+          path: |
+            ${{ runner.temp }}/C07/*.vscene
+            ${{ runner.temp }}/C07/preview_*.png
+            ${{ runner.temp }}/C07/quality_report.json
+            ${{ runner.temp }}/C07/render_provenance.json
+            ${{ runner.temp }}/C07/godot.log
+          if-no-files-found: error
