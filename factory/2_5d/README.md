@@ -32,3 +32,9 @@ Five original branches and complete history preserved in pre-reform Git bundle (
 Choose `desert_city` in the manual GitHub workflow or run the example `requests/desert_city.json`.
 It accepts 40–64 × 30–48 m, the same deterministic integer seed, density and lighting choices.
 The district has an open civic avenue, cross streets, bazaar, citadel, archive and cistern, with no perimeter walls. Its original sandstone façades, shaded market stalls, roof vents and water markers are generated from world footprints, with baked Cycles depth and color. All buildings are exterior solid footprints (not browsable interiors); repeat runs need no image AI or token-consuming API.
+
+## Cinematic AI art layer
+The optional [hybrid artwork stage](hybrid_examples/README.md) accepts external artwork,
+calibrates it to the physical reference, requires explicit silhouette/walk review,
+rejects landmark disagreement, and preserves exact reference depth and navigation.
+The native client needs no new APK and no image-generation API.

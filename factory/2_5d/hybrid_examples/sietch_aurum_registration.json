@@ -1,0 +1,195 @@
+{
+  "reference_sha256": "bea01d81b3f42cfbeec72d87f84b31a4c46c039311dea1b59240a81f9f6ac843",
+  "art_sha256": "b0dfc23eb1a3fa17d39f2c78aee7a45d2fb7cf0edae181c5809b1ea5c341e881",
+  "silhouettes_reviewed": true,
+  "walk_surfaces_reviewed": true,
+  "landmarks": [
+    {
+      "name": "archive_front_left",
+      "reference": [
+        204,
+        583
+      ],
+      "art": [
+        181.809,
+        511.914
+      ]
+    },
+    {
+      "name": "archive_front_right",
+      "reference": [
+        544,
+        494
+      ],
+      "art": [
+        484.234,
+        441.826
+      ]
+    },
+    {
+      "name": "citadel_front_left",
+      "reference": [
+        915,
+        428
+      ],
+      "art": [
+        810.604,
+        376.173
+      ]
+    },
+    {
+      "name": "citadel_front_right",
+      "reference": [
+        1288,
+        332
+      ],
+      "art": [
+        1141.408,
+        292.776
+      ]
+    },
+    {
+      "name": "residence_near_left",
+      "reference": [
+        1087,
+        544
+      ],
+      "art": [
+        965.807,
+        485.298
+      ]
+    },
+    {
+      "name": "residence_near_right",
+      "reference": [
+        1339,
+        478
+      ],
+      "art": [
+        1189.299,
+        425.856
+      ]
+    },
+    {
+      "name": "guild_front_left",
+      "reference": [
+        1155,
+        768
+      ],
+      "art": [
+        1026.114,
+        680.482
+      ]
+    },
+    {
+      "name": "wind_court_front_left",
+      "reference": [
+        1285,
+        930
+      ],
+      "art": [
+        1144.956,
+        824.209
+      ]
+    },
+    {
+      "name": "wind_court_front_right",
+      "reference": [
+        1493,
+        876
+      ],
+      "art": [
+        1328.539,
+        776.3
+      ]
+    },
+    {
+      "name": "customs_front_left",
+      "reference": [
+        1031,
+        994
+      ],
+      "art": [
+        914.368,
+        882.764
+      ]
+    },
+    {
+      "name": "customs_front_right",
+      "reference": [
+        1242,
+        941
+      ],
+      "art": [
+        1103.273,
+        834.855
+      ]
+    },
+    {
+      "name": "south_residence_front_left",
+      "reference": [
+        363,
+        1161
+      ],
+      "art": [
+        321.049,
+        1033.588
+      ]
+    },
+    {
+      "name": "south_residence_front_right",
+      "reference": [
+        699,
+        1076
+      ],
+      "art": [
+        620.812,
+        954.627
+      ]
+    },
+    {
+      "name": "cistern_left",
+      "reference": [
+        304,
+        870
+      ],
+      "art": [
+        268.723,
+        770.977
+      ]
+    },
+    {
+      "name": "north_obelisk_base",
+      "reference": [
+        721,
+        455
+      ],
+      "art": [
+        639.437,
+        401.902
+      ]
+    },
+    {
+      "name": "south_obelisk_base",
+      "reference": [
+        836,
+        822
+      ],
+      "art": [
+        742.314,
+        729.278
+      ]
+    },
+    {
+      "name": "freight_base",
+      "reference": [
+        701,
+        1017
+      ],
+      "art": [
+        620.812,
+        902.282
+      ]
+    }
+  ]
+}

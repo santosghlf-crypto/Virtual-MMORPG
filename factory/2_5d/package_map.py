@@ -10,6 +10,7 @@ for p in (base/'player').glob('*'):
  if p.is_file():shutil.copy2(p,dist/p.name)
 for n in ('beauty.png','depth.u16','ids.u16'):shutil.copy2(out/n,dist/n)
 scene={'schema':1,'format':'virtual-tabletop-25d','id':b['id'],'title':b['title'],'size':b['size'],'spawn':b['spawn'],'nav':b['nav'],'resolution':r['dimensions'],'projection':r['projection'],'depth_linear':r['depth_linear'],'depth_quantization':r['depth_quantization'],'beauty':'beauty.png','depth':'depth.u16','object_index':'ids.u16','object_ids':r['object_ids'],'hashes':{n:sha(dist/n) for n in ['beauty.png','depth.u16','ids.u16']},'render':{'engine':r['engine'],'blender':r['blender']},'levels':[{'id':'ground','z':0}]}
+if 'art_provenance' in r:scene['render']['art_provenance']=r['art_provenance']
 (dist/'scene.json').write_text(json.dumps(scene,ensure_ascii=False,indent=2))
 # Fully self-contained offline player, no fetch, API or server required.
 payload={'scene':scene,'depth':base64.b64encode((dist/'depth.u16').read_bytes()).decode(),'beauty':'data:image/png;base64,'+base64.b64encode((dist/'beauty.png').read_bytes()).decode()}
