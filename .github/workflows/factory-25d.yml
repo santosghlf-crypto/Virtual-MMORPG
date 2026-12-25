@@ -25,8 +25,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install Pillow and NumPy
-        run: sudo apt-get update -qq && sudo apt-get install -y python3-pil python3-numpy
+      - name: Install Pillow, NumPy and SciPy
+        run: sudo apt-get update -qq && sudo apt-get install -y python3-pil python3-numpy python3-scipy
       - name: Cache exact Blender archive
         uses: actions/cache@v4
         with:
@@ -63,6 +63,7 @@ jobs:
           pathlib.Path(os.environ['RUNNER_TEMP'],'request.json').write_text(json.dumps(r))
           PY
           python3 factory/2_5d/test_hybrid_art.py
+          python3 factory/2_5d/test_auto_calibrate.py
           python3 factory/2_5d/generate_blueprint.py "$RUNNER_TEMP/request.json" "$RUNNER_TEMP/blueprint.json"
           factory/2_5d/run.sh "$RUNNER_TEMP/blueprint.json" "$RUNNER_TEMP/map25d"
       - uses: actions/upload-artifact@v4
