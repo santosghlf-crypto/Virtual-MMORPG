@@ -1,0 +1,284 @@
+"""Nexus intergalactic city. Original sci-fi silhouettes and Studio B atlases."""
+import bpy,sys,json,math,base64,hashlib,random
+from pathlib import Path
+from collections import defaultdict
+from mathutils import Vector
+out=Path(sys.argv[sys.argv.index('--')+1]).resolve();b=json.loads((out/'compiled.json').read_text());inner=b['indoor'];W,D=b['size'];rotation=None;rng=random.Random(b['seed'])
+bpy.ops.wm.read_factory_settings(use_empty=True);scene=bpy.context.scene;batches=defaultdict(lambda:[[],[],[]])
+def V(x,y,z):
+    if rotation:
+        px,pz,theta=rotation;dx=x-px;dz=z-pz;x,z=px+dx*math.cos(theta)-dz*math.sin(theta),pz+dx*math.sin(theta)+dz*math.cos(theta)
+    return (x,-z,y)
+def face(mat,pts,uv=None):
+    v,f,t=batches[mat];i=len(v);v.extend(V(*p) for p in pts);f.append(tuple(range(i,i+len(pts))));t.append(uv or [(0,1),(0,0),(1,0),(1,1)][:len(pts)])
+def atlas_uv(mat,face,uv):
+    if not mat.startswith('studio_'):return uv
+    # Map local upright UVs to the six-face 3x2 vector/brush atlas with texel guard.
+    return [((face%3+(3+u*378)/384)/3,(1-face//3+(3+v*378)/384)/2) for u,v in uv]
+def box(mat,x,z,w,d,y,h,top=None):
+    a,c=x-w/2,z-d/2;e,g=x+w/2,z+d/2;u=y+h
+    face(top or mat,[(a,u,c),(a,u,g),(e,u,g),(e,u,c)],atlas_uv(top or mat,4,[(0,1),(0,0),(1,0),(1,1)]))
+    # Each illustrated face reads upright when viewed from outside; normals point out.
+    side=[(0,0),(1,0),(1,1),(0,1)]
+    face(mat,[(e,y,c),(a,y,c),(a,u,c),(e,u,c)],atlas_uv(mat,1,side))
+    face(mat,[(a,y,g),(e,y,g),(e,u,g),(a,u,g)],atlas_uv(mat,0,side))
+    face(mat,[(a,y,c),(a,y,g),(a,u,g),(a,u,c)],atlas_uv(mat,2,side))
+    face(mat,[(e,y,g),(e,y,c),(e,u,c),(e,u,g)],atlas_uv(mat,3,side))
+    face(mat,[(a,y,c),(e,y,c),(e,y,g),(a,y,g)],atlas_uv(mat,5,[(0,0),(1,0),(1,1),(0,1)]))
+def outlined(mat,x,z,w,d,y,h,top=None,line=.034):
+    box(mat,x,z,w,d,y,h,top)
+    if line:
+        for zz in (z-d/2,z+d/2):box('ink',x,zz,w+line,line,y+h-line/2,line)
+        for xx in (x-w/2,x+w/2):
+            box('ink',xx,z,line,d+line,y+h-line/2,line)
+            for zz in (z-d/2,z+d/2):box('ink',xx,zz,line,line,y,h)
+
+def chamfered(mat,x,z,w,d,y,h,top=None,bevel=.09):
+    # Distinct flat face artwork remains correctly oriented; narrow chamfers are dark solid trim.
+    a,c=x-w/2,z-d/2;e,g=x+w/2,z+d/2;v=min(bevel,w/5,d/5);u=y+h
+    ring=[(a+v,c),(a,c+v),(a,g-v),(a+v,g),(e-v,g),(e,g-v),(e,c+v),(e-v,c)]
+    face(top or mat,[(X,u,Z) for X,Z in ring],atlas_uv(top or mat,4,[((X-a)/w,1-(Z-c)/d) for X,Z in ring]))
+    face('cap',[(X,y,Z) for X,Z in ring[::-1]],[((X-a)/w,(Z-c)/d) for X,Z in ring[::-1]])
+    sides=[None,2,None,0,None,3,None,1]
+    for i,(X,Z) in enumerate(ring):
+        P,Q=ring[(i+1)%8];index=sides[i];surface='cap' if index is None else mat
+        face(surface,[(X,y,Z),(P,y,Q),(P,u,Q),(X,u,Z)],atlas_uv(surface,index or 0,[(0,0),(1,0),(1,1),(0,1)]))
+def sloped_top(mat,x,z,w,d,y,front=.08,back=.18):
+    a,c=x-w/2,z-d/2;e,g=x+w/2,z+d/2
+    face(mat,[(a,y+back,c),(a,y+front,g),(e,y+front,g),(e,y+back,c)],atlas_uv(mat,4,[(0,1),(0,0),(1,0),(1,1)]))
+    face('cap',[(a,y,g),(e,y,g),(e,y+front,g),(a,y+front,g)],[(0,0),(1,0),(1,1),(0,1)])
+    face('cap',[(e,y,c),(a,y,c),(a,y+back,c),(e,y+back,c)],[(0,0),(1,0),(1,1),(0,1)])
+    face('cap',[(a,y,c),(a,y,g),(a,y+front,g),(a,y+back,c)])
+    face('cap',[(e,y,g),(e,y,c),(e,y+back,c),(e,y+front,g)])
+
+def cylinder(mat,x,z,r,y,h,n=16,r_top=None,top=None):
+    rt=r if r_top is None else r_top
+    for i in range(n):
+        a=2*math.pi*i/n; aa=2*math.pi*(i+1)/n
+        p=(x+r*math.cos(a),y,z+r*math.sin(a));q=(x+r*math.cos(aa),y,z+r*math.sin(aa))
+        P=(x+rt*math.cos(a),y+h,z+rt*math.sin(a));Q=(x+rt*math.cos(aa),y+h,z+rt*math.sin(aa))
+        face(mat,[p,P,Q,q],[(i/n,0),(i/n,1),((i+1)/n,1),((i+1)/n,0)])
+        face(top or mat,[(x,y+h,z),Q,P],[(.5,.5),(.5+.5*math.cos(aa),.5+.5*math.sin(aa)),(.5+.5*math.cos(a),.5+.5*math.sin(a))])
+        face(mat,[(x,y,z),p,q],[(.5,.5),(0,0),(1,0)])
+def prism(mat,ring,y,h,top=None,rt=.89):
+    cx=sum(x for x,z in ring)/len(ring);cz=sum(z for x,z in ring)/len(ring);upper=[(cx+(x-cx)*rt,cz+(z-cz)*rt) for x,z in ring]
+    for i,(x,z) in enumerate(ring):
+        X,Z=ring[(i+1)%len(ring)];u,v=upper[i];U,Vv=upper[(i+1)%len(ring)];face(mat,[(x,y,z),(X,y,Z),(U,y+h,Vv),(u,y+h,v)])
+    face(top or mat,[(x,y+h,z) for x,z in upper],[(.5+(x-cx)/max(.1,max(abs(q-cx) for q,z in upper)*2),.5+(z-cz)/max(.1,max(abs(q-cz) for x,q in upper)*2)) for x,z in upper])
+ALLOY='studio_nexus_alloy';FREIGHT='studio_nexus_freight';TECH='studio_nexus_tech'
+S=b['sector']
+def slab(mat,x,z,w,d,y,h,top=None):chamfered(mat,x,z,w,d,y,h,top,.10)
+def LED(x,z,w,d,y,h=.055,col='lamp_cyan'):box(col,x,z,w,d,y,h)
+def station_column(x,z,h=3.0):
+ slab(ALLOY,x,z,.88,.88,0,.18,'chrome');slab(ALLOY,x,z,.62,.62,.18,h-.4,'chrome')
+ slab('navy',x,z,1.05,1.05,h-.22,.22,'chrome');LED(x,z,.80,.80,h,.07)
+ for dz in [-.33,.33]:LED(x,z+dz,.10,.03,.32,h-.65)
+def seat(x,z,mat='seat_blue'):
+ for dx in (-.98,.98):slab('navy',x+dx,z,.30,.70,0,.43,'chrome')
+ slab(mat,x,z,2.7,.82,.43,.19,mat)
+ slab(mat,x,z-.43,2.7,.17,.62,.50,mat)
+ for dx in (-1.28,0,1.28):box('chrome',x+dx,z,.10,.9,.62,.14)
+def console(x,z,w=2.40,d=1.20):
+ slab(ALLOY,x,z,w*.89,d*.83,0,.72,'chrome');sloped_top(TECH,x,z,w,d,.70,.08,.30)
+ slab('navy',x,z-d*.28,w*.75,.16,1.00,.43,'chrome')
+ box('glass',x,z-d*.28+.093,w*.66,.03,1.03,.31);LED(x,z-d*.28+.115,w*.60,.025,1.05,.045)
+ for dx in (-w*.32,-w*.13,w*.10,w*.30):LED(x+dx,z+d*.28,.13,.13,.84,.045,'lamp_violet' if dx<0 else 'lamp_cyan')
+def crate(x,z,w=1.4,d=1.2,h=.68,y=0):
+ slab(FREIGHT,x,z,w,d,y,h,FREIGHT)
+ for dx in (-w*.36,w*.36):box('chrome',x+dx,z,.08,d*.99,y+h-.07,.08)
+ LED(x,z+d/2+.012,w*.42,.025,y+h*.56,.04)
+def planter(x,z,r=1.28):
+ cylinder('navy',x,z,r,0,.28,20,r_top=r*.92);cylinder('chrome',x,z,r*.95,.28,.11,20);cylinder('soil',x,z,r*.82,.39,.05,20)
+ for i in range(7):
+    a=i*math.tau/7+.3;xx=x+r*.58*math.cos(a);zz=z+r*.58*math.sin(a)
+    cylinder('leaf_dark',xx,zz,.16,.44,.63,8,r_top=.12)
+    for j in range(4):
+      theta=a+j*math.pi/2;dx=.43*math.cos(theta);dz=.43*math.sin(theta)
+      face('leaf_light' if j%2 else 'leaf',[(xx,.9,zz),(xx+dx*.60-dz*.20,1.07,zz+dz*.60+dx*.20),(xx+dx,1.23+(i%3)*.11,zz+dz),(xx+dx*.51+dz*.18,1.02,zz+dz*.51-dx*.18)])
+ # luminous botanical spire, illustration-style broad simple faceted petals.
+ cylinder('leaf_dark',x,z,.14,.44,1.14,10,r_top=.08)
+ for j in range(6):
+    t=j*math.tau/6;dx=.60*math.cos(t);dz=.60*math.sin(t)
+    face('leaf_light',[(x,1.43,z),(x+dx*.6-dz*.25,1.56,z+dz*.6+dx*.25),(x+dx,1.95,z+dz),(x+dx*.60+dz*.25,1.56,z+dz*.60-dx*.25)])
+ cylinder('lamp_cyan',x,z,.12,1.58,.26,10,r_top=.05)
+def holo(x,z):
+ cylinder('navy',x,z,.94,0,.23,16,r_top=.85);cylinder('chrome',x,z,.78,.23,.11,16);cylinder('lamp_cyan',x,z,.60,.34,.07,16)
+ # weightless stylized display using actual emissive geometric rings and translucent-look opaque facets.
+ for y,r in [(1.05,.40),(1.6,.52),(2.04,.27)]:
+    for i in range(12):
+      a=i*math.tau/12;A=(i+1)*math.tau/12
+      face('lamp_cyan' if i%3 else 'lamp_violet',[(x+r*math.cos(a),y,z+r*math.sin(a)),(x+r*math.cos(A),y,z+r*math.sin(A)),(x+r*math.cos(A),y+.045,z+r*math.sin(A)),(x+r*math.cos(a),y+.045,z+r*math.sin(a))])
+ for i in range(6):
+    a=i*math.tau/6;A=a+math.tau/6
+    face('glass',[(x,2.18,z),(x+.38*math.cos(a),1.56,z+.38*math.sin(a)),(x+.38*math.cos(A),1.56,z+.38*math.sin(A))],[(.5,1),(0,0),(1,0)])
+    face('glass_dark',[(x,.97,z),(x+.38*math.cos(A),1.56,z+.38*math.sin(A)),(x+.38*math.cos(a),1.56,z+.38*math.sin(a))],[(.5,0),(1,1),(0,1)])
+def ship(x,z):
+ # Original civilian passenger shuttle: swept nacelles, dark illustrated cockpit and berth stripes.
+ ring=[(x-4.45,z),(x-3.35,z-1.25),(x-1.2,z-1.46),(x+.95,z-2.05),(x+4.1,z-2.55),(x+4.40,z-1.30),(x+3.88,z),(x+4.40,z+1.30),(x+4.1,z+2.55),(x+.95,z+2.05),(x-1.2,z+1.46),(x-3.35,z+1.25)][::-1]
+ prism('navy',ring,.24,.38,'chrome',.96);prism('chrome',ring,.62,.32,'chrome',.88)
+ core=[(x-3.60,z),(x-2.45,z+1.01),(x+1.95,z+1.17),(x+3.20,z+.65),(x+3.20,z-.65),(x+1.95,z-1.17),(x-2.45,z-1.01)]
+ prism('glass_dark',core,.92,.70,'glass',.78)
+ slab(ALLOY,x+.55,z,3.2,1.24,1.52,.24,'chrome')
+ for dz in (-1.76,1.76):
+  slab('navy',x+1.85,z+dz,3.7,.60,.52,.52,'chrome')
+  slab(ALLOY,x+1.30,z+dz,2.2,.56,1.04,.18,'chrome')
+  LED(x+3.56,z+dz,.14,.41,.71,.28,'lamp_violet')
+  LED(x+.36,z+dz,1.45,.085,1.23,.04)
+ for dx in (-.7,.15,1.,1.85):LED(x+dx,z+.67,.45,.035,1.05,.18);LED(x+dx,z-.67,.45,.035,1.05,.18)
+ for dx in (-2.4,2.4):
+  for dz in (-.75,.75):slab('navy',x+dx,z+dz,.44,.34,0,.27,'chrome')
+# Floor and modular walls; cutaway height ensures sightlines and pawn access.
+face('floor',[(-W/2,0,-D/2),(-W/2,0,D/2),(W/2,0,D/2),(W/2,0,-D/2)],[(0,1),(0,0),(1,0),(1,1)])
+for wall in b['segments']:
+ x,z=wall['at'];w,d=wall['size'];along=w>d;L=max(w,d);count=max(1,math.ceil(L/2.4));h=1.65 if inner else 1.25
+ for i in range(count):
+    a=-L/2+(i+.5)*L/count;X=x+a if along else x;Z=z if along else z+a;ww=w/count if along else w;dd=d if along else d/count
+    slab(ALLOY,X,Z,ww,dd,0,h,'chrome')
+    LED(X,Z,ww*.88 if along else ww+.01,dd+.01 if along else dd*.88,h-.08,.06,'lamp_cyan' if S!='industry' else 'lamp_violet')
+ box('navy',x,z,w+.06,d+.06,0,.16)
+for door in b['doorframes']:
+ along=door['axis']=='x';at=door['at'];c=door['center'];w=door['width']
+ for sign in (-1,1):
+    a=c+sign*(w/2+.04);x,z=(a,at) if along else (at,a)
+    slab(ALLOY,x,z,.22 if along else .48,.48 if along else .22,0,2.4,'chrome')
+    LED(x,z,.22 if along else .48,.48 if along else .22,2.4,.075)
+ if along and abs(c)<.2:
+    slab(ALLOY,c,at,w+.35,.58,2.40,.27,'chrome')
+    LED(c,at,w*.76,.59,2.64,.045,'lamp_violet')
+for idx,p in enumerate(b['props']):
+ x,z=p['at'];k=p['kind'][3:];rotation=(x,z,math.radians(p.get('rotation',0))) if p.get('rotation',0) else None
+ if k=='ship':ship(x,z)
+ elif k=='shuttle':
+    hull=[(x-2.75,z),(x-1.75,z+1.32),(x+2.30,z+1.19),(x+2.75,z+.40),(x+2.75,z-.40),(x+2.30,z-1.19),(x-1.75,z-1.32)]
+    prism('navy',hull,.18,.42,'chrome',.88);slab(ALLOY,x+.50,z,3.24,1.75,.60,.52,'chrome')
+    slab('glass_dark',x-1.22,z,1.53,1.50,.63,.47,'glass');LED(x+2.15,z,.12,1.22,.45,.19,'lamp_violet')
+    for dz in (-.95,.95):LED(x+.36,z+dz,1.55,.075,1.1,.045)
+ elif k=='gantry':
+    for dx in (-2.2,2.2):
+      slab(ALLOY,x+dx,z,.78,1.90,0,.36,'chrome');slab(ALLOY,x+dx,z,.46,.78,.36,3.45,'chrome');LED(x+dx,z,.22,.80,1.0,2.5,'lamp_violet')
+    slab(ALLOY,x,z,5.35,.64,3.75,.34,'chrome');LED(x,z,4.75,.65,4.08,.06)
+    slab('navy',x+1.35,z,.78,.70,3.10,.55,'chrome')
+ elif k=='checkpoint':console(x,z,2.76,1.58);slab('navy',x-1.34,z,.14,1.77,0,1.3,'chrome')
+ elif k=='pod':
+    slab(ALLOY,x,z,3.18,2.56,0,.32,'chrome');slab('navy',x,z,2.85,2.30,.32,1.42,'chrome');slab('glass_dark',x,z,2.64,2.09,1.74,.55,'glass')
+    LED(x,z+.88,2.28,.08,2.27,.07,'lamp_violet')
+    for dx in (-1.09,1.09):LED(x+dx,z+1.16,.08,.04,.42,1.19)
+ elif k=='freight':
+    slab('navy',x,z,3.32,1.92,0,.18,'chrome');crate(x-.80,z,1.40,1.63,.88,.18);crate(x+.85,z,1.42,1.63,.70,.18);crate(x-.8,z,1.14,1.24,.59,1.06)
+ elif k=='box':crate(x,z)
+ elif k=='bench':seat(x,z,'seat_purple' if idx%3==0 else 'seat_blue')
+ elif k=='kiosk':
+    slab(ALLOY,x,z,3.75,2.60,0,.14,'chrome')
+    for dx in (-1.6,1.6):slab('chrome',x+dx,z-.65,.16,.16,.14,2.42,'chrome')
+    slab('seat_purple' if idx%2 else 'seat_blue',x,z-.68,3.65,1.0,2.45,.16,'seat_purple' if idx%2 else 'seat_blue');LED(x,z-.15,3.30,.07,2.51,.075,'lamp_violet' if idx%2 else 'lamp_cyan')
+    slab(ALLOY,x,z+.61,3.35,1.05,.14,.84,'chrome')
+    for dx in (-1.05,-.25,.55,1.15):
+      slab(TECH,x+dx,z+.55,.40,.42,.98,.38,'glass')
+    for dx in (-1.11,0,1.11):crate(x+dx,z-.8,.70,.68,.56,.14)
+ elif k=='shop':
+    slab(ALLOY,x,z,4.9,3.28,0,.14,'chrome');slab('navy',x,z-1.46,4.66,.25,.14,2.58,'chrome')
+    for dx in (-1.94,0,1.94):
+      slab(ALLOY,x+dx,z-1.20,.54,.75,.14,2.27,'chrome');LED(x+dx,z-.81,.14,.035,.45,1.66)
+    slab('seat_purple' if idx%2 else 'seat_blue',x,z-1.22,4.65,.46,2.69,.38,'glass');LED(x,z-.95,3.8,.05,2.80,.09,'lamp_violet')
+    slab(ALLOY,x-.95,z+.70,2.68,1.10,.14,.76,'chrome');sloped_top(TECH,x-.95,z+.70,2.68,1.1,.90,.04,.19)
+    for dz in (-.50,.55):slab(FREIGHT,x+1.7,z+dz,.66,.66,.14,.85,'glass')
+ elif k=='cafe':
+    slab('navy',x,z,3.4,2.8,0,.11,'chrome');cylinder('chrome',x,z,.17,.11,.63,10);cylinder('seat_blue',x,z,.83,.74,.13,16)
+    for dx in (-1.24,1.24):
+      cylinder('navy',x+dx,z,.17,.11,.42,10);cylinder('seat_purple',x+dx,z,.39,.53,.12,12)
+    for dz in (-1.04,1.04):
+      cylinder('navy',x,z+dz,.17,.11,.42,10);cylinder('seat_blue',x,z+dz,.39,.53,.12,12)
+    for dx in (-.32,.31):cylinder('lamp_cyan',x+dx,z,.08,.87,.19,8,r_top=.062)
+ elif k=='garden':planter(x,z)
+ elif k=='holo':holo(x,z)
+ elif k=='tower':
+    # Architectural silhouette; low, cutaway-scaled towers around playable public square.
+    h=6.25+(idx%3)*.9
+    slab(ALLOY,x,z,4.76,3.95,0,.36,'chrome')
+    slab('navy',x,z,4.35,3.51,.36,h-.95,'chrome')
+    slab('glass_dark',x,z,3.58,2.91,h-.55,.67,'glass')
+    for side in (-1,1):
+      for y in (.69,1.54,2.39,3.24,4.09,4.94):
+       if y<h-.60:
+        for dx in (-1.49,-.51,.51,1.49):box('glass' if (idx+int(y*10))%3 else 'glass_dark',x+dx,z+side*1.77,.83,.035,y,.49)
+        LED(x,z+side*1.78,4.1,.035,y+.52,.04)
+      for dz in (-1.26,-.4,.4,1.26):box('glass',x+side*2.19,z+dz,.035,.60,.77,h-1.56)
+      slab(ALLOY,x+side*2.12,z,.33,3.45,.36,h-.64,'chrome')
+    slab('chrome',x,z,1.68,1.27,h+.12,.31,'glass')
+    LED(x,z,1.38,1.10,h+.43,.065,'lamp_violet')
+ elif k=='board':
+    slab(ALLOY,x,z,4.30,2.72,0,.12,'chrome');slab('navy',x,z,3.70,1.12,.12,.56,'chrome');slab(TECH,x,z,4.18,1.28,.68,.17,'chrome')
+    for dx in (-1.3,0,1.3):
+      for dz in (-1.07,1.07):
+       slab('seat_blue',x+dx,z+dz,.58,.51,.12,.53,'seat_blue')
+       slab('seat_purple',x+dx,z+dz+(.23 if dz>0 else -.23),.58,.11,.64,.29,'seat_purple')
+ elif k=='desk':console(x,z,2.55,1.45)
+ elif k=='column':station_column(x,z)
+ elif k=='reactor':
+    cylinder('navy',x,z,2.25,0,.25,24,r_top=2.10);cylinder('chrome',x,z,1.86,.25,.20,24);cylinder('glass_dark',x,z,1.39,.45,1.82,24,r_top=1.30);cylinder('lamp_cyan',x,z,.88,2.27,.32,20,r_top=.70)
+    for i in range(8):
+      a=i*math.tau/8;X=x+1.65*math.cos(a);Z=z+1.65*math.sin(a)
+      cylinder('navy',X,Z,.25,.45,2.15,10);cylinder('lamp_violet',X,Z,.19,2.6,.14,10)
+    cylinder('chrome',x,z,1.88,2.64,.22,24,r_top=1.7);cylinder('lamp_cyan',x,z,1.35,2.86,.13,24)
+ elif k=='pipe':
+    slab('navy',x,z,3.95,1.35,0,.14,'chrome')
+    for dz in (-.32,.32):
+     slab('chrome',x,z+dz,3.75,.39,.18,.42,'chrome')
+     for dx in (-1.25,0,1.25):slab('navy',x+dx,z+dz,.23,.55,.16,.50,'chrome')
+     LED(x,z+dz,3.20,.09,.60,.05,'lamp_violet')
+ elif k=='server':
+    for dx in (-.82,0,.82):
+      slab(ALLOY,x+dx,z,.73,1.36,0,1.72,TECH)
+      for y in (.28,.62,.96,1.30):LED(x+dx,z+.685,.49,.033,y,.044)
+ elif k=='tank':
+    cylinder('navy',x,z,1.06,0,.23,20);cylinder('glass_dark',x,z,.80,.23,1.67,20);cylinder('chrome',x,z,.95,1.90,.19,20,r_top=.76);cylinder('lamp_cyan',x,z,.55,2.09,.10,20)
+    for i in range(4):
+     a=i*math.pi/2;X=x+.83*math.cos(a);Z=z+.83*math.sin(a);cylinder('chrome',X,Z,.13,.23,1.68,10)
+ elif k=='workbench':
+    slab(ALLOY,x,z,3.25,1.68,0,.74,'chrome');sloped_top(TECH,x,z,3.35,1.68,.74,.10,.19)
+    for dx in (-1.18,1.18):crate(x+dx,z-.28,.51,.55,.31,.94)
+ elif k=='sign':
+    slab('navy',x,z,1.55,.80,0,.18,'chrome');slab(ALLOY,x,z,.28,.30,.18,1.85,'chrome');slab('navy',x,z,1.47,.21,1.50,.64,'chrome');box('glass',x,z+.12,1.25,.035,1.60,.43);LED(x,z+.14,.82,.025,1.81,.05)
+ else:raise RuntimeError(k)
+rotation=None
+lights=[]
+for l in b['lights']:
+ x,z=l['at'];Y=3.3 if S!='corp' else 4.4
+ lights.append(dict(position=[x,Y,z],color=l['color'],energy=round(l['energy']*.64,2),range=l['range'],kind='omni',rotation=[-90,0,0],angle=65,shadow=True,attenuation=1.1))
+colors={'chrome':(.40,.54,.67),'navy':(.12,.20,.32),'cap':(.16,.24,.36),'ink':(.07,.12,.22),'glass':(.26,.58,.78),'glass_dark':(.095,.24,.39),'lamp_cyan':(.26,.83,1.0),'lamp_violet':(.68,.50,1.0),'seat_blue':(.21,.37,.58),'seat_purple':(.44,.33,.67),'soil':(.14,.24,.23),'leaf_dark':(.12,.38,.30),'leaf':(.23,.60,.45),'leaf_light':(.40,.77,.56)}
+for name,(verts,faces,uvs) in batches.items():
+ m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;bs=nt.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=.78;bs.inputs['Specular IOR Level'].default_value=.17
+ texpath=out/(name+'.png')
+ if texpath.exists():
+    tex=nt.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(texpath),check_existing=True);tex.image.pack();nt.links.new(tex.outputs['Color'],bs.inputs['Base Color'])
+ else:
+    c=colors[name];bs.inputs['Base Color'].default_value=(*c,1);m.diffuse_color=(*c,1)
+    if name.startswith('lamp_'):bs.inputs['Emission Color'].default_value=(*c,1);bs.inputs['Emission Strength'].default_value=.72
+ if name.startswith('leaf'):m.use_backface_culling=False
+ mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.update();uv=mesh.uv_layers.new(name='UVMap')
+ for poly,coords in zip(mesh.polygons,uvs):
+    if len(poly.loop_indices)!=len(coords):raise RuntimeError('UV count mismatch '+name)
+    for i,p in zip(poly.loop_indices,coords):uv.data[i].uv=p
+ ob=bpy.data.objects.new(name,mesh);scene.collection.objects.link(ob);mesh.materials.append(m)
+path=out/(b['slug']+'.glb');assert 'FINISHED' in bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',export_cameras=False,export_lights=False,export_yup=True,export_image_format='AUTO')
+raw=path.read_bytes();ambient={'port':.47,'market':.70,'corp':.48,'industry':.61}[S]
+lighting={'background_color':'#202a42' if not inner else '#172235','ambient_color':'#d3def1','ambient_energy':ambient,'sun_color':'#ccdef9','sun_energy':0 if inner else .36,'sun_rotation_degrees':[-43,-36,0],'shadow_enabled':True,'shadow_max_distance':60.0,'indoor':inner,'quality':'balanced','local_lights':lights}
+m={'format':'virtual-tabletop','version':1,'name':b['name'],'bounds':[W/2,D/2],'spawn':b['spawn'],'boxes':[],'obstacles':b['obstacles'],'lighting':lighting,'glb':base64.b64encode(raw).decode()}
+scene_path=out/(b['slug']+'.vscene');scene_path.write_text(json.dumps(m,ensure_ascii=False,separators=(',',':')))
+print('NEXUS GLB PASS',scene_path,flush=True)
+# CPU preview from exact reimported GLB, separate from actual Godot captures.
+for ob in list(scene.objects):bpy.data.objects.remove(ob,do_unlink=True)
+assert 'FINISHED' in bpy.ops.import_scene.gltf(filepath=str(path))
+scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=12;scene.cycles.use_denoising=False;scene.render.threads_mode='FIXED';scene.render.threads=2
+scene.render.resolution_x=1000;scene.render.resolution_y=820;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG'
+scene.world=bpy.data.worlds.new('Nexus atmosphere');scene.world.use_nodes=True;bg=scene.world.node_tree.nodes['Background'];bg.inputs[0].default_value=(.72,.80,.97,1);bg.inputs[1].default_value=.60
+scene.view_settings.view_transform='Standard';scene.view_settings.exposure=-.3
+if not inner:
+ sun=bpy.data.lights.new('Nexus sun','SUN');sun.energy=.52;sun.color=(.78,.88,1);o=bpy.data.objects.new('Nexus sun',sun);scene.collection.objects.link(o);o.rotation_euler=(math.radians(27),math.radians(-36),math.radians(-20))
+for i,l in enumerate(lights):
+ data=bpy.data.lights.new('Fixture '+str(i),'AREA');data.shape='DISK';data.size=1.5;data.energy=65*l['energy'];data.color=tuple(int(l['color'][j:j+2],16)/255 for j in (1,3,5));o=bpy.data.objects.new(data.name,data);scene.collection.objects.link(o);x,y,z=l['position'];o.location=(x,-z,y)
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));scene.collection.objects.link(cam);scene.camera=cam;cam.data.type='ORTHO';cam.data.clip_end=200
+span=max(W,D);fx,fz={'port':(-15,-9),'market':(-15,-5),'corp':(13,-8),'industry':(0,-4)}[S];views={}
+for label,pos,target,scale in [('top',(0,0,span*2),(0,0,0),span*1.12),('iso',(span*.76,-span*1.19,span*1.56),(0,0,0),span*1.22),('opposite',(-span*.76,span*1.19,span*1.56),(0,0,0),span*1.22),('detail',(fx+11,-fz-12,21),(fx,-fz,0),19)]:
+ cam.location=pos;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale;f=out/('preview_'+label+'.png');scene.render.filepath=str(f);bpy.ops.render.render(write_still=True);views[label]=hashlib.sha256(f.read_bytes()).hexdigest()
+(out/'render_provenance.json').write_text(json.dumps({'glb_sha256':hashlib.sha256(raw).hexdigest(),'views':views,'renderer':bpy.app.version_string,'note':'actual reimported GLB; CPU preview lighting approximate'},indent=2))

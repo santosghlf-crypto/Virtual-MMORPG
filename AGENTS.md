@@ -302,3 +302,6 @@ Use validated examples as positive references; record failures and a preventive 
 
 ## Studio B desert pilot — 24 Dec 2026
 - Gabriel requested an original sci-fi desert campaign after adopting the Studio B standard. See `factory/staged/desert/README.md` for exact local verified result, 63 props, 2,280 m², two ordered tabs with distinct lighting and six real Godot 4.6 shots. Theme-specific artwork and layout; do not reuse licensed franchise assets. Delivered native campaign and montage; user visual acceptance and physical device testing pending. QA only; do not merge source or change APK implicitly.
+
+## Nexus Intergaláctico (24 Dec 2026)
+- Gabriel supplied a four-district commercial-planet sci-fi brief. Produced new thematic Studio B geometry, distinct navy/violet/cyan artwork, civilian transport, shops/cafés/gardens, highrise silhouettes, industrial reactor and cargo. See `factory/staged/nexus/README.md` for local exact validated pack and reproducibility. Refined 179 props / 7,300 m²; 20 path checks, 235 collisions, 26 fixtures, 12 actual Godot 4.6 Compatibility captures. User received native VCAMPAIGN and contact sheet; user aesthetic and physical Android performance not yet confirmed. Four separate manual tabs, not automatic travel. QA only, no implicit APK or canonical-branch changes.

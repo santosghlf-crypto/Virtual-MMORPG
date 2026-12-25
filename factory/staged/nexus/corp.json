@@ -1,0 +1,556 @@
+{
+  "version": 1,
+  "art": "studio",
+  "name": "03 | Centro Corporativo",
+  "slug": "03_Centro_Corporativo",
+  "size": [
+    50,
+    38
+  ],
+  "indoor": false,
+  "seed": 1003,
+  "sector": "corp",
+  "spawn": [
+    0,
+    16.9
+  ],
+  "rooms": [
+    {
+      "id": "plaza",
+      "label": "PRAÇA DIPLOMÁTICA",
+      "rect": [
+        -24,
+        7,
+        24,
+        18
+      ],
+      "color": "#536b83",
+      "waypoint": [
+        0,
+        13
+      ]
+    },
+    {
+      "id": "west",
+      "label": "TORRES COMERCIAIS",
+      "rect": [
+        -24,
+        -17,
+        -5,
+        7
+      ],
+      "color": "#41556f",
+      "waypoint": [
+        -14,
+        5
+      ]
+    },
+    {
+      "id": "axis",
+      "label": "EIXO DE CONFERÊNCIAS",
+      "rect": [
+        -5,
+        -17,
+        5,
+        7
+      ],
+      "color": "#586782",
+      "waypoint": [
+        0,
+        -2
+      ]
+    },
+    {
+      "id": "east",
+      "label": "MISSÕES DIPLOMÁTICAS",
+      "rect": [
+        5,
+        -17,
+        24,
+        7
+      ],
+      "color": "#425671",
+      "waypoint": [
+        14,
+        5
+      ]
+    },
+    {
+      "id": "hub",
+      "label": "ELEVADORES ORBITAIS",
+      "rect": [
+        -5,
+        -18,
+        5,
+        -12
+      ],
+      "color": "#5b6d86",
+      "waypoint": [
+        0,
+        -15
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -18.4,
+      "from": -24.4,
+      "to": 24.4,
+      "doors": [
+        [
+          0,
+          5
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -24.3,
+      "from": -18.4,
+      "to": 8,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 24.3,
+      "from": -18.4,
+      "to": 8,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 7,
+      "from": -24,
+      "to": -5,
+      "doors": [
+        [
+          -14,
+          4
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 7,
+      "from": 5,
+      "to": 24,
+      "doors": [
+        [
+          14,
+          4
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "nx_tower",
+      "at": [
+        -20,
+        -11
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_tower",
+      "at": [
+        -10,
+        -11
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_tower",
+      "at": [
+        20,
+        -11
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_tower",
+      "at": [
+        10,
+        -11
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_board",
+      "at": [
+        -17,
+        -3
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_board",
+      "at": [
+        17,
+        -3
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_desk",
+      "at": [
+        -10,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_desk",
+      "at": [
+        10,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_desk",
+      "at": [
+        -21,
+        3
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_desk",
+      "at": [
+        21,
+        3
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        -19,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        19,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        -11,
+        13
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        11,
+        13
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        0,
+        4
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        0,
+        -8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        -4,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        4,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        -14,
+        15
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        14,
+        15
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        -7,
+        9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        7,
+        9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_column",
+      "at": [
+        -4,
+        -15
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_column",
+      "at": [
+        4,
+        -15
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_column",
+      "at": [
+        -4,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_column",
+      "at": [
+        4,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        -4,
+        15
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        4,
+        15
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_pod",
+      "at": [
+        -19,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_pod",
+      "at": [
+        19,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_desk",
+      "at": [
+        -10,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_desk",
+      "at": [
+        10,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        -15,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        15,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_tower",
+      "at": [
+        -15,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_tower",
+      "at": [
+        15,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_board",
+      "at": [
+        -11,
+        -5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_board",
+      "at": [
+        11,
+        -5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_desk",
+      "at": [
+        -7,
+        -2
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_desk",
+      "at": [
+        7,
+        -2
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        -18,
+        9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        18,
+        9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        -12,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        12,
+        8
+      ],
+      "rotation": 0
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -18,
+        -9
+      ],
+      "color": "#9dcfff",
+      "energy": 1.5,
+      "range": 13
+    },
+    {
+      "at": [
+        18,
+        -9
+      ],
+      "color": "#bfb0ff",
+      "energy": 1.6,
+      "range": 13
+    },
+    {
+      "at": [
+        0,
+        -8
+      ],
+      "color": "#70c8ff",
+      "energy": 2,
+      "range": 13
+    },
+    {
+      "at": [
+        0,
+        4
+      ],
+      "color": "#c4a9ff",
+      "energy": 1.7,
+      "range": 12
+    },
+    {
+      "at": [
+        -13,
+        12
+      ],
+      "color": "#a8dfef",
+      "energy": 1.1,
+      "range": 10
+    },
+    {
+      "at": [
+        13,
+        12
+      ],
+      "color": "#bdd3ff",
+      "energy": 1.1,
+      "range": 10
+    }
+  ]
+}

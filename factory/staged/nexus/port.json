@@ -1,0 +1,572 @@
+{
+  "version": 1,
+  "art": "studio",
+  "name": "01 | Porto Orbital",
+  "slug": "01_Porto_Orbital",
+  "size": [
+    52,
+    40
+  ],
+  "indoor": false,
+  "seed": 1001,
+  "sector": "port",
+  "spawn": [
+    0,
+    17.9
+  ],
+  "rooms": [
+    {
+      "id": "arrival",
+      "label": "DESEMBARQUE",
+      "rect": [
+        -25,
+        9,
+        25,
+        19
+      ],
+      "color": "#455565",
+      "waypoint": [
+        0,
+        14
+      ]
+    },
+    {
+      "id": "hangarA",
+      "label": "DOCA A",
+      "rect": [
+        -25,
+        -18,
+        -5,
+        8
+      ],
+      "color": "#3f5369",
+      "waypoint": [
+        -14,
+        4
+      ]
+    },
+    {
+      "id": "terminal",
+      "label": "EIXO DE TRÂNSITO",
+      "rect": [
+        -5,
+        -18,
+        5,
+        9
+      ],
+      "color": "#586b7d",
+      "waypoint": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "hangarB",
+      "label": "DOCA B",
+      "rect": [
+        5,
+        -18,
+        25,
+        8
+      ],
+      "color": "#44546c",
+      "waypoint": [
+        14,
+        4
+      ]
+    },
+    {
+      "id": "transfer",
+      "label": "CONEXÃO PLANETÁRIA",
+      "rect": [
+        -5,
+        -19,
+        5,
+        -13
+      ],
+      "color": "#65778a",
+      "waypoint": [
+        0,
+        -16
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "axis": "x",
+      "at": -18.8,
+      "from": -25.3,
+      "to": 25.3,
+      "doors": [
+        [
+          0,
+          6
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -25.3,
+      "from": -18.8,
+      "to": 12,
+      "doors": []
+    },
+    {
+      "axis": "z",
+      "at": 25.3,
+      "from": -18.8,
+      "to": 12,
+      "doors": []
+    },
+    {
+      "axis": "x",
+      "at": 8.3,
+      "from": -25,
+      "to": -5,
+      "doors": [
+        [
+          -14,
+          5
+        ]
+      ]
+    },
+    {
+      "axis": "x",
+      "at": 8.3,
+      "from": 5,
+      "to": 25,
+      "doors": [
+        [
+          14,
+          5
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": -5.1,
+      "from": -18,
+      "to": 8,
+      "doors": [
+        [
+          -13,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "axis": "z",
+      "at": 5.1,
+      "from": -18,
+      "to": 8,
+      "doors": [
+        [
+          -13,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "nx_ship",
+      "at": [
+        -15,
+        -9
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_ship",
+      "at": [
+        15,
+        -9
+      ],
+      "rotation": 270
+    },
+    {
+      "kind": "nx_gantry",
+      "at": [
+        -20,
+        -15
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_gantry",
+      "at": [
+        20,
+        -15
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -21,
+        -6
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        21,
+        -6
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        -23,
+        -1
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        23,
+        -1
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -10,
+        5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        10,
+        5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_pod",
+      "at": [
+        -20,
+        4
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_pod",
+      "at": [
+        20,
+        4
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_checkpoint",
+      "at": [
+        -4,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_checkpoint",
+      "at": [
+        4,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        -3,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        3,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        -2,
+        -7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        2,
+        -7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        -18,
+        14
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        18,
+        14
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        -12,
+        16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        12,
+        16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        -22,
+        16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        22,
+        16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_column",
+      "at": [
+        -4,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_column",
+      "at": [
+        4,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -10,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        10,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        -23,
+        -10
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        23,
+        -10
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_server",
+      "at": [
+        -8,
+        -3
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_server",
+      "at": [
+        8,
+        -3
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        -23,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        23,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        -8,
+        10.5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        8,
+        10.5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -20,
+        9.7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        20,
+        9.7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_shuttle",
+      "at": [
+        -15,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_shuttle",
+      "at": [
+        15,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        -10,
+        -12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        10,
+        -12
+      ],
+      "rotation": 0
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -15,
+        -9
+      ],
+      "color": "#87d6ff",
+      "energy": 1.7,
+      "range": 15
+    },
+    {
+      "at": [
+        15,
+        -9
+      ],
+      "color": "#c2a5fc",
+      "energy": 1.6,
+      "range": 15
+    },
+    {
+      "at": [
+        0,
+        -8
+      ],
+      "color": "#91a9ff",
+      "energy": 1.2,
+      "range": 12
+    },
+    {
+      "at": [
+        0,
+        12
+      ],
+      "color": "#b8e7ff",
+      "energy": 1.3,
+      "range": 13
+    },
+    {
+      "at": [
+        -16,
+        13
+      ],
+      "color": "#9cd4fa",
+      "energy": 1,
+      "range": 10
+    },
+    {
+      "at": [
+        16,
+        13
+      ],
+      "color": "#a0c7ff",
+      "energy": 1,
+      "range": 10
+    }
+  ]
+}
