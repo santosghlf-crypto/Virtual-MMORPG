@@ -1,0 +1,29 @@
+name: FLUX.2 Klein London benchmark
+on:
+  push:
+    branches: ['reform/25d-production-factory']
+    paths: ['.github/workflows/flux2-london-benchmark.yml', 'factory/benchmarks/flux2-london/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: flux2-london-benchmark
+  cancel-in-progress: true
+jobs:
+  cpu-model-benchmark:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install visual QA tools
+        run: sudo apt-get update -qq && sudo apt-get install -y python3-pil time
+      - name: Run pinned CPU FLUX.2 Klein 4B
+        run: bash factory/benchmarks/flux2-london/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flux2-klein-london
+          path: ${{ runner.temp }}/flux-london-result/
+          if-no-files-found: warn
+          retention-days: 14
