@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "art": "studio",
+  "name": "04 | Vias Industriais",
+  "slug": "04_Vias_Industriais",
+  "size": [
+    60,
+    44
+  ],
+  "indoor": false,
+  "seed": 6204,
+  "sector": "industry",
+  "urban": true,
+  "spawn": [
+    0,
+    19.0
+  ],
+  "rooms": [
+    {
+      "id": "southwest",
+      "label": "DEPÓSITOS E OFICINAS",
+      "rect": [
+        -30.0,
+        4,
+        -5,
+        22.0
+      ],
+      "color": "#65717e",
+      "waypoint": [
+        -7,
+        6
+      ]
+    },
+    {
+      "id": "southeast",
+      "label": "HANGARES DE SERVIÇO",
+      "rect": [
+        5,
+        4,
+        30.0,
+        22.0
+      ],
+      "color": "#707781",
+      "waypoint": [
+        7,
+        6
+      ]
+    },
+    {
+      "id": "northwest",
+      "label": "CENTRAL DE ENERGIA",
+      "rect": [
+        -30.0,
+        -22.0,
+        -5,
+        -4
+      ],
+      "color": "#5c6d81",
+      "waypoint": [
+        -7,
+        -6
+      ]
+    },
+    {
+      "id": "northeast",
+      "label": "ESTAÇÃO DE PROCESSAMENTO",
+      "rect": [
+        5,
+        -22.0,
+        30.0,
+        -4
+      ],
+      "color": "#687b8e",
+      "waypoint": [
+        7,
+        -6
+      ]
+    },
+    {
+      "id": "junction",
+      "label": "CRUZAMENTO",
+      "rect": [
+        -5,
+        -4,
+        5,
+        4
+      ],
+      "color": "#344459",
+      "waypoint": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "avenue",
+      "label": "AVENIDA SUL",
+      "rect": [
+        -5,
+        4,
+        5,
+        22.0
+      ],
+      "color": "#344459",
+      "waypoint": [
+        0,
+        19.0
+      ]
+    }
+  ],
+  "walls": [],
+  "props": [
+    {
+      "kind": "nx_city_factory",
+      "at": [
+        -21,
+        -16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_factory",
+      "at": [
+        21,
+        -16
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_tank",
+      "at": [
+        -27,
+        -9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_tank",
+      "at": [
+        27,
+        -9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_tank",
+      "at": [
+        -16,
+        -9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_tank",
+      "at": [
+        16,
+        -9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_reactor",
+      "at": [
+        -10,
+        -13
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_reactor",
+      "at": [
+        10,
+        -13
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_pipe",
+      "at": [
+        -22,
+        -6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_pipe",
+      "at": [
+        22,
+        -6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_factory",
+      "at": [
+        -22,
+        16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_factory",
+      "at": [
+        22,
+        16
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_hangar",
+      "at": [
+        -12,
+        16
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_city_hangar",
+      "at": [
+        12,
+        16
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -25,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        25,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -18,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        18,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -10,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        10,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_server",
+      "at": [
+        -26,
+        11
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_server",
+      "at": [
+        26,
+        11
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_pipe",
+      "at": [
+        -15,
+        5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_pipe",
+      "at": [
+        15,
+        5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        -6.4,
+        20
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        6.4,
+        20
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_billboard",
+      "at": [
+        -8,
+        -18
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_billboard",
+      "at": [
+        8,
+        -18
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        -2,
+        10
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        2,
+        -11
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        -15,
+        -1
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        15,
+        1
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -5.8,
+        -20.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        5.8,
+        -20.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -5.8,
+        -14.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        5.8,
+        -14.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -5.8,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        5.8,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -28.0,
+        -4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -28.0,
+        4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -20.0,
+        4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        20.0,
+        4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        28.0,
+        -4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        28.0,
+        4.9
+      ],
+      "rotation": 0
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -20,
+        -11
+      ],
+      "color": "#719fdc",
+      "energy": 1.7,
+      "range": 15
+    },
+    {
+      "at": [
+        20,
+        -11
+      ],
+      "color": "#8c9cf4",
+      "energy": 1.7,
+      "range": 15
+    },
+    {
+      "at": [
+        -21,
+        13
+      ],
+      "color": "#d6bd9b",
+      "energy": 1.4,
+      "range": 13
+    },
+    {
+      "at": [
+        21,
+        13
+      ],
+      "color": "#9fc9f9",
+      "energy": 1.4,
+      "range": 13
+    },
+    {
+      "at": [
+        0,
+        0
+      ],
+      "color": "#9aaff3",
+      "energy": 1.3,
+      "range": 15
+    }
+  ]
+}

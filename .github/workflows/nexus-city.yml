@@ -1,0 +1,55 @@
+name: Studio B Nexus Open City
+on:
+  push:
+    branches: ['qa/staged-scene-factory-*', phase-2-scenes]
+    paths: ['factory/staged/nexus_city/**','.github/workflows/nexus-city.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install free image/vector tools and software rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y inkscape python3-pil python3-numpy python3-scipy fonts-dejavu-core xvfb xauth libgl1-mesa-dri libegl1 libx11-6 libxi6 libxrender1 libxkbcommon0 libsm6
+      - name: Install pinned Blender and official Brushstroke extension
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          f=blender-4.5.3-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.5
+          curl --fail --location --retry 3 "$base/$f" -o "$f"
+          curl --fail --location --retry 3 "$base/blender-4.5.3.sha256" -o blender.sha256
+          grep -E "[ *]${f//./\\.}$" blender.sha256 | sha256sum --check --strict
+          tar -xJf "$f"
+          echo "$RUNNER_TEMP/blender-4.5.3-linux-x64" >> "$GITHUB_PATH"
+          python3 "$GITHUB_WORKSPACE/factory/staged/studio/install_extension.py" "$RUNNER_TEMP/brushstroke_tools.zip"
+          export BLENDER_USER_RESOURCES="$RUNNER_TEMP/blender-user"
+          mkdir -p "$BLENDER_USER_RESOURCES"
+          echo "BLENDER_USER_RESOURCES=$BLENDER_USER_RESOURCES" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/blender-4.5.3-linux-x64/blender" --command extension install-file -r user_default -e "$RUNNER_TEMP/brushstroke_tools.zip"
+      - name: Install project Godot 4.6
+        run: |
+          set -euo pipefail
+          v=4.6-stable
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$v/Godot_v${v}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          sudo install -m 0755 "$RUNNER_TEMP/godot/Godot_v${v}_linux.x86_64" /usr/local/bin/godot
+      - name: Produce four open urban districts and validate actual engine renders
+        run: factory/staged/nexus_city/run_city.sh "$RUNNER_TEMP/nexus"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Studio-B-Nexus-Cidade-Aberta
+          path: |
+            ${{ runner.temp }}/nexus/*.vcampaign
+            ${{ runner.temp }}/nexus/*/godot_*.png
+            ${{ runner.temp }}/nexus/*/preview_*.png
+            ${{ runner.temp }}/nexus/*/*.json
+            ${{ runner.temp }}/nexus/*.json
+            ${{ runner.temp }}/nexus/*.log
+            ${{ runner.temp }}/nexus/art/*.svg
+          if-no-files-found: error

@@ -1,0 +1,552 @@
+{
+  "version": 1,
+  "art": "studio",
+  "name": "01 | Avenida Orbital",
+  "slug": "01_Avenida_Orbital",
+  "size": [
+    64,
+    48
+  ],
+  "indoor": false,
+  "seed": 6201,
+  "sector": "port",
+  "urban": true,
+  "spawn": [
+    0,
+    21.0
+  ],
+  "rooms": [
+    {
+      "id": "southwest",
+      "label": "TERMINAL DE CHEGADAS",
+      "rect": [
+        -32.0,
+        4,
+        -5,
+        24.0
+      ],
+      "color": "#6d8496",
+      "waypoint": [
+        -7,
+        6
+      ]
+    },
+    {
+      "id": "southeast",
+      "label": "HOTÉIS E ESTAÇÃO",
+      "rect": [
+        5,
+        4,
+        32.0,
+        24.0
+      ],
+      "color": "#7891a3",
+      "waypoint": [
+        7,
+        6
+      ]
+    },
+    {
+      "id": "northwest",
+      "label": "DOCA DE TRANSPORTE A",
+      "rect": [
+        -32.0,
+        -24.0,
+        -5,
+        -4
+      ],
+      "color": "#586f88",
+      "waypoint": [
+        -7,
+        -6
+      ]
+    },
+    {
+      "id": "northeast",
+      "label": "DOCA DE TRANSPORTE B",
+      "rect": [
+        5,
+        -24.0,
+        32.0,
+        -4
+      ],
+      "color": "#60738c",
+      "waypoint": [
+        7,
+        -6
+      ]
+    },
+    {
+      "id": "junction",
+      "label": "CRUZAMENTO",
+      "rect": [
+        -5,
+        -4,
+        5,
+        4
+      ],
+      "color": "#344459",
+      "waypoint": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "avenue",
+      "label": "AVENIDA SUL",
+      "rect": [
+        -5,
+        4,
+        5,
+        24.0
+      ],
+      "color": "#344459",
+      "waypoint": [
+        0,
+        21.0
+      ]
+    }
+  ],
+  "walls": [],
+  "props": [
+    {
+      "kind": "nx_city_hangar",
+      "at": [
+        -23,
+        -18
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_hangar",
+      "at": [
+        23,
+        -18
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_ship",
+      "at": [
+        -20,
+        -9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_ship",
+      "at": [
+        20,
+        -9
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_city_transit",
+      "at": [
+        -11,
+        -17
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_transit",
+      "at": [
+        11,
+        -17
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_gantry",
+      "at": [
+        -29,
+        -11
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_gantry",
+      "at": [
+        29,
+        -11
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -27,
+        -5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        27,
+        -5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        -12,
+        -7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_freight",
+      "at": [
+        12,
+        -7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_shop",
+      "at": [
+        -24,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_shop",
+      "at": [
+        24,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_arcade",
+      "at": [
+        -16,
+        19
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_tower",
+      "at": [
+        25,
+        20
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_cafe",
+      "at": [
+        16,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_transit",
+      "at": [
+        -9,
+        13
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_transit",
+      "at": [
+        9,
+        13
+      ],
+      "rotation": 270
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        -15,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        15,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        -21,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_bench",
+      "at": [
+        21,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        -29,
+        17
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_box",
+      "at": [
+        29,
+        17
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        -25,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_sign",
+      "at": [
+        25,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        -8,
+        20
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        8,
+        20
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        -2,
+        9
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        2,
+        -10
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        13,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        -17,
+        -1
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -5.8,
+        -22.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        5.8,
+        -22.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -5.8,
+        -16.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        5.8,
+        -16.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -5.8,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        5.8,
+        8
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -5.8,
+        22.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        5.8,
+        22.0
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -30.0,
+        -4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -30.0,
+        4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -22.0,
+        -4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        -22.0,
+        4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        22.0,
+        -4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        22.0,
+        4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        30.0,
+        -4.9
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_lamp",
+      "at": [
+        30.0,
+        4.9
+      ],
+      "rotation": 0
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -20,
+        -9
+      ],
+      "color": "#7ebdff",
+      "energy": 1.8,
+      "range": 16
+    },
+    {
+      "at": [
+        20,
+        -9
+      ],
+      "color": "#bab5ff",
+      "energy": 1.8,
+      "range": 16
+    },
+    {
+      "at": [
+        0,
+        0
+      ],
+      "color": "#b1d6ff",
+      "energy": 1.3,
+      "range": 13
+    },
+    {
+      "at": [
+        -20,
+        12
+      ],
+      "color": "#91c5ff",
+      "energy": 1.1,
+      "range": 12
+    },
+    {
+      "at": [
+        20,
+        12
+      ],
+      "color": "#c7a4ff",
+      "energy": 1.1,
+      "range": 12
+    }
+  ]
+}
