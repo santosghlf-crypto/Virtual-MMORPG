@@ -1,3 +1,9 @@
+# Virtual Tabletop — produção 2.5D (branch de reforma)
+
+A nova fábrica de mapas pré-renderizados está em [factory/2_5d/README.md](factory/2_5d/README.md). Edite [a solicitação](factory/2_5d/requests/current.json) para acionar o workflow automático. O player experimental separado consome imagem, profundidade geométrica e navegação; o aplicativo Godot anterior permanece intacto.
+
+---
+
 # Virtual Tabletop 0.2 — 3D core
 A prototype of Chronus Gate's airport, built from real 3D meshes: floor, three portals, walls, check-in desks, seats and crates. One original simple sprite is included, with image import for custom miniatures. Touch blank stage to orbit; two fingers pan and pinch; tap then drag a miniature; double tap to focus. Toggle orthographic/perspective. Collision is swept against rectangular furniture footprints and stage bounds. No physics simulation, custom GLB import, map builder or campaign editor yet. Selectable sprites use screen-space hit boxes; they may be selectable even behind geometry.
 

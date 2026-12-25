@@ -1,0 +1,68 @@
+name: Map Factory 2.5D
+on:
+  push:
+    branches: ['reform/25d-production-factory']
+    paths: ['factory/2_5d/**', '.github/workflows/factory-25d.yml']
+  workflow_dispatch:
+    inputs:
+      archetype:
+        description: Archetype for manual generation (automatic pushes use requests/current.json)
+        type: choice
+        options: [access, laboratory, warehouse]
+        default: access
+      seed:
+        description: Deterministic seed
+        type: string
+        default: "240725"
+permissions:
+  contents: read
+concurrency:
+  group: vtt-25d-${{ github.ref }}-${{ inputs.archetype || 'request' }}
+  cancel-in-progress: true
+jobs:
+  render-and-validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Pillow
+        run: sudo apt-get update -qq && sudo apt-get install -y python3-pil
+      - name: Install verified Blender 4.5.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          f=blender-4.5.3-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.5
+          curl --fail --location --retry 3 "$base/$f" -o "$f"
+          curl --fail --location --retry 3 "$base/blender-4.5.3.sha256" -o blender.sha256
+          grep -E "[ *]${f//./\\.}$" blender.sha256 | sha256sum --check --strict
+          tar -xJf "$f"
+          echo "$RUNNER_TEMP/blender-4.5.3-linux-x64" >> "$GITHUB_PATH"
+      - name: Compile, render physically based passes, validate player
+        env:
+          ARCHETYPE: ${{ inputs.archetype || '' }}
+          SEED: ${{ inputs.seed || '240725' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path('factory/2_5d/requests/current.json')
+          r=json.loads(p.read_text())
+          if os.environ.get('ARCHETYPE'):
+              r['archetype']=os.environ['ARCHETYPE']; r['seed']=int(os.environ['SEED'])
+              r['id']='generated_'+r['archetype'];r['title']='C-07 | '+r['archetype'].title()
+          pathlib.Path(os.environ['RUNNER_TEMP'],'request.json').write_text(json.dumps(r))
+          PY
+          python3 factory/2_5d/generate_blueprint.py "$RUNNER_TEMP/request.json" "$RUNNER_TEMP/blueprint.json"
+          factory/2_5d/run.sh "$RUNNER_TEMP/blueprint.json" "$RUNNER_TEMP/map25d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tabletop-25d-${{ inputs.archetype || 'request' }}
+          path: |
+            ${{ runner.temp }}/map25d/*.vmap25d
+            ${{ runner.temp }}/map25d/*.html
+            ${{ runner.temp }}/map25d/beauty.png
+            ${{ runner.temp }}/map25d/verified.json
+            ${{ runner.temp }}/map25d/render.json
+            ${{ runner.temp }}/map25d/dist/
+          if-no-files-found: error
