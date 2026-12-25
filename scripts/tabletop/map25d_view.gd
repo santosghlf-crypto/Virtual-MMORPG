@@ -1,0 +1,481 @@
+extends Control
+signal message(text:String)
+signal selection_changed(text:String)
+signal request_sprite
+const Files=preload("res://scripts/tabletop/map25d_files.gd")
+const Nav=preload("res://scripts/tabletop/map25d_nav.gd")
+const Store=preload("res://scripts/store.gd")
+const SHADER=preload("res://scripts/tabletop/map25d_depth.gdshader")
+const DEMO=preload("res://assets/explorer.svg")
+const ART_ROOT="user://tabletop25d"
+var map_id:=""
+var map_name:=""
+var nav:Nav
+var art:ImageTexture
+var depth_tex:ImageTexture
+var content:Node2D
+var pawns:Array[Dictionary]=[]
+var selected:=-1
+var moving:=false
+var dirty:=false
+var saving_allowed:=true
+var center:=Vector2.ZERO
+var fit:=1.0
+var zoom:=1.0
+var occlusion:=true
+var show_nav:=false
+var controls:PanelContainer
+var remove_confirm:ConfirmationDialog
+var remove_id:=""
+var touches:Dictionary={}
+var gesture_start:=Vector2.ZERO
+var camera_start:=Vector2.ZERO
+var dragged:=false
+var pinch:=false
+var pinch_distance:=1.0
+var pinch_zoom:=1.0
+var pinch_world:=Vector2.ZERO
+var mouse_down:=false
+
+func _ready()->void:
+	mouse_filter=Control.MOUSE_FILTER_STOP
+	clip_contents=true
+	content=Node2D.new()
+	add_child(content)
+	build_controls()
+	resized.connect(_resize)
+	hide()
+	set_process(false)
+
+func button(title:String,callback:Callable)->Button:
+	var b:=Button.new()
+	b.text=title
+	b.custom_minimum_size.y=44
+	b.add_theme_font_size_override("font_size",18)
+	b.pressed.connect(callback)
+	return b
+
+func build_controls()->void:
+	controls=PanelContainer.new()
+	add_child(controls)
+	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	controls.offset_left=16
+	controls.offset_right=-16
+	controls.offset_top=-152
+	controls.offset_bottom=-92
+	var style:=StyleBoxFlat.new()
+	style.bg_color=Color("#101722")
+	style.set_corner_radius_all(9)
+	style.set_border_width_all(1)
+	style.border_color=Color("#303949")
+	controls.add_theme_stylebox_override("panel",style)
+	var scroll:=ScrollContainer.new()
+	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	controls.add_child(scroll)
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",6)
+	scroll.add_child(row)
+	row.add_child(button("+ Padrão",func():add_pawn("demo.png","Agente")))
+	row.add_child(button("+ Imagem",func():request_sprite.emit()))
+	row.add_child(button("Selecionar",cycle_pawn))
+	row.add_child(button("Remover",func():
+		if selected>=0:
+			remove_id=pawns[selected]["id"]
+			remove_confirm.popup_centered()))
+	row.add_child(button("Oclusão",func():occlusion=not occlusion;update_pawns();message.emit("Oclusão ligada." if occlusion else "Oclusão desligada.")))
+	row.add_child(button("Áreas",func():show_nav=not show_nav;queue_redraw()))
+	row.add_child(button("−",func():zoom_at(view_center(),0.8)))
+	row.add_child(button("+",func():zoom_at(view_center(),1.25)))
+	row.add_child(button("Centro",reset_view))
+	row.add_child(button("Salvar",func():message.emit("Mapa salvo." if save_state() else "Falha ao salvar.")))
+	remove_confirm=ConfirmationDialog.new()
+	remove_confirm.title="Remover miniatura?"
+	remove_confirm.dialog_text="A imagem original será preservada."
+	remove_confirm.confirmed.connect(func():
+		for i in range(pawns.size()):
+			if pawns[i]["id"]==remove_id:
+				choose(i)
+				remove_pawn()
+				break)
+	add_child(remove_confirm)
+
+func view_center()->Vector2:
+	return Vector2(size.x/2.0,(150.0+maxf(150.0,size.y-155.0))/2.0)
+
+func update_camera()->void:
+	if not is_instance_valid(content):return
+	content.scale=Vector2.ONE*zoom
+	content.position=view_center()-center*zoom
+	queue_redraw()
+
+func _resize()->void:
+	if nav==null:return
+	var old:=fit
+	fit=maxf(.08,minf(size.x/float(nav.dimensions.x),maxf(140,size.y-305)/float(nav.dimensions.y)))
+	zoom=clampf(zoom*fit/maxf(old,.001),fit,fit*6)
+	clamp_camera()
+	update_camera()
+
+func clamp_camera()->void:
+	var span:=size/zoom
+	var d:=Vector2(nav.dimensions)
+	center.x=d.x/2 if span.x>d.x else clampf(center.x,span.x*.18,d.x-span.x*.18)
+	center.y=d.y/2 if span.y>d.y else clampf(center.y,span.y*.12,d.y-span.y*.12)
+
+func reset_view()->void:
+	if nav==null:return
+	fit=maxf(.08,minf(size.x/float(nav.dimensions.x),maxf(140,size.y-305)/float(nav.dimensions.y)))
+	center=Vector2(nav.dimensions)/2
+	zoom=fit
+	update_camera()
+
+func to_map(p:Vector2)->Vector2:
+	return center+(p-view_center())/zoom
+
+func zoom_at(p:Vector2,factor:float)->void:
+	if nav==null:return
+	var q:=to_map(p)
+	zoom=clampf(zoom*factor,fit,fit*6)
+	center=q-(p-view_center())/zoom
+	clamp_camera()
+	update_camera()
+
+func open_map(id:String)->bool:
+	var data:=Files.load_map(id)
+	if data.is_empty():return false
+	if map_id!="" and not save_state():return false
+	for p in pawns:free_pawn(p)
+	pawns.clear()
+	selected=-1
+	moving=false
+	nav=data["nav"]
+	art=ImageTexture.create_from_image(data["image"])
+	var img:=Image.create_from_data(nav.dimensions.x,nav.dimensions.y,false,Image.FORMAT_RG8,data["depth"])
+	if img==null or img.is_empty():return false
+	depth_tex=ImageTexture.create_from_image(img)
+	map_id=id
+	map_name=data["manifest"]["title"]
+	saving_allowed=true
+	load_state()
+	show()
+	set_process(true)
+	reset_view()
+	if pawns.is_empty() and saving_allowed:add_pawn("demo.png","Agente")
+	if not pawns.is_empty():choose(0)
+	update_pawns()
+	return true
+
+func close_map()->bool:
+	if not save_state():return false
+	reset_gesture()
+	hide()
+	set_process(false)
+	return true
+
+func reset_gesture()->void:
+	touches.clear()
+	pinch=false
+	dragged=false
+	mouse_down=false
+
+func set_presenting(presenting:bool)->void:
+	controls.visible=not presenting
+	reset_gesture()
+
+func _draw()->void:
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#101722"))
+	if art==null or nav==null:return
+	draw_set_transform(view_center()-center*zoom,0,Vector2.ONE*zoom)
+	draw_texture(art,Vector2.ZERO)
+	if show_nav:
+		var n:Dictionary=nav.info["nav"]
+		for j in range(nav.rows):
+			for pair in n["rows"][j]:
+				var a:float=int(pair[0])-.5
+				var b:float=int(pair[1])+.5
+				var o:=nav.origin
+				var s:=nav.step
+				var poly:=PackedVector2Array([nav.project(o+Vector2(a,j-.5)*s),nav.project(o+Vector2(b,j-.5)*s),nav.project(o+Vector2(b,j+.5)*s),nav.project(o+Vector2(a,j+.5)*s)])
+				draw_colored_polygon(poly,Color(0.18,0.85,0.94,0.15))
+	if selected>=0 and selected<pawns.size():
+		var p:Dictionary=pawns[selected]
+		var path:PackedVector2Array=p["path"]
+		if path.size()>0:
+			var points:=PackedVector2Array([nav.project(p["p"])])
+			for i in range(p["index"],path.size()):
+				points.append(nav.project(path[i]))
+			if points.size()>1:draw_polyline(points,Color(p["color"]),1.8,true)
+	draw_set_transform(Vector2.ZERO)
+
+func ring_texture(color:Color,sel:bool)->ImageTexture:
+	var im:=Image.create(64,32,false,Image.FORMAT_RGBA8)
+	var ring:=Color(color,1)
+	for y in range(32):
+		for x in range(64):
+			var r:=Vector2((x-31.5)/30.0,(y-15.5)/14.0).length()
+			if r<=1:
+				if r>0.82:im.set_pixel(x,y,ring if sel else Color(color,0.65))
+				else:im.set_pixel(x,y,Color(0.025,0.055,0.08,0.65))
+	return ImageTexture.create_from_image(im)
+
+func make_sprite(texture:Texture2D)->Sprite2D:
+	var s:=Sprite2D.new()
+	s.centered=false
+	s.texture=texture
+	var mat:=ShaderMaterial.new()
+	mat.shader=SHADER
+	mat.set_shader_parameter("scene_depth",depth_tex)
+	mat.set_shader_parameter("map_dimensions",Vector2(nav.dimensions))
+	mat.set_shader_parameter("quantization",nav.quant)
+	s.material=mat
+	content.add_child(s)
+	return s
+
+func load_texture(asset:String)->Texture2D:
+	if asset=="demo.png":return DEMO
+	var result:=Store.texture(asset,ART_ROOT)
+	return result if result!=null else DEMO
+
+func create_pawn(data:Dictionary)->Dictionary:
+	var p:=Nav.vec(data["p"])
+	var sprite:=make_sprite(load_texture(data.get("asset","demo.png")))
+	var ring_idle:=ring_texture(Color(data["color"]),false)
+	var ring_selected:=ring_texture(Color(data["color"]),true)
+	var ring:=make_sprite(ring_idle)
+	return {"id":data["id"],"name":data["name"],"p":p,"asset":data["asset"],"height":float(data.get("height",1.65)),"color":data["color"],"sprite":sprite,"ring":ring,"ring_idle":ring_idle,"ring_selected":ring_selected,"path":PackedVector2Array(),"index":0}
+
+func free_pawn(p:Dictionary)->void:
+	if is_instance_valid(p.get("sprite")):p["sprite"].free()
+	if is_instance_valid(p.get("ring")):p["ring"].free()
+
+func add_pawn(asset:String,title:String)->bool:
+	if not saving_allowed or pawns.size()>=Store.MAX_ACTORS or nav==null:
+		message.emit("Limite de miniaturas ou mapa bloqueado.")
+		return false
+	var spawn:=Nav.vec(nav.info["spawn"])
+	var pt:Variant=null
+	for radius in range(0,6):
+		for j in range(8):
+			var p:Variant=nav.nearest(spawn+Vector2.from_angle(j*TAU/8)*radius*.75,0.5)
+			if p==null:continue
+			if not pawns.any(func(actor:Dictionary): return Vector2(actor["p"]).distance_to(p)<0.65):
+				pt=p
+				break
+		if pt!=null:break
+	if pt==null:
+		message.emit("Sem posição livre para miniatura.")
+		return false
+	var color:String=["#75e8fb","#ffbc6e","#f67bd6","#8bdfa0"][pawns.size()%4]
+	var p:=create_pawn({"id":Store.unique_id(),"name":title.strip_edges().left(64) if not title.strip_edges().is_empty() else "Agente","p":[pt.x,pt.y],"asset":asset,"height":1.65,"color":color})
+	pawns.append(p)
+	choose(pawns.size()-1)
+	dirty=true
+	save_state()
+	return true
+
+func choose(index:int)->void:
+	selected=index if index>=0 and index<pawns.size() else -1
+	selection_changed.emit(pawns[selected]["name"]+" · 2.5D" if selected>=0 else "Nenhuma miniatura")
+	update_pawns()
+
+func cycle_pawn()->void:
+	if not pawns.is_empty():choose((selected+1)%pawns.size())
+
+func remove_pawn()->void:
+	if selected<0 or not saving_allowed:return
+	var p:Dictionary=pawns[selected]
+	free_pawn(p)
+	pawns.remove_at(selected)
+	choose(mini(selected,pawns.size()-1))
+	dirty=true
+	save_state()
+
+func set_sprite(s:Sprite2D,rect:Rect2,foot_depth:float,height_depth:float,zorder:int)->void:
+	s.position=rect.position
+	s.scale=rect.size/Vector2(s.texture.get_size())
+	s.z_index=zorder
+	var mat:ShaderMaterial=s.material
+	mat.set_shader_parameter("sprite_rect",Vector4(rect.position.x,rect.position.y,rect.size.x,rect.size.y))
+	mat.set_shader_parameter("foot_depth",foot_depth)
+	mat.set_shader_parameter("height_depth",height_depth)
+	mat.set_shader_parameter("use_occlusion",occlusion)
+
+func update_pawns()->void:
+	if nav==null:return
+	var ordered:=pawns.duplicate()
+	ordered.sort_custom(func(a:Dictionary,b:Dictionary):return nav.depth_at(a["p"])>nav.depth_at(b["p"]))
+	for rank in range(ordered.size()):
+		var p:Dictionary=ordered[rank]
+		var foot:=nav.project(p["p"])
+		var head:=nav.project(p["p"],p["height"])
+		var h:=maxf(12.0,foot.y-head.y)
+		var sprite:Sprite2D=p["sprite"]
+		var aspect:=float(sprite.texture.get_width())/float(sprite.texture.get_height())
+		var w:=h*clampf(aspect,.25,1.6)
+		var fd:=nav.depth_at(p["p"])
+		var ring:Sprite2D=p["ring"]
+		ring.texture=p["ring_selected"] if pawns.find(p)==selected else p["ring_idle"]
+		var ring_w:=maxf(w,absf(nav.basis_x.x)*.58)
+		var ring_h:=maxf(4.0,ring_w*.46)
+		set_sprite(ring,Rect2(foot-Vector2(ring_w,ring_h)*.5,Vector2(ring_w,ring_h)),fd,0,rank*2)
+		set_sprite(sprite,Rect2(Vector2(foot.x-w*.5,foot.y-h),Vector2(w,h)),fd,float(nav.depth_coeff[3])*float(p["height"]),rank*2+1)
+	queue_redraw()
+
+func move_selected(destination:Vector2)->bool:
+	if not saving_allowed or selected<0:return false
+	var path:=nav.route(pawns[selected]["p"],destination)
+	if path.is_empty():
+		message.emit("Área bloqueada ou sem trajeto.")
+		return false
+	pawns[selected]["path"]=path
+	pawns[selected]["index"]=0
+	moving=true
+	message.emit("Movendo "+pawns[selected]["name"]+"…")
+	return true
+
+func _process(delta:float)->void:
+	if not moving:return
+	var any_moving:=false
+	for p in pawns:
+		var path:PackedVector2Array=p["path"]
+		var i:int=p["index"]
+		if path.is_empty():continue
+		var distance:=delta*2.9
+		while i<path.size() and distance>0:
+			var pos:Vector2=p["p"]
+			var d:=pos.distance_to(path[i])
+			if d<=distance:
+				p["p"]=path[i]
+				i+=1
+				distance-=d
+			else:
+				p["p"]=pos.move_toward(path[i],distance)
+				distance=0
+		p["index"]=i
+		if i>=path.size():
+			p["path"]=PackedVector2Array()
+			p["index"]=0
+			dirty=true
+			save_state()
+			message.emit("Destino alcançado · "+p["name"])
+		else:
+			any_moving=true
+	moving=any_moving
+	update_pawns()
+
+func tap(screen:Vector2)->void:
+	var px:=to_map(screen)
+	var nearest:=-1
+	var best:=22.0/zoom
+	for i in range(pawns.size()):
+		var d:=nav.project(pawns[i]["p"],.65).distance_to(px)
+		if d<best:
+			nearest=i
+			best=d
+	if nearest>=0 and nearest!=selected:
+		choose(nearest)
+		return
+	var p:Variant=nav.ground_hit(px)
+	if p==null:message.emit("Área bloqueada ou sem trajeto.")
+	else:move_selected(p)
+
+func _gui_input(event:InputEvent)->void:
+	if nav==null:return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			touches[event.index]=event.position
+			if touches.size()==1:
+				gesture_start=event.position;camera_start=center;dragged=false;pinch=false
+			elif touches.size()==2:
+				var points:=touches.values()
+				pinch=true;dragged=true
+				pinch_distance=maxf(1,Vector2(points[0]).distance_to(points[1]))
+				pinch_zoom=zoom
+				pinch_world=to_map((Vector2(points[0])+Vector2(points[1]))/2)
+		elif touches.has(event.index):
+			touches.erase(event.index)
+			if touches.is_empty():
+				if not dragged and not pinch:tap(event.position)
+				reset_gesture()
+			else:
+				gesture_start=touches.values()[0];camera_start=center;dragged=true;pinch=false
+		accept_event()
+	elif event is InputEventScreenDrag and touches.has(event.index):
+		touches[event.index]=event.position
+		if touches.size()==2 and pinch:
+			var points:=touches.values()
+			var middle:Vector2=(Vector2(points[0])+Vector2(points[1]))/2
+			zoom=clampf(pinch_zoom*Vector2(points[0]).distance_to(points[1])/pinch_distance,fit,fit*6)
+			center=pinch_world-(middle-view_center())/zoom
+		elif touches.size()==1:
+			var d:Vector2=event.position-gesture_start
+			if d.length()>8:dragged=true
+			if dragged:center=camera_start-d/zoom
+		clamp_camera();update_camera();accept_event()
+	elif event is InputEventMouseButton and not OS.has_feature("mobile"):
+		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			zoom_at(event.position,1.2 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 0.83)
+		elif event.button_index==MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				mouse_down=true;dragged=false;gesture_start=event.position;camera_start=center
+			elif mouse_down:
+				if not dragged:tap(event.position)
+				mouse_down=false
+		accept_event()
+	elif event is InputEventMouseMotion and mouse_down and not OS.has_feature("mobile"):
+		var d:Vector2=event.position-gesture_start
+		if d.length()>7:dragged=true
+		if dragged:
+			center=camera_start-d/zoom;clamp_camera();update_camera()
+		accept_event()
+
+func valid_state(v:Variant)->bool:
+	if not v is Dictionary or v.get("version")!=1 or not v.get("pawns") is Array or v["pawns"].size()>Store.MAX_ACTORS:return false
+	var ids:={}
+	for p in v["pawns"]:
+		if not p is Dictionary or not p.get("id") is String or p["id"].is_empty() or ids.has(p["id"]) or not p.get("name") is String or p["name"].length()>64 or not Store.valid_asset(p.get("asset")) or not p.get("color") is String or not Color.html_is_valid(p["color"]) or not Files.finite_vec(p.get("p"),2,40) or nav.nearest(Nav.vec(p["p"]),.40)==null or not Store.finite_number(p.get("height")) or p["height"]<.5 or p["height"]>4:return false
+		ids[p["id"]]=true
+	return true
+
+func load_state()->void:
+	var folder:=Files.ROOT.path_join(map_id)
+	var had:=false
+	for name in ["state.json","state.backup.json"]:
+		var path:=folder.path_join(name)
+		if not FileAccess.file_exists(path):continue
+		had=true
+		var data:Variant=Store.read(path)
+		if valid_state(data):
+			for p in data["pawns"]:pawns.append(create_pawn(p))
+			dirty=false
+			return
+	if had:
+		saving_allowed=false
+		message.emit("Estado 2.5D danificado. Salvamento bloqueado para proteger o backup.")
+	dirty=false
+
+func save_state()->bool:
+	if map_id=="" or not dirty and not moving:return true
+	if not saving_allowed:return false
+	var folder:=Files.ROOT.path_join(map_id)
+	var records:Array=[]
+	for p in pawns:
+		var pos:Variant=nav.nearest(p["p"],0.55)
+		if pos==null:return false
+		records.append({"id":p["id"],"name":p["name"],"asset":p["asset"],"height":p["height"],"color":p["color"],"p":[pos.x,pos.y]})
+	var state:={"version":1,"pawns":records}
+	if not valid_state(state):return false
+	var temp:=folder.path_join("state.tmp")
+	var dest:=folder.path_join("state.json")
+	var backup:=folder.path_join("state.backup.json")
+	var f:=FileAccess.open(temp,FileAccess.WRITE)
+	if f==null:return false
+	f.store_string(JSON.stringify(state));f.flush();var err:=f.get_error();f.close()
+	if err!=OK or not valid_state(Store.read(temp)):return false
+	if FileAccess.file_exists(dest):
+		if valid_state(Store.read(dest)):
+			if DirAccess.rename_absolute(dest,backup)!=OK:return false
+		elif DirAccess.rename_absolute(dest,folder.path_join("state_invalid_"+Store.unique_id()+".json"))!=OK:return false
+	if DirAccess.rename_absolute(temp,dest)!=OK:return false
+	dirty=false
+	return true

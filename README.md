@@ -1,6 +1,6 @@
 # Virtual Tabletop — produção 2.5D (branch de reforma)
 
-A nova fábrica de mapas pré-renderizados está em [factory/2_5d/README.md](factory/2_5d/README.md). Edite [a solicitação](factory/2_5d/requests/current.json) para acionar o workflow automático. O player experimental separado consome imagem, profundidade geométrica e navegação; o aplicativo Godot anterior permanece intacto.
+A nova fábrica de mapas pré-renderizados está em [factory/2_5d/README.md](factory/2_5d/README.md). Edite [a solicitação](factory/2_5d/requests/current.json) para acionar o workflow automático. O player experimental separado e a [integração nativa Godot/Android](docs/VMAP25D_NATIVE.md) consomem imagem, profundidade geométrica e navegação; os formatos e salvamentos 3D anteriores permanecem intactos.
 
 ---
 

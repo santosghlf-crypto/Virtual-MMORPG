@@ -15,6 +15,11 @@ var confirm: ConfirmationDialog
 const Scenes = preload("res://scripts/tabletop/scene_files.gd")
 const Groups = preload("res://scripts/tabletop/map_groups.gd")
 const Campaign = preload("res://scripts/tabletop/campaign_files.gd")
+const Map25Files=preload("res://scripts/tabletop/map25d_files.gd")
+const Map25View=preload("res://scripts/tabletop/map25d_view.gd")
+var map25: Map25View
+var mode25:=false
+var only_3d:Array[Button]=[]
 var group_data: Dictionary = {}
 var tab_panel: PanelContainer
 var tab_row: HBoxContainer
@@ -97,6 +102,12 @@ func build_ui() -> void:
 	ui.add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map25=Map25View.new()
+	root.add_child(map25)
+	map25.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map25.message.connect(message)
+	map25.selection_changed.connect(func(title:String): selection.text=title)
+	map25.request_sprite.connect(open_25d_sprite)
 	editor_bar = PanelContainer.new()
 	root.add_child(editor_bar)
 	editor_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -108,18 +119,24 @@ func build_ui() -> void:
 	row.add_theme_constant_override("separation", 8)
 	editor_bar.add_child(row)
 	var brand := Label.new()
-	brand.text = "VIRTUAL / 3D"
+	brand.text = "VIRTUAL / MESA"
 	brand.add_theme_color_override("font_color", Color("#d7bb83"))
 	brand.add_theme_font_size_override("font_size", 20)
 	row.add_child(brand)
 	row.add_child(button("Cenários", show_library))
 	row.add_child(button("Abas", show_groups))
-	row.add_child(button("Luz", show_lighting))
+	var light_b:=button("Luz",show_lighting)
+	row.add_child(light_b)
+	only_3d.append(light_b)
 	row.add_child(button("Miniaturas", show_pawns))
-	row.add_child(button("Objetos", show_objects))
+	var object_b:=button("Objetos",show_objects)
+	row.add_child(object_b)
+	only_3d.append(object_b)
 	row.add_child(button("Salvar", save_manual))
-	row.add_child(button("Vista", stage.toggle_projection))
-	row.add_child(button("Centro", stage.reset_view))
+	var view_b:=button("Vista",stage.toggle_projection)
+	row.add_child(view_b)
+	only_3d.append(view_b)
+	row.add_child(button("Centro",center_current))
 	row.add_child(button("Apresentar", toggle_presentation))
 	var filler := Control.new()
 	filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -210,6 +227,24 @@ func open_import() -> void:
 	file_dialog.popup_centered_ratio(0.8)
 
 func import_file(path: String) -> void:
+	if mode25 and not map25.save_state():
+		message("Importação bloqueada para preservar dados 2.5D não salvos.")
+		return
+	if import_mode==7 or (import_mode==1 and path.get_extension().to_lower()=="vmap25d"):
+		var result25:=Map25Files.import_pack(path)
+		if result25.has("error"):
+			message(result25["error"])
+			return
+		activate_map(result25["id"])
+		return
+	if import_mode==8:
+		if not mode25:return
+		var result:=Store.import_image(path,false,Map25View.ART_ROOT)
+		if result.has("error"):
+			message(result["error"])
+			return
+		map25.add_pawn(result["asset"],path.get_file().get_basename())
+		return
 	if not saving_allowed:
 		message("Salvamento bloqueado; preserve os dados existentes.")
 		return
@@ -295,15 +330,22 @@ func import_file(path: String) -> void:
 	show_pawns()
 
 func mark_dirty() -> void:
+	if mode25:return
 	dirty = true
 	if saving_allowed and is_instance_valid(autosave):
 		autosave.start()
 
 func save_manual() -> void:
+	if mode25:
+		message("Mapa salvo." if map25.save_state() else "Falha ao salvar 2.5D.")
+		return
 	dirty = true
 	save_if_dirty()
 
 func save_if_dirty() -> void:
+	if mode25:
+		map25.save_state()
+		return
 	if not dirty or not saving_allowed:
 		return
 	var err := Store.save_stage(stage.snapshot(),stage.save_root())
@@ -338,7 +380,8 @@ func load_local() -> void:
 		message("Arraste o chão para girar. Selecione a miniatura antes de mover. Dois dedos: câmera e zoom.")
 
 func toggle_presentation() -> void:
-	var edit: bool = not stage.editing
+	var edit: bool = not editor_bar.visible
+	if mode25:map25.set_presenting(not edit)
 	stage.set_editing(edit)
 	editor_bar.visible = edit
 	tab_panel.visible = edit and not Groups.active_group(group_data).get("tabs",[]).is_empty()
@@ -349,6 +392,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if is_instance_valid(stage) and is_instance_valid(autosave):
 			stage.reset_gesture()
+			if mode25:map25.reset_gesture()
 			save_if_dirty()
 
 func build_library() -> void:
@@ -376,6 +420,11 @@ func build_library() -> void:
 		import_mode = 1
 		file_dialog.filters = PackedStringArray(["*.glb,*.vscene;Cenários 3D;model/gltf-binary,application/octet-stream,application/json"])
 		file_dialog.popup_centered_ratio(0.8)))
+	col.add_child(button("Importar mapa 2.5D (VMAP25D)",func():
+		library.hide()
+		import_mode=7
+		file_dialog.filters=PackedStringArray(["*.vmap25d;Mapa 2.5D;application/zip,application/octet-stream"])
+		file_dialog.popup_centered_ratio(0.8)))
 	col.add_child(button("Importar campanha (ZIP / VCAMPAIGN)",func():
 		library.hide()
 		import_mode = 6
@@ -384,25 +433,69 @@ func build_library() -> void:
 
 func show_library() -> void:
 	library_list.clear()
-	for entry in Scenes.list_maps():
+	for entry in all_maps():
 		var idx := library_list.add_item(entry["name"])
 		library_list.set_item_metadata(idx,entry["id"])
 	library.popup_centered()
 
+func all_maps()->Array[Dictionary]:
+	var result:=Scenes.list_maps()
+	result.append_array(Map25Files.list_maps())
+	return result
+
+func active_map_id()->String:
+	return map25.map_id if mode25 else stage.map_id
+
+func center_current()->void:
+	if mode25:map25.reset_view()
+	else:stage.reset_view()
+
+func open_25d_sprite()->void:
+	import_mode=8
+	file_dialog.filters=PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp;Imagens;image/png,image/jpeg,image/webp"])
+	file_dialog.popup_centered_ratio(0.8)
+
+func set_25_mode(active:bool)->void:
+	mode25=active
+	stage.visible=not active
+	stage.set_process_input(not active)
+	stage.set_process_unhandled_input(not active)
+	for b in only_3d:b.visible=not active
+	if active:
+		map25.show()
+	else:
+		map25.hide()
+		map25.set_process(false)
+
 func activate_map(id: String) -> void:
-	if id==stage.map_id:
-		return
-	save_if_dirty()
-	if dirty or not saving_allowed:
-		message("Troca bloqueada para preservar dados não salvos.")
-		return
+	if id==active_map_id():return
+	if mode25:
+		if not map25.save_state():
+			message("Troca bloqueada para preservar o mapa 2.5D.")
+			return
+	else:
+		save_if_dirty()
+		if dirty or not saving_allowed:
+			message("Troca bloqueada para preservar dados não salvos.")
+			return
 	autosave.stop()
-	if not stage.switch_map(id):
-		message("Não foi possível abrir o cenário.")
-		return
-	dirty = false
-	load_local()
-	message(stage.map_name)
+	stage.reset_gesture()
+	if Map25Files.safe_id(id):
+		if not map25.open_map(id):
+			message("Não foi possível abrir o mapa 2.5D.")
+			return
+		set_25_mode(true)
+		message(map25.map_name+" · 2.5D")
+	else:
+		if id!=stage.map_id and not stage.switch_map(id):
+			message("Não foi possível abrir o cenário.")
+			return
+		var was25:=mode25
+		if was25:map25.close_map()
+		set_25_mode(false)
+		dirty=false
+		load_local()
+		message(stage.map_name)
 	refresh_tabs()
 
 func build_objects() -> void:
@@ -574,6 +667,10 @@ func refresh_pawns() -> void:
 		pawn_models.select(0)
 
 func show_pawns() -> void:
+	if mode25:
+		map25.cycle_pawn()
+		message("Use a barra 2.5D para adicionar, selecionar ou remover miniaturas.")
+		return
 	if not saving_allowed:
 		message("Salvamento bloqueado para proteger dados existentes.")
 		return
@@ -657,8 +754,8 @@ func refresh_tabs() -> void:
 		var id: String = entry["id"]
 		var b := button(entry["name"],func(): activate_map(id))
 		b.toggle_mode = true
-		b.button_pressed = id==stage.map_id
-		b.disabled = id==stage.map_id
+		b.button_pressed = id==active_map_id()
+		b.disabled = id==active_map_id()
 		tab_row.add_child(b)
 
 func build_groups() -> void:
@@ -724,11 +821,11 @@ func show_groups() -> void:
 			index=i
 	group_select.select(index)
 	group_map.clear()
-	for entry in Scenes.list_maps():
+	for entry in all_maps():
 		group_map.add_item(entry["name"])
 		var i := group_map.item_count-1
 		group_map.set_item_metadata(i,entry["id"])
-		if entry["id"]==stage.map_id:
+		if entry["id"]==active_map_id():
 			group_map.select(i)
 	group_panel.popup_centered()
 
