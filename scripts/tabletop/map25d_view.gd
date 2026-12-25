@@ -8,6 +8,10 @@ const Store=preload("res://scripts/store.gd")
 const SHADER=preload("res://scripts/tabletop/map25d_depth.gdshader")
 const DEMO=preload("res://assets/explorer.svg")
 const ART_ROOT="user://tabletop25d"
+const DEFAULT_VISUAL_SCALE:=1.85
+const MIN_VISUAL_SCALE:=1.0
+const MAX_VISUAL_SCALE:=3.5
+const MIN_SCREEN_HEIGHT:=27.0
 var map_id:=""
 var map_name:=""
 var nav:Nav
@@ -78,6 +82,8 @@ func build_controls()->void:
 	row.add_child(button("+ Padrão",func():add_pawn("demo.png","Agente")))
 	row.add_child(button("+ Imagem",func():request_sprite.emit()))
 	row.add_child(button("Selecionar",cycle_pawn))
+	row.add_child(button("Boneco −",func():adjust_pawn_scale(-0.25)))
+	row.add_child(button("Boneco +",func():adjust_pawn_scale(0.25)))
 	row.add_child(button("Remover",func():
 		if selected>=0:
 			remove_id=pawns[selected]["id"]
@@ -106,7 +112,7 @@ func update_camera()->void:
 	if not is_instance_valid(content):return
 	content.scale=Vector2.ONE*zoom
 	content.position=view_center()-center*zoom
-	queue_redraw()
+	update_pawns()
 
 func _resize()->void:
 	if nav==null:return
@@ -242,7 +248,7 @@ func create_pawn(data:Dictionary)->Dictionary:
 	var ring_idle:=ring_texture(Color(data["color"]),false)
 	var ring_selected:=ring_texture(Color(data["color"]),true)
 	var ring:=make_sprite(ring_idle)
-	return {"id":data["id"],"name":data["name"],"p":p,"asset":data["asset"],"height":float(data.get("height",1.65)),"color":data["color"],"sprite":sprite,"ring":ring,"ring_idle":ring_idle,"ring_selected":ring_selected,"path":PackedVector2Array(),"index":0}
+	return {"id":data["id"],"name":data["name"],"p":p,"asset":data["asset"],"height":float(data.get("height",1.65)),"visual_scale":float(data.get("visual_scale",DEFAULT_VISUAL_SCALE)),"color":data["color"],"sprite":sprite,"ring":ring,"ring_idle":ring_idle,"ring_selected":ring_selected,"path":PackedVector2Array(),"index":0}
 
 func free_pawn(p:Dictionary)->void:
 	if is_instance_valid(p.get("sprite")):p["sprite"].free()
@@ -266,7 +272,7 @@ func add_pawn(asset:String,title:String)->bool:
 		message.emit("Sem posição livre para miniatura.")
 		return false
 	var color:String=["#75e8fb","#ffbc6e","#f67bd6","#8bdfa0"][pawns.size()%4]
-	var p:=create_pawn({"id":Store.unique_id(),"name":title.strip_edges().left(64) if not title.strip_edges().is_empty() else "Agente","p":[pt.x,pt.y],"asset":asset,"height":1.65,"color":color})
+	var p:=create_pawn({"id":Store.unique_id(),"name":title.strip_edges().left(64) if not title.strip_edges().is_empty() else "Agente","p":[pt.x,pt.y],"asset":asset,"height":1.65,"visual_scale":DEFAULT_VISUAL_SCALE,"color":color})
 	pawns.append(p)
 	choose(pawns.size()-1)
 	dirty=true
@@ -275,11 +281,27 @@ func add_pawn(asset:String,title:String)->bool:
 
 func choose(index:int)->void:
 	selected=index if index>=0 and index<pawns.size() else -1
-	selection_changed.emit(pawns[selected]["name"]+" · 2.5D" if selected>=0 else "Nenhuma miniatura")
+	selection_changed.emit(pawns[selected]["name"]+" · 2.5D · "+str(roundi(float(pawns[selected]["visual_scale"])*100))+"%" if selected>=0 else "Nenhuma miniatura")
 	update_pawns()
 
 func cycle_pawn()->void:
 	if not pawns.is_empty():choose((selected+1)%pawns.size())
+
+func adjust_pawn_scale(delta:float)->bool:
+	if selected<0 or not saving_allowed:return false
+	var p:Dictionary=pawns[selected]
+	var old:float=p["visual_scale"]
+	p["visual_scale"]=clampf(old+delta,MIN_VISUAL_SCALE,MAX_VISUAL_SCALE)
+	if is_equal_approx(old,p["visual_scale"]):return true
+	dirty=true
+	if not save_state():
+		p["visual_scale"]=old
+		update_pawns()
+		message.emit("Não foi possível salvar o tamanho.")
+		return false
+	choose(selected)
+	message.emit("Tamanho visual: "+str(roundi(float(p["visual_scale"])*100))+"%")
+	return true
 
 func remove_pawn()->void:
 	if selected<0 or not saving_allowed:return
@@ -308,14 +330,16 @@ func update_pawns()->void:
 		var p:Dictionary=ordered[rank]
 		var foot:=nav.project(p["p"])
 		var head:=nav.project(p["p"],p["height"])
-		var h:=maxf(12.0,foot.y-head.y)
+		var vscale:float=p["visual_scale"]
+		# Screen-space readability floor at overview, natural world zoom when close.
+		var h:=maxf(maxf(12.0,foot.y-head.y)*vscale,MIN_SCREEN_HEIGHT*vscale/DEFAULT_VISUAL_SCALE/maxf(zoom,.001))
 		var sprite:Sprite2D=p["sprite"]
 		var aspect:=float(sprite.texture.get_width())/float(sprite.texture.get_height())
 		var w:=h*clampf(aspect,.25,1.6)
 		var fd:=nav.depth_at(p["p"])
 		var ring:Sprite2D=p["ring"]
 		ring.texture=p["ring_selected"] if pawns.find(p)==selected else p["ring_idle"]
-		var ring_w:=maxf(w,absf(nav.basis_x.x)*.58)
+		var ring_w:=maxf(12.0/maxf(zoom,.001),absf(nav.basis_x.x)*.70)
 		var ring_h:=maxf(4.0,ring_w*.46)
 		set_sprite(ring,Rect2(foot-Vector2(ring_w,ring_h)*.5,Vector2(ring_w,ring_h)),fd,0,rank*2)
 		set_sprite(sprite,Rect2(Vector2(foot.x-w*.5,foot.y-h),Vector2(w,h)),fd,float(nav.depth_coeff[3])*float(p["height"]),rank*2+1)
@@ -366,13 +390,20 @@ func _process(delta:float)->void:
 func tap(screen:Vector2)->void:
 	var px:=to_map(screen)
 	var nearest:=-1
-	var best:=22.0/zoom
+	var best_depth:=INF
 	for i in range(pawns.size()):
-		var d:=nav.project(pawns[i]["p"],.65).distance_to(px)
-		if d<best:
+		var actor:Dictionary=pawns[i]
+		var sprite:Sprite2D=actor["sprite"]
+		var rect:=Rect2(sprite.position,Vector2(sprite.texture.get_size())*sprite.scale)
+		if not rect.grow(7.0/maxf(zoom,.001)).has_point(px):continue
+		if occlusion:
+			var frac:=clampf((rect.end.y-px.y)/maxf(rect.size.y,.001),0,1)
+			if nav.is_occluded(px,actor["p"],float(actor["height"])*frac,.10):continue
+		var depth:=nav.depth_at(actor["p"])
+		if depth<best_depth:
 			nearest=i
-			best=d
-	if nearest>=0 and nearest!=selected:
+			best_depth=depth
+	if nearest>=0:
 		choose(nearest)
 		return
 	var p:Variant=nav.ground_hit(px)
@@ -434,6 +465,7 @@ func valid_state(v:Variant)->bool:
 	var ids:={}
 	for p in v["pawns"]:
 		if not p is Dictionary or not p.get("id") is String or p["id"].is_empty() or ids.has(p["id"]) or not p.get("name") is String or p["name"].length()>64 or not Store.valid_asset(p.get("asset")) or not p.get("color") is String or not Color.html_is_valid(p["color"]) or not Files.finite_vec(p.get("p"),2,40) or nav.nearest(Nav.vec(p["p"]),.40)==null or not Store.finite_number(p.get("height")) or p["height"]<.5 or p["height"]>4:return false
+		if p.has("visual_scale") and (not Store.finite_number(p["visual_scale"]) or p["visual_scale"]<MIN_VISUAL_SCALE or p["visual_scale"]>MAX_VISUAL_SCALE):return false
 		ids[p["id"]]=true
 	return true
 
@@ -462,7 +494,7 @@ func save_state()->bool:
 	for p in pawns:
 		var pos:Variant=nav.nearest(p["p"],0.55)
 		if pos==null:return false
-		records.append({"id":p["id"],"name":p["name"],"asset":p["asset"],"height":p["height"],"color":p["color"],"p":[pos.x,pos.y]})
+		records.append({"id":p["id"],"name":p["name"],"asset":p["asset"],"height":p["height"],"visual_scale":p["visual_scale"],"color":p["color"],"p":[pos.x,pos.y]})
 	var state:={"version":1,"pawns":records}
 	if not valid_state(state):return false
 	var temp:=folder.path_join("state.tmp")

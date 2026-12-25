@@ -26,6 +26,28 @@ func run()->void:
 		fail("library entry missing");return
 	if Files.load_manifest(id).is_empty():
 		fail("manifest missing");return
+	# Old saves omit visual_scale and remain loadable. New scale has an independent
+	# persisted field, never mutates true height/footprint/route.
+	var view=app.map25
+	var old_height:float=view.pawns[0]["height"]
+	var old_position:Vector2=view.pawns[0]["p"]
+	var original_scale:float=view.pawns[0]["visual_scale"]
+	var sprite:Sprite2D=view.pawns[0]["sprite"]
+	var original_h:float=sprite.texture.get_height()*sprite.scale.y*view.zoom
+	if original_scale<1.5 or original_h<26.0 or not view.adjust_pawn_scale(.25):
+		fail("default readability/visual scale");return
+	if view.pawns[0]["visual_scale"]<=original_scale or view.pawns[0]["height"]!=old_height or Vector2(view.pawns[0]["p"])!=old_position:
+		fail("visual scaling mutated physical state");return
+	var enlarged_scale:float=view.pawns[0]["visual_scale"]
+	var enlarged_h:float=sprite.texture.get_height()*sprite.scale.y*view.zoom
+	if enlarged_h<=original_h:
+		fail("sprite geometry did not enlarge");return
+	var legacy:Dictionary={"version":1,"pawns":[{"id":"legacy","name":"Legacy","asset":"demo.png","height":old_height,"color":"#75e8fb","p":[old_position.x,old_position.y]}]}
+	if not view.valid_state(legacy):
+		fail("legacy save rejected");return
+	legacy["pawns"][0]["visual_scale"]=100.0
+	if view.valid_state(legacy):
+		fail("invalid visual scale accepted");return
 	var n=app.map25.nav
 	var spawn:Vector2=n.vec(n.info["spawn"])
 	for q in n.info["nav"]["waypoints"]:
@@ -67,9 +89,9 @@ func run()->void:
 	if app.mode25 or not app.stage.visible or app.stage.map_id!=old:
 		fail("old map return failed");return
 	app.activate_map(id)
-	if not app.mode25 or app.map25.pawns.size()!=2 or Vector2(app.map25.pawns[0]["p"]).distance_to(pos)>.1:
+	if not app.mode25 or app.map25.pawns.size()!=2 or Vector2(app.map25.pawns[0]["p"]).distance_to(pos)>.1 or not is_equal_approx(float(app.map25.pawns[0]["visual_scale"]),enlarged_scale):
 		fail("2.5D persistence reopen failed");return
 	if args.size()>1 and Files.import_pack(args[1]).has("id"):
 		fail("invalid archive accepted");return
-	print("TABLETOP25D PASS: import, ",visible_ground," visible and ",occluded," occluded samples; path, custom pawn, persisted positions, mixed tabs, 3D restore.")
+	print("TABLETOP25D PASS: import, ",visible_ground," visible and ",occluded," occluded samples; path, custom pawn, persisted positions, mixed tabs, 3D restore, visual scale.")
 	quit(0)
