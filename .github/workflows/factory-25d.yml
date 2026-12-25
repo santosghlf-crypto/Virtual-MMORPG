@@ -8,7 +8,7 @@ on:
       archetype:
         description: Archetype for manual generation (automatic pushes use requests/current.json)
         type: choice
-        options: [access, laboratory, warehouse]
+        options: [access, laboratory, warehouse, desert_city]
         default: access
       seed:
         description: Deterministic seed
@@ -53,7 +53,11 @@ jobs:
           import json,os,pathlib
           p=pathlib.Path('factory/2_5d/requests/current.json')
           r=json.loads(p.read_text())
-          if os.environ.get('ARCHETYPE'):
+          if os.environ.get('ARCHETYPE') == 'desert_city':
+              r=json.loads(pathlib.Path('factory/2_5d/requests/desert_city.json').read_text())
+              r['seed']=int(os.environ['SEED'])
+          elif os.environ.get('ARCHETYPE'):
+              r=json.loads(pathlib.Path('factory/2_5d/requests/c07_access.json').read_text())
               r['archetype']=os.environ['ARCHETYPE']; r['seed']=int(os.environ['SEED'])
               r['id']='generated_'+r['archetype'];r['title']='C-07 | '+r['archetype'].title()
           pathlib.Path(os.environ['RUNNER_TEMP'],'request.json').write_text(json.dumps(r))

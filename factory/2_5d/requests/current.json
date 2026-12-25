@@ -1,10 +1,10 @@
 {
-  "schema": 1,
-  "id": "c07_access",
-  "title": "C-07 | Acesso de Contenção",
-  "archetype": "access",
-  "size": [22, 16],
-  "mood": "cold",
-  "density": "standard",
-  "seed": 240725
+ "schema":1,
+ "id":"sietch_aurum",
+ "title":"Sietch Aurum | Distrito das Dunas",
+ "archetype":"desert_city",
+ "size":[48,36],
+ "mood":"warm",
+ "density":"detailed",
+ "seed":241226
 }

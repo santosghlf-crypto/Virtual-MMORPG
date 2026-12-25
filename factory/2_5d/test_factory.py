@@ -21,6 +21,11 @@ class Tests(unittest.TestCase):
   for kind in ('access','laboratory','warehouse'):
    r={'schema':1,'id':kind,'title':kind.title(),'archetype':kind,'size':[26,18],'mood':'emergency','density':'detailed','seed':101}
    a=generate(r);c=compile_blueprint(a);self.assertEqual(a,generate(r));self.assertGreater(c['nav']['reachable'],3000)
+ def test_desert_deterministic_and_walkable(self):
+  from generate_blueprint import generate
+  for size in ([40,30],[48,36],[64,48]):
+   r={'schema':1,'id':'desert','title':'Desert city','archetype':'desert_city','size':size,'mood':'warm','density':'detailed','seed':241226}
+   b=generate(r);c=compile_blueprint(b);self.assertEqual(b,generate(r));self.assertEqual(len(b['walls']),0);self.assertEqual(len(c['nav']['waypoints']),8);self.assertGreater(c['nav']['reachable'],7000)
  def test_request_bad_values(self):
   from generate_blueprint import generate
   with self.assertRaisesRegex(ValueError,'request id'):generate({'schema':1,'id':'../x','title':'test'})

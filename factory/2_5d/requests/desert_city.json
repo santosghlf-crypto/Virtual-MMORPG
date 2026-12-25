@@ -1,0 +1,10 @@
+{
+ "schema":1,
+ "id":"sietch_aurum",
+ "title":"Sietch Aurum | Distrito das Dunas",
+ "archetype":"desert_city",
+ "size":[48,36],
+ "mood":"warm",
+ "density":"detailed",
+ "seed":241226
+}

@@ -9,7 +9,7 @@ The owner explicitly requested a reform toward pre-rendered, high visual fidelit
 ## Data contract / pipeline
 `request.json → generate_blueprint.py → compile_blueprint.py → render_cycles.py → package_map.py → verify_map.py → player`
 
-- Request generator: deterministic template library with controlled variations, three supported interior archetypes, three moods and constrained density. Arbitrary fantasy or city natural-language-to-layout generation is not yet supported. For fully bespoke maps supply a validated blueprint JSON directly.
+- Request generator: deterministic template library with controlled variations, three supported interior archetypes and an open desert-city archetype, three moods and constrained density. Arbitrary fantasy or city natural-language-to-layout generation is not yet supported. For fully bespoke maps supply a validated blueprint JSON directly.
 - Blueprint: physical bounds, wall segments, modular props, real lights, camera, spawn, walkable floor rectangles and required waypoints. The compiler checks overlap, clearance, connected component, grid budget and all waypoints, then exports a compressed run-length grid.
 - Cycles: original parametric PBR surfaces, indirect/area lighting, denoising, exact orthographic beauty and geometric Z/object-index passes. Camera projection and depth transform extracted from the same camera. `depth.u16` uses little-endian centimetres, row-major top-left; `ids.u16` uses object index. The render's camera, geometry and passes are not guessed from an image.
 - Player: inverse camera projection, world-space grid path finding, calibrated per-pixel sprite depth against rendered Z. A depth mask occludes real wall/prop geometry exactly within quantization tolerance, without a manually authored polygon. Baked art remains untouched. No live high-cost scene render on Android.
@@ -27,3 +27,8 @@ C-07 access: 1440×1050 beauty, 3,568 reachable grid cells, 5 mandatory routes, 
 
 ## Recovery
 Five original branches and complete history preserved in pre-reform Git bundle (verified by restoring the bundle and checking all refs and git fsck). Backup refs on GitHub: `backup/20261224-pre-25d-main`, `backup/20261224-pre-25d-phase-2-scenes`, `backup/20261224-pre-25d-factory-qa`. Bundle SHA256 `2d7ed5d834b38b4c38c1362c9524962591e70128e26b13ac990ffafae050b8b0`. Restore with `git clone --mirror Virtual-MMORPG-antes-reforma-2_5D.bundle recovered.git`.
+
+## Open desert city (reusable)
+Choose `desert_city` in the manual GitHub workflow or run the example `requests/desert_city.json`.
+It accepts 40–64 × 30–48 m, the same deterministic integer seed, density and lighting choices.
+The district has an open civic avenue, cross streets, bazaar, citadel, archive and cistern, with no perimeter walls. Its original sandstone façades, shaded market stalls, roof vents and water markers are generated from world footprints, with baked Cycles depth and color. All buildings are exterior solid footprints (not browsable interiors); repeat runs need no image AI or token-consuming API.

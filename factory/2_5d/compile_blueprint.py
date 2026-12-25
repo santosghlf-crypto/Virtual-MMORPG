@@ -11,7 +11,7 @@ def compile_blueprint(b):
   if axis=='x':r=[a,at-.13,e,at+.13]
   else:r=[at-.13,a,at+.13,e]
   need(-hx<=r[0]<r[2]<=hx and -hz<=r[1]<r[3]<=hz,'wall outside');obs.append(r)
- kinds={'airlock','console','rack','locker','bench','cargo','terminal','scanner','pillar','sign','conduit'}
+ kinds={'airlock','console','rack','locker','bench','cargo','terminal','scanner','pillar','sign','conduit','desert_palace','desert_tower','desert_house','desert_cistern','desert_stall','desert_obelisk','desert_vehicle','desert_supplies'}
  for p in b['props']:
   need(p['id'] not in ids and p['kind'] in kinds,'bad prop');ids.add(p['id']);x,y=p['at'];w,d=p['size'];rotation=p.get('rotation',0);need(rotation in (0,90,180,270),'rotation');w,d=(d,w) if rotation in (90,270) else (w,d);r=[x-w/2,y-d/2,x+w/2,y+d/2];need(-hx<=r[0]<r[2]<=hx and -hz<=r[1]<r[3]<=hz,'prop bounds '+p['id'])
   if p['solid']:

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "c07_access",
+  "title": "C-07 | Acesso de Contenção",
+  "archetype": "access",
+  "size": [22, 16],
+  "mood": "cold",
+  "density": "standard",
+  "seed": 240725
+}

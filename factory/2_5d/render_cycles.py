@@ -47,13 +47,19 @@ def stripe(x,y,w,d,axis='y'):
   if axis=='y':box(x,y-d/2+(j+.5)*d/count,.011,w,d/count,.005,'yellow',0)
   else:box(x-w/2+(j+.5)*w/count,y,.011,w/count,d,.005,'yellow',0)
 # Floor below camera, explicit walk grid from blueprint.
-current='floor';box(0,0,-.20,W,D,.20,'tile',.02)
+is_desert=b['floor']=='desert'
+if is_desert:
+ exec(compile((Path(__file__).parent/'desert_art.py').read_text(),'desert_art.py','exec'),globals())
+ desert_floor()
+else:
+ current='floor';box(0,0,-.20,W,D,.20,'tile',.02)
 # Main path, subtle concrete inset panels, approach warning stripes and floor markings.
-current='floor_markings'
-for x in (-2.9,2.9):
- box(x,0,.005,.075,D-.9,.008,'paint',0)
- for y in (-5,-2,1,4):box(x,y,.014,.16,.72,.004,'yellow',0)
-stripe(0,-5.75,4.1,.34,'x');text('C-07',0,4.6,.016,.62,'paint');text('SECURE ACCESS',0,3.80,.016,.23,'paint')
+if not is_desert:
+ current='floor_markings'
+ for x in (-2.9,2.9):
+  box(x,0,.005,.075,D-.9,.008,'paint',0)
+  for y in (-5,-2,1,4):box(x,y,.014,.16,.72,.004,'yellow',0)
+ stripe(0,-5.75,4.1,.34,'x');text('C-07',0,4.6,.016,.62,'paint');text('SECURE ACCESS',0,3.80,.016,.23,'paint')
 for wall in b['walls']:
  current=wall['id'];axis=wall['axis'];a,e,at=wall['from'],wall['to'],wall['at'];H=wall['height'];L=e-a;count=max(1,math.ceil(L/1.4))
  for j in range(count):
@@ -69,6 +75,8 @@ for wall in b['walls']:
   for d in (.17,-.17):tube([(x+d,a+.15,H*.76),(x+d,e-.15,H*.76)],.028,'steel')
 for p in b['props']:
  current=p['id'];x,y=p['at'];w,d=p['size'];k=p['kind'];rot=p.get('rotation',0);pivot=(x,y,math.radians(rot)) if rot else None
+ if is_desert:
+  desert_asset(p);pivot=None;continue
  if k=='airlock':
   box(x,y,0,w,d,.28,'dark')
   for dx in (-w/2+.33,w/2-.33):
@@ -126,6 +134,11 @@ for entry in b['lights']:
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));scene.collection.objects.link(cam);scene.camera=cam;c=b['camera'];elev=math.radians(c['pitch']);yaw=math.radians(c['yaw']);R=c['distance'];target=Vector((0,0,.65));cam.location=target+Vector((math.sin(yaw)*math.cos(elev),math.cos(yaw)*math.cos(elev),math.sin(elev)))*R;cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=c['ortho_scale'];cam.data.clip_end=200
 scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=b['render']['samples'];scene.cycles.use_denoising=True;scene.render.threads_mode='FIXED';scene.render.threads=6
 scene.world=bpy.data.worlds.new('Dark ambient');scene.world.use_nodes=True;bg=scene.world.node_tree.nodes['Background'];bg.inputs[0].default_value=(.11,.16,.23,1);bg.inputs[1].default_value=.20
+if is_desert:
+ bg.inputs[0].default_value=(.54,.68,.83,1);bg.inputs[1].default_value=.36
+ sun=bpy.data.lights.new('Late desert sun','SUN');sun.energy=3.3;sun.angle=math.radians(4.0);sun.color=(1.0,.68,.39);o=bpy.data.objects.new('Late desert sun',sun);scene.collection.objects.link(o);o.rotation_euler=(math.radians(40),math.radians(-28),math.radians(-25))
+ if b.get('mood')=='cold':sun.color=(.82,.89,1);sun.energy=2.5
+ if b.get('mood')=='emergency':sun.color=(1,.32,.12);sun.energy=1.4;bg.inputs[1].default_value=.18
 scene.view_settings.view_transform='AgX';scene.view_settings.exposure=b['render']['exposure'];scene.render.resolution_x,scene.render.resolution_y=c['resolution'];scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.filepath=str(out/'beauty.png')
 # Render color and exact geometric depth/object identifiers in one camera and render.
 layer=scene.view_layers[0];layer.use_pass_z=True;layer.use_pass_object_index=True
