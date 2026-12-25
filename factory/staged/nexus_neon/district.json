@@ -1,0 +1,742 @@
+{
+  "version": 1,
+  "art": "studio",
+  "name": "Nexus | Distrito Neon",
+  "slug": "Nexus_Distrito_Neon",
+  "size": [
+    72,
+    56
+  ],
+  "indoor": false,
+  "seed": 89811,
+  "sector": "market",
+  "urban": true,
+  "neon": true,
+  "spawn": [
+    0,
+    25
+  ],
+  "rooms": [
+    {
+      "id": "entry",
+      "label": "PORTAL SUL",
+      "rect": [
+        -6,
+        8,
+        6,
+        28
+      ],
+      "waypoint": [
+        0,
+        24
+      ],
+      "color": "#2d4258"
+    },
+    {
+      "id": "cross",
+      "label": "CRUZAMENTO NEON",
+      "rect": [
+        -6,
+        -4,
+        6,
+        8
+      ],
+      "waypoint": [
+        0,
+        2
+      ],
+      "color": "#263b52"
+    },
+    {
+      "id": "north",
+      "label": "CORREDOR ORBITAL",
+      "rect": [
+        -6,
+        -28,
+        6,
+        -4
+      ],
+      "waypoint": [
+        0,
+        -20
+      ],
+      "color": "#2e4055"
+    },
+    {
+      "id": "nw",
+      "label": "TORRES DE TRÂNSITO",
+      "rect": [
+        -36,
+        -28,
+        -6,
+        -4
+      ],
+      "waypoint": [
+        -20.5,
+        -16
+      ],
+      "color": "#3d455d"
+    },
+    {
+      "id": "ne",
+      "label": "DISTRITO DE TECNOLOGIA",
+      "rect": [
+        6,
+        -28,
+        36,
+        -4
+      ],
+      "waypoint": [
+        20,
+        -16
+      ],
+      "color": "#3f405b"
+    },
+    {
+      "id": "sw",
+      "label": "BAZAAR METROPOLITANO",
+      "rect": [
+        -36,
+        8,
+        -6,
+        28
+      ],
+      "waypoint": [
+        -20.5,
+        17
+      ],
+      "color": "#52415c"
+    },
+    {
+      "id": "se",
+      "label": "GALERIAS DIPLOMÁTICAS",
+      "rect": [
+        6,
+        8,
+        36,
+        28
+      ],
+      "waypoint": [
+        20.5,
+        17
+      ],
+      "color": "#3d4d60"
+    },
+    {
+      "id": "west",
+      "label": "VIA OESTE",
+      "rect": [
+        -36,
+        -4,
+        -6,
+        8
+      ],
+      "waypoint": [
+        -30,
+        4.5
+      ],
+      "color": "#2d3c50"
+    },
+    {
+      "id": "east",
+      "label": "VIA LESTE",
+      "rect": [
+        6,
+        -4,
+        36,
+        8
+      ],
+      "waypoint": [
+        30,
+        4.5
+      ],
+      "color": "#2d3c50"
+    }
+  ],
+  "walls": [],
+  "props": [
+    {
+      "kind": "nx_neon_mega",
+      "at": [
+        -28,
+        -22
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_mega",
+      "at": [
+        -12,
+        -22
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_spire",
+      "at": [
+        28,
+        -22
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_hab",
+      "at": [
+        12,
+        -22
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_hab",
+      "at": [
+        -28,
+        -10
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_arcade",
+      "at": [
+        -12,
+        -10
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_mega",
+      "at": [
+        28,
+        -10
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_arcade",
+      "at": [
+        12,
+        -10
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_arcade",
+      "at": [
+        -28,
+        13
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_hab",
+      "at": [
+        -12,
+        13
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_hab",
+      "at": [
+        28,
+        13
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_spire",
+      "at": [
+        12,
+        13
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_hab",
+      "at": [
+        -28,
+        23
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_arcade",
+      "at": [
+        -12,
+        23
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_mega",
+      "at": [
+        28,
+        23
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_factory",
+      "at": [
+        12,
+        23
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_terminal",
+      "at": [
+        -30,
+        -1
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_terminal",
+      "at": [
+        30,
+        -1
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_neon_vendor",
+      "at": [
+        -15,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_vendor",
+      "at": [
+        -25,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_vendor",
+      "at": [
+        15,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_vendor",
+      "at": [
+        25,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_panel",
+      "at": [
+        -5.8,
+        -17
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_neon_panel",
+      "at": [
+        5.8,
+        -17
+      ],
+      "rotation": 270
+    },
+    {
+      "kind": "nx_neon_panel",
+      "at": [
+        -5.8,
+        19
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_neon_panel",
+      "at": [
+        5.8,
+        19
+      ],
+      "rotation": 270
+    },
+    {
+      "kind": "nx_neon_panel",
+      "at": [
+        -34,
+        -15
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_neon_panel",
+      "at": [
+        34,
+        -15
+      ],
+      "rotation": 270
+    },
+    {
+      "kind": "nx_neon_vendor",
+      "at": [
+        -19,
+        -5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_vendor",
+      "at": [
+        19,
+        -5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_vendor",
+      "at": [
+        -19,
+        26
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_vendor",
+      "at": [
+        19,
+        26
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_transformer",
+      "at": [
+        -34.7,
+        21
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_neon_transformer",
+      "at": [
+        34.7,
+        21
+      ],
+      "rotation": 270
+    },
+    {
+      "kind": "nx_neon_transformer",
+      "at": [
+        -34.7,
+        -6
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_neon_transformer",
+      "at": [
+        34.7,
+        -6
+      ],
+      "rotation": 270
+    },
+    {
+      "kind": "nx_city_tram",
+      "at": [
+        -2,
+        -17
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_tram",
+      "at": [
+        2,
+        18
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        -2,
+        12
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        2,
+        -6
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        -15,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        15,
+        3
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        -25,
+        3
+      ],
+      "rotation": 180
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        22,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        -20.5,
+        22
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_city_car",
+      "at": [
+        20.5,
+        -24
+      ],
+      "rotation": 90
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        -7,
+        -5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        7,
+        -5
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        -5.6,
+        25
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_holo",
+      "at": [
+        5.6,
+        25
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        -20.5,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        20.5,
+        12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        -20.5,
+        -12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_garden",
+      "at": [
+        20.5,
+        -12
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_bin",
+      "at": [
+        -33,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_bin",
+      "at": [
+        33,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_bin",
+      "at": [
+        -9,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "kind": "nx_neon_bin",
+      "at": [
+        9,
+        6
+      ],
+      "rotation": 0
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        -11,
+        -12
+      ],
+      "color": "#24aaff",
+      "energy": 2.4,
+      "range": 13
+    },
+    {
+      "at": [
+        11,
+        -12
+      ],
+      "color": "#b94dff",
+      "energy": 2.0,
+      "range": 13
+    },
+    {
+      "at": [
+        -28,
+        -9
+      ],
+      "color": "#348fff",
+      "energy": 1.8,
+      "range": 11
+    },
+    {
+      "at": [
+        28,
+        -9
+      ],
+      "color": "#38e5fa",
+      "energy": 2.2,
+      "range": 12
+    },
+    {
+      "at": [
+        -11,
+        12
+      ],
+      "color": "#fa53c9",
+      "energy": 2.1,
+      "range": 14
+    },
+    {
+      "at": [
+        11,
+        12
+      ],
+      "color": "#48d0ff",
+      "energy": 2.0,
+      "range": 14
+    },
+    {
+      "at": [
+        -27,
+        16
+      ],
+      "color": "#ff7e38",
+      "energy": 1.6,
+      "range": 12
+    },
+    {
+      "at": [
+        27,
+        16
+      ],
+      "color": "#7675ff",
+      "energy": 1.7,
+      "range": 12
+    },
+    {
+      "at": [
+        0,
+        0
+      ],
+      "color": "#44beff",
+      "energy": 2.6,
+      "range": 16
+    },
+    {
+      "at": [
+        0,
+        -20
+      ],
+      "color": "#42bcff",
+      "energy": 1.8,
+      "range": 16
+    },
+    {
+      "at": [
+        0,
+        23
+      ],
+      "color": "#6088ff",
+      "energy": 2.0,
+      "range": 15
+    },
+    {
+      "at": [
+        -20,
+        3
+      ],
+      "color": "#fd79cb",
+      "energy": 1.7,
+      "range": 12
+    },
+    {
+      "at": [
+        20,
+        3
+      ],
+      "color": "#75c8ff",
+      "energy": 1.7,
+      "range": 12
+    }
+  ]
+}

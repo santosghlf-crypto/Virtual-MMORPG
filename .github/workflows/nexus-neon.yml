@@ -1,0 +1,49 @@
+name: Nexus Neon Hybrid Pilot
+on:
+  push:
+    branches: ['qa/staged-scene-factory-*', phase-2-scenes]
+    paths: ['factory/staged/nexus_neon/**','.github/workflows/nexus-neon.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install free image/vector tools and software rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y inkscape python3-pil python3-numpy python3-scipy fonts-dejavu-core xvfb xauth libgl1-mesa-dri libegl1 libx11-6 libxi6 libxrender1 libxkbcommon0 libsm6
+      - name: Install pinned Blender
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          f=blender-4.5.3-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.5
+          curl --fail --location --retry 3 "$base/$f" -o "$f"
+          curl --fail --location --retry 3 "$base/blender-4.5.3.sha256" -o blender.sha256
+          grep -E "[ *]${f//./\\.}$" blender.sha256 | sha256sum --check --strict
+          tar -xJf "$f"
+          echo "$RUNNER_TEMP/blender-4.5.3-linux-x64" >> "$GITHUB_PATH"
+      - name: Install project Godot 4.6
+        run: |
+          set -euo pipefail
+          v=4.6-stable
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$v/Godot_v${v}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          sudo install -m 0755 "$RUNNER_TEMP/godot/Godot_v${v}_linux.x86_64" /usr/local/bin/godot
+      - name: Render hybrid city pilot and validate actual engine
+        run: factory/staged/nexus_neon/run_neon.sh "$RUNNER_TEMP/neon"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexus-Distrito-Neon
+          path: |
+            ${{ runner.temp }}/neon/*.vcampaign
+            ${{ runner.temp }}/neon/godot_*.png
+            ${{ runner.temp }}/neon/preview_*.png
+            ${{ runner.temp }}/neon/*.vscene
+            ${{ runner.temp }}/neon/*.json
+            ${{ runner.temp }}/neon/*.log
+          if-no-files-found: error
