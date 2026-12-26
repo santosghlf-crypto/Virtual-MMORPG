@@ -2,6 +2,7 @@ extends Control
 signal message(text:String)
 signal selection_changed(text:String)
 signal request_sprite
+const Chrome=preload("res://scripts/tabletop/ui_theme.gd")
 const Files=preload("res://scripts/tabletop/map25d_files.gd")
 const Nav=preload("res://scripts/tabletop/map25d_nav.gd")
 const Store=preload("res://scripts/store.gd")
@@ -29,6 +30,10 @@ var zoom:=1.0
 var occlusion:=true
 var show_nav:=false
 var controls:PanelContainer
+var hud_top:=88.0
+var hud_bottom:=136.0
+var presenting:=false
+var scale_label:Label
 var remove_confirm:ConfirmationDialog
 var remove_id:=""
 var touches:Dictionary={}
@@ -52,51 +57,48 @@ func _ready()->void:
 	set_process(false)
 
 func button(title:String,callback:Callable)->Button:
-	var b:=Button.new()
-	b.text=title
-	b.custom_minimum_size.y=44
-	b.add_theme_font_size_override("font_size",18)
-	b.pressed.connect(callback)
-	return b
+	return Chrome.action(title,callback)
 
 func build_controls()->void:
 	controls=PanelContainer.new()
 	add_child(controls)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	controls.offset_left=16
-	controls.offset_right=-16
-	controls.offset_top=-152
-	controls.offset_bottom=-92
-	var style:=StyleBoxFlat.new()
-	style.bg_color=Color("#101722")
-	style.set_corner_radius_all(9)
-	style.set_border_width_all(1)
-	style.border_color=Color("#303949")
-	controls.add_theme_stylebox_override("panel",style)
+	controls.offset_left=12
+	controls.offset_right=-12
+	controls.offset_top=-134
+	controls.offset_bottom=-72
 	var scroll:=ScrollContainer.new()
 	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	controls.add_child(scroll)
 	var row:=HBoxContainer.new()
-	row.add_theme_constant_override("separation",6)
+	row.add_theme_constant_override("separation",7)
 	scroll.add_child(row)
-	row.add_child(button("+ Padrão",func():add_pawn("demo.png","Agente")))
-	row.add_child(button("+ Imagem",func():request_sprite.emit()))
+	var add:=Chrome.menu("+ Miniatura  ▾",["Personagem padrão","Importar imagem"],[func():add_pawn("demo.png","Agente"),func():request_sprite.emit()])
+	Chrome.accent(add)
+	row.add_child(add)
 	row.add_child(button("Selecionar",cycle_pawn))
 	row.add_child(button("Boneco −",func():adjust_pawn_scale(-0.25)))
+	scale_label=Label.new()
+	scale_label.text="185%"
+	scale_label.custom_minimum_size.x=48
+	scale_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	scale_label.add_theme_color_override("font_color",Chrome.GOLD)
+	row.add_child(scale_label)
 	row.add_child(button("Boneco +",func():adjust_pawn_scale(0.25)))
 	row.add_child(button("Remover",func():
 		if selected>=0:
 			remove_id=pawns[selected]["id"]
 			remove_confirm.popup_centered()))
-	row.add_child(button("Oclusão",func():occlusion=not occlusion;update_pawns();message.emit("Oclusão ligada." if occlusion else "Oclusão desligada.")))
-	row.add_child(button("Áreas",func():show_nav=not show_nav;queue_redraw()))
-	row.add_child(button("−",func():zoom_at(view_center(),0.8)))
-	row.add_child(button("+",func():zoom_at(view_center(),1.25)))
+	var separator:=VSeparator.new()
+	row.add_child(separator)
+	row.add_child(button("Zoom −",func():zoom_at(view_center(),0.8)))
+	row.add_child(button("Zoom +",func():zoom_at(view_center(),1.25)))
 	row.add_child(button("Centro",reset_view))
-	row.add_child(button("Salvar",func():message.emit("Mapa salvo." if save_state() else "Falha ao salvar.")))
+	row.add_child(Chrome.menu("Camadas  ▾",["Alternar oclusão","Mostrar / ocultar áreas livres"],[func():occlusion=not occlusion;update_pawns();message.emit("Oclusão ligada." if occlusion else "Oclusão desligada."),func():show_nav=not show_nav;queue_redraw()]))
 	remove_confirm=ConfirmationDialog.new()
 	remove_confirm.title="Remover miniatura?"
 	remove_confirm.dialog_text="A imagem original será preservada."
+	remove_confirm.theme=Chrome.theme()
 	remove_confirm.confirmed.connect(func():
 		for i in range(pawns.size()):
 			if pawns[i]["id"]==remove_id:
@@ -105,8 +107,23 @@ func build_controls()->void:
 				break)
 	add_child(remove_confirm)
 
+func update_scale_label()->void:
+	if is_instance_valid(scale_label):
+		scale_label.text="%d%%" % roundi(float(pawns[selected]["visual_scale"])*100) if selected>=0 and selected<pawns.size() else "—"
+
+func set_hud_insets(top:float,bottom:float)->void:
+	if is_equal_approx(hud_top,top) and is_equal_approx(hud_bottom,bottom):return
+	hud_top=top
+	hud_bottom=bottom
+	_resize()
+
 func view_center()->Vector2:
-	return Vector2(size.x/2.0,(150.0+maxf(150.0,size.y-155.0))/2.0)
+	if presenting:return size/2.0
+	return Vector2(size.x/2.0,(hud_top+maxf(hud_top,size.y-hud_bottom))/2.0)
+
+func fit_scale()->float:
+	var available:=size.y if presenting else size.y-hud_top-hud_bottom
+	return maxf(.08,minf(size.x/float(nav.dimensions.x),maxf(140.0,available)/float(nav.dimensions.y)))
 
 func update_camera()->void:
 	if not is_instance_valid(content):return
@@ -117,7 +134,7 @@ func update_camera()->void:
 func _resize()->void:
 	if nav==null:return
 	var old:=fit
-	fit=maxf(.08,minf(size.x/float(nav.dimensions.x),maxf(140,size.y-305)/float(nav.dimensions.y)))
+	fit=fit_scale()
 	zoom=clampf(zoom*fit/maxf(old,.001),fit,fit*6)
 	clamp_camera()
 	update_camera()
@@ -130,7 +147,7 @@ func clamp_camera()->void:
 
 func reset_view()->void:
 	if nav==null:return
-	fit=maxf(.08,minf(size.x/float(nav.dimensions.x),maxf(140,size.y-305)/float(nav.dimensions.y)))
+	fit=fit_scale()
 	center=Vector2(nav.dimensions)/2
 	zoom=fit
 	update_camera()
@@ -184,12 +201,14 @@ func reset_gesture()->void:
 	dragged=false
 	mouse_down=false
 
-func set_presenting(presenting:bool)->void:
-	controls.visible=not presenting
+func set_presenting(active:bool)->void:
+	presenting=active
+	controls.visible=not active
 	reset_gesture()
+	_resize()
 
 func _draw()->void:
-	draw_rect(Rect2(Vector2.ZERO,size),Color("#101722"))
+	draw_rect(Rect2(Vector2.ZERO,size),Chrome.INK)
 	if art==null or nav==null:return
 	draw_set_transform(view_center()-center*zoom,0,Vector2.ONE*zoom)
 	draw_texture(art,Vector2.ZERO)
@@ -323,6 +342,7 @@ func set_sprite(s:Sprite2D,rect:Rect2,foot_depth:float,height_depth:float,zorder
 	mat.set_shader_parameter("use_occlusion",occlusion)
 
 func update_pawns()->void:
+	update_scale_label()
 	if nav==null:return
 	var ordered:=pawns.duplicate()
 	ordered.sort_custom(func(a:Dictionary,b:Dictionary):return nav.depth_at(a["p"])>nav.depth_at(b["p"]))

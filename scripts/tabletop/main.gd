@@ -15,11 +15,16 @@ var confirm: ConfirmationDialog
 const Scenes = preload("res://scripts/tabletop/scene_files.gd")
 const Groups = preload("res://scripts/tabletop/map_groups.gd")
 const Campaign = preload("res://scripts/tabletop/campaign_files.gd")
+const Chrome = preload("res://scripts/tabletop/ui_theme.gd")
+const BUILD_LABEL = "0.4.2 · UI01"
+var chrome_theme:Theme
+var scene_title:Label
+var scene_mode:Label
+var view_menu:MenuButton
 const Map25Files=preload("res://scripts/tabletop/map25d_files.gd")
 const Map25View=preload("res://scripts/tabletop/map25d_view.gd")
 var map25: Map25View
 var mode25:=false
-var only_3d:Array[Button]=[]
 var group_data: Dictionary = {}
 var tab_panel: PanelContainer
 var tab_row: HBoxContainer
@@ -72,131 +77,151 @@ func _ready() -> void:
 	add_child(autosave)
 	load_local()
 
-func style(bg: Color, border_color: Color, radius: int = 9) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.set_corner_radius_all(radius)
-	s.set_border_width_all(1)
-	s.border_color = border_color
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
-	return s
+func button(title:String,callback:Callable)->Button:
+	return Chrome.action(title,callback)
 
-func button(title: String, callback: Callable) -> Button:
-	var b := Button.new()
-	b.text = title
-	b.custom_minimum_size.y = 48
-	b.add_theme_font_size_override("font_size", 19)
-	b.add_theme_stylebox_override("normal", style(Color("#202836"), Color("#3a4657")))
-	b.add_theme_stylebox_override("hover", style(Color("#303b4d"), Color("#bda472")))
-	b.add_theme_stylebox_override("pressed", style(Color("#39495a"), Color("#d7bb83")))
-	b.pressed.connect(callback)
-	return b
-
-func build_ui() -> void:
-	ui = CanvasLayer.new()
+func build_ui()->void:
+	ui=CanvasLayer.new()
 	add_child(ui)
-	var root := Control.new()
+	var root:=Control.new()
 	ui.add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	chrome_theme=Chrome.theme()
+	root.theme=chrome_theme
 	map25=Map25View.new()
 	root.add_child(map25)
 	map25.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map25.message.connect(message)
-	map25.selection_changed.connect(func(title:String): selection.text=title)
+	map25.selection_changed.connect(func(title:String):selection.text=title)
 	map25.request_sprite.connect(open_25d_sprite)
-	editor_bar = PanelContainer.new()
+
+	editor_bar=PanelContainer.new()
 	root.add_child(editor_bar)
 	editor_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	editor_bar.offset_left = 16
-	editor_bar.offset_right = -16
-	editor_bar.offset_top = 16
-	editor_bar.add_theme_stylebox_override("panel", style(Color("#101722"), Color("#303949")))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	editor_bar.offset_left=12
+	editor_bar.offset_right=-12
+	editor_bar.offset_top=10
+	editor_bar.offset_bottom=72
+	var row:=HBoxContainer.new()
 	editor_bar.add_child(row)
-	var brand := Label.new()
-	brand.text = "VIRTUAL / MESA"
-	brand.add_theme_color_override("font_color", Color("#d7bb83"))
-	brand.add_theme_font_size_override("font_size", 20)
-	row.add_child(brand)
-	row.add_child(button("Cenários", show_library))
-	row.add_child(button("Abas", show_groups))
-	var light_b:=button("Luz",show_lighting)
-	row.add_child(light_b)
-	only_3d.append(light_b)
-	row.add_child(button("Miniaturas", show_pawns))
-	var object_b:=button("Objetos",show_objects)
-	row.add_child(object_b)
-	only_3d.append(object_b)
-	row.add_child(button("Salvar", save_manual))
-	var view_b:=button("Vista",stage.toggle_projection)
-	row.add_child(view_b)
-	only_3d.append(view_b)
-	row.add_child(button("Centro",center_current))
-	row.add_child(button("Apresentar", toggle_presentation))
-	var filler := Control.new()
-	filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	filler.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(filler)
-	var fps := OptionButton.new()
-	fps.add_item("60 FPS", 60)
-	fps.add_item("30 FPS", 30)
-	fps.custom_minimum_size = Vector2(98, 48)
-	fps.item_selected.connect(func(index: int): Engine.max_fps = fps.get_item_id(index))
-	row.add_child(fps)
-	tab_panel = PanelContainer.new()
+	var identity:=VBoxContainer.new()
+	identity.add_theme_constant_override("separation",0)
+	identity.custom_minimum_size.x=220
+	identity.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(identity)
+	var eyebrow:=HBoxContainer.new()
+	eyebrow.add_theme_constant_override("separation",8)
+	identity.add_child(eyebrow)
+	var brand:=Label.new()
+	brand.text="VIRTUAL  /  TABLETOP"
+	brand.add_theme_color_override("font_color",Chrome.GOLD)
+	brand.add_theme_font_size_override("font_size",13)
+	eyebrow.add_child(brand)
+	scene_title=Label.new()
+	scene_title.text=stage.map_name
+	scene_title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	scene_title.add_theme_font_size_override("font_size",23)
+	identity.add_child(scene_title)
+	scene_mode=Label.new()
+	scene_mode.text="MESA 3D"
+	scene_mode.add_theme_color_override("font_color",Chrome.CYAN)
+	scene_mode.add_theme_font_size_override("font_size",12)
+	eyebrow.add_child(scene_mode)
+	identity.move_child(scene_title,1)
+	# Scroll rather than clipping or widening the entire scene on narrow displays.
+	var actions_scroll:=ScrollContainer.new()
+	actions_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	actions_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	actions_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	actions_scroll.size_flags_stretch_ratio=3.0
+	row.add_child(actions_scroll)
+	var actions:=HBoxContainer.new()
+	actions_scroll.add_child(actions)
+	var library_button:=button("Cenários",show_library)
+	Chrome.accent(library_button)
+	actions.add_child(library_button)
+	actions.add_child(button("Campanhas",show_groups))
+	actions.add_child(button("Miniaturas",show_pawns))
+	actions.add_child(button("Salvar",save_manual))
+	actions.add_child(button("Apresentar",toggle_presentation))
+	view_menu=Chrome.menu("Opções  ▾",["Centralizar câmera","60 FPS","30 FPS","Luz do cenário (3D)","Objetos (3D)","Alternar vista (3D)"],[center_current,func():Engine.max_fps=60,func():Engine.max_fps=30,show_lighting,show_objects,stage.toggle_projection])
+	actions.add_child(view_menu)
+
+	tab_panel=PanelContainer.new()
 	root.add_child(tab_panel)
 	tab_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	tab_panel.offset_left = 16
-	tab_panel.offset_right = -16
-	tab_panel.offset_top = 90
-	tab_panel.add_theme_stylebox_override("panel",style(Color("#101722"),Color("#303949")))
-	var tabs := ScrollContainer.new()
-	tabs.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tabs.custom_minimum_size.y = 48
-	tab_panel.add_child(tabs)
-	tab_row = HBoxContainer.new()
+	tab_panel.offset_left=12
+	tab_panel.offset_right=-12
+	tab_panel.offset_top=88
+	tab_panel.offset_bottom=150
+	var tab_layout:=HBoxContainer.new()
+	tab_panel.add_child(tab_layout)
+	var tab_label:=Chrome.heading("ABAS")
+	tab_label.add_theme_font_size_override("font_size",14)
+	tab_layout.add_child(tab_label)
+	var tabs:=ScrollContainer.new()
+	tabs.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	tab_layout.add_child(tabs)
+	tab_row=HBoxContainer.new()
 	tabs.add_child(tab_row)
 	refresh_tabs()
-	footer = PanelContainer.new()
+
+	footer=PanelContainer.new()
 	root.add_child(footer)
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	footer.offset_left = 16
-	footer.offset_right = -16
-	footer.offset_top = -86
-	footer.offset_bottom = -16
-	footer.add_theme_stylebox_override("panel", style(Color("#101722"), Color("#303949")))
-	var bottom := VBoxContainer.new()
+	footer.offset_left=12
+	footer.offset_right=-12
+	footer.offset_top=-64
+	footer.offset_bottom=-10
+	var bottom:=HBoxContainer.new()
 	footer.add_child(bottom)
-	selection = Label.new()
-	selection.text = "Nenhum personagem selecionado"
-	selection.add_theme_color_override("font_color", Color("#d7bb83"))
-	bottom.add_child(selection)
-	status = Label.new()
-	status.text = "Arraste o chão para girar. Selecione a miniatura antes de mover. Dois dedos: câmera e zoom."
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var selected_col:=VBoxContainer.new()
+	selected_col.add_theme_constant_override("separation",0)
+	selected_col.custom_minimum_size.x=205
+	bottom.add_child(selected_col)
+	var selection_caption:=Label.new()
+	selection_caption.text="PERSONAGEM"
+	selection_caption.add_theme_color_override("font_color",Chrome.MUTED)
+	selection_caption.add_theme_font_size_override("font_size",12)
+	selected_col.add_child(selection_caption)
+	selection=Label.new()
+	selection.text="Nenhum selecionado"
+	selection.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	selection.add_theme_color_override("font_color",Chrome.GOLD)
+	selected_col.add_child(selection)
+	status=Label.new()
+	status.text="Selecione uma miniatura. Dois dedos: câmera e zoom."
+	status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	status.tooltip_text=status.text
+	status.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	status.add_theme_color_override("font_color",Chrome.MUTED)
+	status.add_theme_font_size_override("font_size",15)
 	bottom.add_child(status)
-	show_button = button("Voltar ao editor", toggle_presentation)
+	var build:=Label.new()
+	build.text=BUILD_LABEL
+	build.add_theme_font_size_override("font_size",12)
+	build.add_theme_color_override("font_color",Chrome.MUTED)
+	bottom.add_child(build)
+	show_button=button("Voltar ao editor",toggle_presentation)
+	Chrome.accent(show_button)
 	root.add_child(show_button)
 	show_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	show_button.offset_left = -200
-	show_button.offset_right = -16
-	show_button.offset_top = 16
+	show_button.offset_left=-195
+	show_button.offset_right=-12
+	show_button.offset_top=10
 	show_button.hide()
-	file_dialog = FileDialog.new()
-	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	file_dialog.use_native_dialog = true
-	file_dialog.filters = PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp;Imagens;image/png,image/jpeg,image/webp"])
+	file_dialog=FileDialog.new()
+	file_dialog.access=FileDialog.ACCESS_FILESYSTEM
+	file_dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILE
+	file_dialog.use_native_dialog=true
+	file_dialog.filters=PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp;Imagens;image/png,image/jpeg,image/webp"])
 	file_dialog.file_selected.connect(import_file)
 	add_child(file_dialog)
-	confirm = ConfirmationDialog.new()
-	confirm.title = "Carregar palco salvo?"
-	confirm.dialog_text = "Alterações ainda não salvas podem ser perdidas."
+	confirm=ConfirmationDialog.new()
+	confirm.title="Carregar palco salvo?"
+	confirm.dialog_text="Alterações ainda não salvas podem ser perdidas."
 	confirm.confirmed.connect(load_local)
 	add_child(confirm)
 	build_library()
@@ -204,9 +229,22 @@ func build_ui() -> void:
 	build_pawns()
 	build_groups()
 	build_lighting()
+	for window in [file_dialog,confirm,library,object_panel,pawn_panel,group_panel,light_panel,remove_pawn_confirm]:
+		window.theme=chrome_theme
+	refresh_chrome()
+
+func refresh_chrome()->void:
+	if is_instance_valid(scene_title):
+		scene_title.text=map25.map_name if mode25 else stage.map_name
+		scene_mode.text="MESA 2.5D" if mode25 else "MESA 3D"
+	if is_instance_valid(view_menu):
+		for i in range(3,6):view_menu.get_popup().set_item_disabled(i,mode25)
+	if is_instance_valid(map25) and is_instance_valid(tab_panel):
+		map25.set_hud_insets(158.0 if tab_panel.visible else 88.0,136.0)
 
 func message(text: String) -> void:
 	status.text = text
+	status.tooltip_text = text
 
 func add_demo() -> void:
 	if not saving_allowed:
@@ -387,6 +425,7 @@ func toggle_presentation() -> void:
 	tab_panel.visible = edit and not Groups.active_group(group_data).get("tabs",[]).is_empty()
 	footer.visible = edit
 	show_button.visible = not edit
+	refresh_chrome()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -396,47 +435,64 @@ func _notification(what: int) -> void:
 			save_if_dirty()
 
 func build_library() -> void:
-	library = PopupPanel.new()
+	library=PopupPanel.new()
 	add_child(library)
-	var col := VBoxContainer.new()
-	col.custom_minimum_size = Vector2(500,360)
+	var col:=VBoxContainer.new()
+	col.custom_minimum_size=Vector2(500,360)
 	library.add_child(col)
-	var title := Label.new()
-	title.text = "BIBLIOTECA DE CENÁRIOS"
-	col.add_child(title)
-	library_list = ItemList.new()
-	library_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	library_list.add_theme_font_size_override("font_size",22)
+	col.add_child(Chrome.heading("Biblioteca de cenários"))
+	var subtitle:=Label.new()
+	subtitle.text="Escolha um mapa salvo ou importe um novo cenário."
+	subtitle.add_theme_color_override("font_color",Chrome.MUTED)
+	subtitle.add_theme_font_size_override("font_size",15)
+	col.add_child(subtitle)
+	library_list=ItemList.new()
+	library_list.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	library_list.add_theme_font_size_override("font_size",19)
 	library_list.add_theme_constant_override("v_separation",12)
 	col.add_child(library_list)
-	col.add_child(button("Abrir selecionado",func():
-		var indices := library_list.get_selected_items()
+	var open:=button("Abrir selecionado",func():
+		var indices:=library_list.get_selected_items()
 		if not indices.is_empty():
-			var id: String = library_list.get_item_metadata(indices[0])
+			var id:String=library_list.get_item_metadata(indices[0])
 			library.hide()
-			activate_map(id)))
-	col.add_child(button("Importar GLB / VSCENE",func():
+			activate_map(id))
+	Chrome.accent(open)
+	col.add_child(open)
+	library_list.item_activated.connect(func(index:int):
+		var id:String=library_list.get_item_metadata(index)
 		library.hide()
-		import_mode = 1
-		file_dialog.filters = PackedStringArray(["*.glb,*.vscene;Cenários 3D;model/gltf-binary,application/octet-stream,application/json"])
-		file_dialog.popup_centered_ratio(0.8)))
-	col.add_child(button("Importar mapa 2.5D (VMAP25D)",func():
+		activate_map(id))
+	col.add_child(button("+ Importar mapa 2.5D",func():
 		library.hide()
 		import_mode=7
 		file_dialog.filters=PackedStringArray(["*.vmap25d;Mapa 2.5D;application/zip,application/octet-stream"])
 		file_dialog.popup_centered_ratio(0.8)))
-	col.add_child(button("Importar campanha (ZIP / VCAMPAIGN)",func():
+	var formats:=HBoxContainer.new()
+	col.add_child(formats)
+	var glb:=button("Importar 3D",func():
 		library.hide()
-		import_mode = 6
-		file_dialog.filters = PackedStringArray(["*.vcampaign,*.zip;Campanhas;application/zip,application/octet-stream"])
-		file_dialog.popup_centered_ratio(0.8)))
+		import_mode=1
+		file_dialog.filters=PackedStringArray(["*.glb,*.vscene;Cenários 3D;model/gltf-binary,application/octet-stream,application/json"])
+		file_dialog.popup_centered_ratio(0.8))
+	glb.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	formats.add_child(glb)
+	var campaign:=button("Importar campanha",func():
+		library.hide()
+		import_mode=6
+		file_dialog.filters=PackedStringArray(["*.vcampaign,*.zip;Campanhas;application/zip,application/octet-stream"])
+		file_dialog.popup_centered_ratio(0.8))
+	campaign.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	formats.add_child(campaign)
 
 func show_library() -> void:
 	library_list.clear()
 	for entry in all_maps():
 		var idx := library_list.add_item(entry["name"])
 		library_list.set_item_metadata(idx,entry["id"])
-	library.popup_centered()
+		if entry["id"]==active_map_id():library_list.select(idx)
+	var screen:=get_viewport().get_visible_rect().size
+	library.popup_centered(Vector2i(minf(630,screen.x-32),minf(550,screen.y-32)))
 
 func all_maps()->Array[Dictionary]:
 	var result:=Scenes.list_maps()
@@ -460,7 +516,7 @@ func set_25_mode(active:bool)->void:
 	stage.visible=not active
 	stage.set_process_input(not active)
 	stage.set_process_unhandled_input(not active)
-	for b in only_3d:b.visible=not active
+	refresh_chrome()
 	if active:
 		map25.show()
 	else:
@@ -669,7 +725,7 @@ func refresh_pawns() -> void:
 func show_pawns() -> void:
 	if mode25:
 		map25.cycle_pawn()
-		message("Use a barra 2.5D para adicionar, selecionar ou remover miniaturas.")
+		message("Miniatura selecionada. A barra inferior permite editar tamanho e adicionar personagens.")
 		return
 	if not saving_allowed:
 		message("Salvamento bloqueado para proteger dados existentes.")
@@ -756,7 +812,11 @@ func refresh_tabs() -> void:
 		b.toggle_mode = true
 		b.button_pressed = id==active_map_id()
 		b.disabled = id==active_map_id()
+		if b.disabled:
+			b.add_theme_stylebox_override("disabled",Chrome.box(Chrome.DARK_GOLD,Chrome.GOLD,8))
+			b.add_theme_color_override("font_disabled_color",Chrome.GOLD)
 		tab_row.add_child(b)
+	refresh_chrome()
 
 func build_groups() -> void:
 	group_panel = PopupPanel.new()
