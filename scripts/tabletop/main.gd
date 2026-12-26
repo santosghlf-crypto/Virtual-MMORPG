@@ -16,7 +16,7 @@ const Scenes = preload("res://scripts/tabletop/scene_files.gd")
 const Groups = preload("res://scripts/tabletop/map_groups.gd")
 const Campaign = preload("res://scripts/tabletop/campaign_files.gd")
 const Chrome = preload("res://scripts/tabletop/ui_theme.gd")
-const BUILD_LABEL = "0.4.2 · UI01"
+const BUILD_LABEL = "0.4.3 · UI02"
 var chrome_theme:Theme
 var scene_title:Label
 var scene_mode:Label

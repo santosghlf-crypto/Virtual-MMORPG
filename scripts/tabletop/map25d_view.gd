@@ -9,6 +9,7 @@ const Store=preload("res://scripts/store.gd")
 const SHADER=preload("res://scripts/tabletop/map25d_depth.gdshader")
 const DEMO=preload("res://assets/explorer.svg")
 const ART_ROOT="user://tabletop25d"
+const VIEW_PREFS="user://tabletop25d_view.cfg"
 const DEFAULT_VISUAL_SCALE:=1.85
 const MIN_VISUAL_SCALE:=1.0
 const MAX_VISUAL_SCALE:=3.5
@@ -29,6 +30,10 @@ var fit:=1.0
 var zoom:=1.0
 var occlusion:=true
 var show_nav:=false
+var show_path:=false
+var board_angle:=0.0
+var layers_menu:MenuButton
+var rotate_menu:MenuButton
 var controls:PanelContainer
 var hud_top:=88.0
 var hud_bottom:=136.0
@@ -44,6 +49,9 @@ var pinch:=false
 var pinch_distance:=1.0
 var pinch_zoom:=1.0
 var pinch_world:=Vector2.ZERO
+var pinch_angle:=0.0
+var pinch_board_angle:=0.0
+var pinch_twisting:=false
 var mouse_down:=false
 
 func _ready()->void:
@@ -51,6 +59,7 @@ func _ready()->void:
 	clip_contents=true
 	content=Node2D.new()
 	add_child(content)
+	load_view_prefs()
 	build_controls()
 	resized.connect(_resize)
 	hide()
@@ -94,7 +103,12 @@ func build_controls()->void:
 	row.add_child(button("Zoom −",func():zoom_at(view_center(),0.8)))
 	row.add_child(button("Zoom +",func():zoom_at(view_center(),1.25)))
 	row.add_child(button("Centro",reset_view))
-	row.add_child(Chrome.menu("Camadas  ▾",["Alternar oclusão","Mostrar / ocultar áreas livres"],[func():occlusion=not occlusion;update_pawns();message.emit("Oclusão ligada." if occlusion else "Oclusão desligada."),func():show_nav=not show_nav;queue_redraw()]))
+	rotate_menu=Chrome.menu("Girar  ▾",["Girar −15°","Girar +15°","Girar −90°","Girar +90°","Restaurar orientação"],[func():rotate_board(-15),func():rotate_board(15),func():rotate_board(-90),func():rotate_board(90),reset_orientation])
+	row.add_child(rotate_menu)
+	layers_menu=Chrome.menu("Camadas  ▾",["Oclusão","Áreas livres","Linha de trajetória"],[func():occlusion=not occlusion;refresh_layer_menu();update_pawns();message.emit("Oclusão ligada." if occlusion else "Oclusão desligada."),func():show_nav=not show_nav;refresh_layer_menu();queue_redraw(),toggle_path])
+	row.add_child(layers_menu)
+	for i in range(3):layers_menu.get_popup().set_item_as_checkable(i,true)
+	refresh_layer_menu()
 	remove_confirm=ConfirmationDialog.new()
 	remove_confirm.title="Remover miniatura?"
 	remove_confirm.dialog_text="A imagem original será preservada."
@@ -121,14 +135,46 @@ func view_center()->Vector2:
 	if presenting:return size/2.0
 	return Vector2(size.x/2.0,(hud_top+maxf(hud_top,size.y-hud_bottom))/2.0)
 
+func load_view_prefs()->void:
+	var prefs:=ConfigFile.new()
+	if prefs.load(VIEW_PREFS)==OK:
+		var value:Variant=prefs.get_value("display","show_path",false)
+		if value is bool:show_path=value
+
+func refresh_layer_menu()->void:
+	if not is_instance_valid(layers_menu):return
+	var p:=layers_menu.get_popup()
+	p.set_item_checked(0,occlusion)
+	p.set_item_checked(1,show_nav)
+	p.set_item_checked(2,show_path)
+
+func toggle_path()->void:
+	show_path=not show_path
+	refresh_layer_menu()
+	queue_redraw()
+	var prefs:=ConfigFile.new()
+	prefs.set_value("display","show_path",show_path)
+	var err:=prefs.save(VIEW_PREFS)
+	message.emit(("Trajetória visível." if show_path else "Trajetória oculta.") if err==OK else "Preferência alterada nesta sessão; não foi possível salvar.")
+
+func rotated_extent(extent:Vector2)->Vector2:
+	var c:=absf(cos(board_angle))
+	var s:=absf(sin(board_angle))
+	return Vector2(c*extent.x+s*extent.y,s*extent.x+c*extent.y)
+
 func fit_scale()->float:
 	var available:=size.y if presenting else size.y-hud_top-hud_bottom
-	return maxf(.08,minf(size.x/float(nav.dimensions.x),maxf(140.0,available)/float(nav.dimensions.y)))
+	var extent:=rotated_extent(Vector2(nav.dimensions))
+	return maxf(.08,minf(size.x/extent.x,maxf(140.0,available)/extent.y))
+
+# Art, depth mask, sprites and route all live in the original map pixel space.
+# Rotate only the common screen transform; hit testing uses its exact inverse.
+func map_transform()->Transform2D:
+	return Transform2D(board_angle,Vector2.ONE*zoom,0.0,view_center()-center.rotated(board_angle)*zoom)
 
 func update_camera()->void:
 	if not is_instance_valid(content):return
-	content.scale=Vector2.ONE*zoom
-	content.position=view_center()-center*zoom
+	content.transform=map_transform()
 	update_pawns()
 
 func _resize()->void:
@@ -140,7 +186,7 @@ func _resize()->void:
 	update_camera()
 
 func clamp_camera()->void:
-	var span:=size/zoom
+	var span:=rotated_extent(size)/zoom
 	var d:=Vector2(nav.dimensions)
 	center.x=d.x/2 if span.x>d.x else clampf(center.x,span.x*.18,d.x-span.x*.18)
 	center.y=d.y/2 if span.y>d.y else clampf(center.y,span.y*.12,d.y-span.y*.12)
@@ -153,15 +199,36 @@ func reset_view()->void:
 	update_camera()
 
 func to_map(p:Vector2)->Vector2:
-	return center+(p-view_center())/zoom
+	return map_transform().affine_inverse()*p
+
+func to_screen(p:Vector2)->Vector2:
+	return map_transform()*p
+
+func screen_delta_to_map(p:Vector2)->Vector2:
+	return p.rotated(-board_angle)/maxf(zoom,.001)
 
 func zoom_at(p:Vector2,factor:float)->void:
 	if nav==null:return
 	var q:=to_map(p)
 	zoom=clampf(zoom*factor,fit,fit*6)
-	center=q-(p-view_center())/zoom
+	center=q-screen_delta_to_map(p-view_center())
 	clamp_camera()
 	update_camera()
+
+func rotate_board(degrees:float)->void:
+	if nav==null:return
+	reset_gesture()
+	var old_fit:=fit
+	board_angle=wrapf(board_angle+deg_to_rad(degrees),-PI,PI)
+	fit=fit_scale()
+	zoom=clampf(zoom*fit/maxf(old_fit,.001),fit,fit*6)
+	clamp_camera()
+	update_camera()
+	message.emit("Rotação da mesa: %d°"%roundi(rad_to_deg(board_angle)))
+
+func reset_orientation()->void:
+	if nav==null:return
+	rotate_board(-rad_to_deg(board_angle))
 
 func open_map(id:String)->bool:
 	var data:=Files.load_map(id)
@@ -179,6 +246,8 @@ func open_map(id:String)->bool:
 	map_id=id
 	map_name=data["manifest"]["title"]
 	saving_allowed=true
+	board_angle=0.0
+	reset_gesture()
 	load_state()
 	show()
 	set_process(true)
@@ -198,6 +267,7 @@ func close_map()->bool:
 func reset_gesture()->void:
 	touches.clear()
 	pinch=false
+	pinch_twisting=false
 	dragged=false
 	mouse_down=false
 
@@ -210,7 +280,7 @@ func set_presenting(active:bool)->void:
 func _draw()->void:
 	draw_rect(Rect2(Vector2.ZERO,size),Chrome.INK)
 	if art==null or nav==null:return
-	draw_set_transform(view_center()-center*zoom,0,Vector2.ONE*zoom)
+	draw_set_transform_matrix(map_transform())
 	draw_texture(art,Vector2.ZERO)
 	if show_nav:
 		var n:Dictionary=nav.info["nav"]
@@ -222,7 +292,7 @@ func _draw()->void:
 				var s:=nav.step
 				var poly:=PackedVector2Array([nav.project(o+Vector2(a,j-.5)*s),nav.project(o+Vector2(b,j-.5)*s),nav.project(o+Vector2(b,j+.5)*s),nav.project(o+Vector2(a,j+.5)*s)])
 				draw_colored_polygon(poly,Color(0.18,0.85,0.94,0.15))
-	if selected>=0 and selected<pawns.size():
+	if show_path and selected>=0 and selected<pawns.size():
 		var p:Dictionary=pawns[selected]
 		var path:PackedVector2Array=p["path"]
 		if path.size()>0:
@@ -374,6 +444,7 @@ func move_selected(destination:Vector2)->bool:
 	pawns[selected]["path"]=path
 	pawns[selected]["index"]=0
 	moving=true
+	queue_redraw()
 	message.emit("Movendo "+pawns[selected]["name"]+"…")
 	return true
 
@@ -443,6 +514,9 @@ func _gui_input(event:InputEvent)->void:
 				pinch_distance=maxf(1,Vector2(points[0]).distance_to(points[1]))
 				pinch_zoom=zoom
 				pinch_world=to_map((Vector2(points[0])+Vector2(points[1]))/2)
+				pinch_angle=(Vector2(points[1])-Vector2(points[0])).angle()
+				pinch_board_angle=board_angle
+				pinch_twisting=false
 		elif touches.has(event.index):
 			touches.erase(event.index)
 			if touches.is_empty():
@@ -456,12 +530,17 @@ func _gui_input(event:InputEvent)->void:
 		if touches.size()==2 and pinch:
 			var points:=touches.values()
 			var middle:Vector2=(Vector2(points[0])+Vector2(points[1]))/2
+			var angle_delta:=wrapf((Vector2(points[1])-Vector2(points[0])).angle()-pinch_angle,-PI,PI)
+			if absf(angle_delta)>=deg_to_rad(10.0):pinch_twisting=true
+			if pinch_twisting:
+				board_angle=wrapf(pinch_board_angle+angle_delta,-PI,PI)
+				fit=fit_scale()
 			zoom=clampf(pinch_zoom*Vector2(points[0]).distance_to(points[1])/pinch_distance,fit,fit*6)
-			center=pinch_world-(middle-view_center())/zoom
+			center=pinch_world-screen_delta_to_map(middle-view_center())
 		elif touches.size()==1:
 			var d:Vector2=event.position-gesture_start
 			if d.length()>8:dragged=true
-			if dragged:center=camera_start-d/zoom
+			if dragged:center=camera_start-screen_delta_to_map(d)
 		clamp_camera();update_camera();accept_event()
 	elif event is InputEventMouseButton and not OS.has_feature("mobile"):
 		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
@@ -477,7 +556,7 @@ func _gui_input(event:InputEvent)->void:
 		var d:Vector2=event.position-gesture_start
 		if d.length()>7:dragged=true
 		if dragged:
-			center=camera_start-d/zoom;clamp_camera();update_camera()
+			center=camera_start-screen_delta_to_map(d);clamp_camera();update_camera()
 		accept_event()
 
 func valid_state(v:Variant)->bool:
